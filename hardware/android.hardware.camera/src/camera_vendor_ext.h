@@ -135,7 +135,7 @@ inline bool AppendVendorDefaultRequest(camera_metadata_t *,
 inline void RegisterVendorExtraServices() {}
 #endif
 
-#if CDH_CAMERA_UNISOC
+#if CDH_CAMERA_UNISOC || CDH_CAMERA_SAMSUNG
 void AppendVendorRequestAndResultKeys(std::vector<uint32_t> *requestKeys,
                                       std::vector<uint32_t> *resultKeys,
                                       const Note13CameraTarget &target);

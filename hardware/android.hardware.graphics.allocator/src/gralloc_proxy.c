@@ -37,7 +37,7 @@
 #include <hardware/gralloc.h>
 #include <log/log.h>
 
-// 与 @platform/external/minigbm/cros_gralloc/gralloc0/gralloc0.cc 保持一致的操作码定义。
+// 与 @platform/external/minigbm/cros_gralloc/gralloc0/gralloc0.cc 保持一致的操作码与结构体定义。
 enum {
     CDH_GRALLOC_DRM_GET_STRIDE = 0,
     CDH_GRALLOC_DRM_GET_FORMAT = 1,
@@ -46,6 +46,19 @@ enum {
     CDH_GRALLOC_DRM_GET_BUFFER_INFO = 4,
     CDH_GRALLOC_DRM_GET_USAGE = 5,
 };
+
+struct cdh_cros_gralloc0_buffer_info {
+    uint32_t drm_fourcc;
+    int num_fds;
+    int fds[4];
+    uint64_t modifier;
+    uint32_t offset[4];
+    uint32_t stride[4];
+};
+
+#define CDH_DRM_FORMAT_NV12   0x3231564eU  // fourcc_code('N', 'V', '1', '2')
+#define CDH_DRM_FORMAT_NV21   0x3132564eU  // fourcc_code('N', 'V', '2', '1')
+#define CDH_DRM_FORMAT_YVU420 0x32315659U  // fourcc_code('Y', 'V', '1', '2')
 
 static pthread_once_t g_target_once = PTHREAD_ONCE_INIT;
 static const gralloc_module_t *g_target = NULL;
@@ -307,12 +320,81 @@ static int proxy_perform(struct gralloc_module_t const *module, int op, ...) {
     return ret;
 }
 
+// 上游 minigbm gralloc0.cc 的 gralloc0_droid_yuv_format() 仅放行 YCbCr_420_888 与 YV12，
+// 漏掉了 HAL_PIXEL_FORMAT_YCrCb_420_SP (0x11, NV21)。当 CdhAllocator 借道 YVU420_ANDROID/NV12
+// 分配 NV21 缓冲并回写 droid_format=17 后，Mesa u_gralloc_fallback 通过 lock_ycbcr(usage=0)
+// 查询平面布局会收到 -EINVAL 并错误回退单平面 2-Bpp 导入。此处通过 GRALLOC_DRM_GET_BUFFER_INFO
+// 读取真实底层 DRM fourcc 与平面步幅/偏移填充 android_ycbcr。
+static int cdh_nv21_lock_ycbcr(const gralloc_module_t *t, buffer_handle_t handle,
+                               int usage, int l, int top, int w, int h,
+                               struct android_ycbcr *ycbcr, int fence_fd) {
+    if (t == NULL || t->perform == NULL || handle == NULL || ycbcr == NULL) {
+        return -EINVAL;
+    }
+    struct cdh_cros_gralloc0_buffer_info info;
+    memset(&info, 0, sizeof(info));
+    if (t->perform(t, CDH_GRALLOC_DRM_GET_BUFFER_INFO, handle, &info) != 0) {
+        return -EINVAL;
+    }
+    uintptr_t base = 0;
+    const int sw_mask = GRALLOC_USAGE_SW_READ_MASK | GRALLOC_USAGE_SW_WRITE_MASK;
+    if ((usage & sw_mask) != 0) {
+        void *vaddr = NULL;
+        int rc = (t->lockAsync != NULL)
+                     ? t->lockAsync(t, handle, usage, l, top, w, h, &vaddr, fence_fd)
+                     : ((t->lock != NULL) ? t->lock(t, handle, usage, l, top, w, h, &vaddr)
+                                          : -EINVAL);
+        if (rc != 0) {
+            return rc;
+        }
+        base = (uintptr_t)vaddr;
+    }
+    memset(ycbcr, 0, sizeof(*ycbcr));
+    if (info.drm_fourcc == CDH_DRM_FORMAT_YVU420) {
+        ycbcr->y = (void *)(base + info.offset[0]);
+        ycbcr->cr = (void *)(base + info.offset[1]);
+        ycbcr->cb = (void *)(base + info.offset[2]);
+        ycbcr->ystride = info.stride[0];
+        ycbcr->cstride = info.stride[1];
+        ycbcr->chroma_step = 1;
+        return 0;
+    }
+    if (info.drm_fourcc == CDH_DRM_FORMAT_NV12) {
+        ycbcr->y = (void *)(base + info.offset[0]);
+        ycbcr->cb = (void *)(base + info.offset[1]);
+        ycbcr->cr = (void *)(base + info.offset[1] + 1);
+        ycbcr->ystride = info.stride[0];
+        ycbcr->cstride = info.stride[1];
+        ycbcr->chroma_step = 2;
+        return 0;
+    }
+    if (info.drm_fourcc == CDH_DRM_FORMAT_NV21) {
+        ycbcr->y = (void *)(base + info.offset[0]);
+        ycbcr->cr = (void *)(base + info.offset[1]);
+        ycbcr->cb = (void *)(base + info.offset[1] + 1);
+        ycbcr->ystride = info.stride[0];
+        ycbcr->cstride = info.stride[1];
+        ycbcr->chroma_step = 2;
+        return 0;
+    }
+    if ((usage & sw_mask) != 0 && t->unlock != NULL) {
+        t->unlock(t, handle);
+    }
+    return -EINVAL;
+}
+
 static int proxy_lock_ycbcr(struct gralloc_module_t const *module, buffer_handle_t handle,
                             int usage, int l, int top, int w, int h, struct android_ycbcr *ycbcr) {
     (void)module;
     const gralloc_module_t *t = get_target();
     if (t == NULL || t->lock_ycbcr == NULL) {
         return -ENODEV;
+    }
+    int32_t droid_fmt = 0;
+    if (t->perform != NULL && handle != NULL &&
+        t->perform(t, CDH_GRALLOC_DRM_GET_FORMAT, handle, &droid_fmt) == 0 &&
+        droid_fmt == HAL_PIXEL_FORMAT_YCrCb_420_SP) {
+        return cdh_nv21_lock_ycbcr(t, handle, usage, l, top, w, h, ycbcr, -1);
     }
     return t->lock_ycbcr(t, handle, usage, l, top, w, h, ycbcr);
 }
@@ -344,6 +426,12 @@ static int proxy_lock_async_ycbcr(struct gralloc_module_t const *module, buffer_
     const gralloc_module_t *t = get_target();
     if (t == NULL || t->lockAsync_ycbcr == NULL) {
         return -ENODEV;
+    }
+    int32_t droid_fmt = 0;
+    if (t->perform != NULL && handle != NULL &&
+        t->perform(t, CDH_GRALLOC_DRM_GET_FORMAT, handle, &droid_fmt) == 0 &&
+        droid_fmt == HAL_PIXEL_FORMAT_YCrCb_420_SP) {
+        return cdh_nv21_lock_ycbcr(t, handle, usage, l, top, w, h, ycbcr, fence_fd);
     }
     return t->lockAsync_ycbcr(t, handle, usage, l, top, w, h, ycbcr, fence_fd);
 }

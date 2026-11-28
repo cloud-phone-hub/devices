@@ -1,0 +1,32 @@
+# CDH setup for Symphony MAX 10 (symphony/MAX_10): 6 GiB ZRAM + OOBE skip + set-dcw stub
+service set-dcw /system/bin/true
+    class main
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_max10_zram /system/bin/sh /vendor/bin/cph_max10_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_max10_oobe /system/bin/sh /vendor/bin/cph_max10_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    mkdir /data/vendor/watermark 0777 system system
+    restorecon /data/vendor/watermark
+    start cph_max10_zram
+
+on property:sys.user.0.ce_available=true
+    start cph_max10_oobe

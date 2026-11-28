@@ -26,7 +26,12 @@ static constexpr uint32_t kSamCtrlColorSpaceAvailModesTag = 0x80210006;
 static constexpr uint32_t kSamCtrlLdcAvailModesTag = 0x80210007;
 static constexpr uint32_t kSamCtrlMeteringAvailModeTag = 0x80210008;
 static constexpr uint32_t kSamCtrlLiveHdrAvailModesTag = 0x80210009;
+static constexpr uint32_t kSamCtrlCameraClientTag = 0x8021000A;
+static constexpr uint32_t kSamCtrlCameraClientHintTag = 0x8021000B;
+static constexpr uint32_t kSamCtrlCameraRunningDebugInfoTag = 0x8021000C;
+static constexpr uint32_t kSamCtrlMeteringModeTag = 0x8021000D;
 static constexpr uint32_t kSamUnihalBeautyFaceDetectModesTag = 0x80220001;
+static constexpr uint32_t kSamUnihalVersionInfoTag = 0x80220002;
 static constexpr uint32_t kSamSensorInfoPhysicalTypeTag = 0x80230001;
 
 static const Note13VendorTagDesc kSamsungVendorTagDescs[] = {
@@ -48,7 +53,12 @@ static const Note13VendorTagDesc kSamsungVendorTagDescs[] = {
     {kSamCtrlLdcAvailModesTag, "samsung.android.control", "lensDistortionCorrectionAvailableModes", TYPE_INT32},
     {kSamCtrlMeteringAvailModeTag, "samsung.android.control", "meteringAvailableMode", TYPE_INT32},
     {kSamCtrlLiveHdrAvailModesTag, "samsung.android.control", "liveHdrAvailableModes", TYPE_INT32},
+    {kSamCtrlCameraClientTag, "samsung.android.control", "cameraClient", TYPE_INT32},
+    {kSamCtrlCameraClientHintTag, "samsung.android.control", "cameraClientHint", TYPE_INT32},
+    {kSamCtrlCameraRunningDebugInfoTag, "samsung.android.control", "cameraRunningDebugInfo", TYPE_BYTE},
+    {kSamCtrlMeteringModeTag, "samsung.android.control", "meteringMode", TYPE_INT32},
     {kSamUnihalBeautyFaceDetectModesTag, "samsung.android.unihal", "statisticsBeautyAvailableFaceDetectModes", TYPE_INT32},
+    {kSamUnihalVersionInfoTag, "samsung.android.unihal", "versionInfo", TYPE_BYTE},
     {kSamSensorInfoPhysicalTypeTag, "samsung.android.sensor.info", "physicalType", TYPE_INT32},
 };
 
@@ -154,6 +164,7 @@ bool AppendVendorStaticMetadata(camera_metadata_t *metadata,
   const int32_t meteringModes[] = {0, 1, 2};
   const int32_t liveHdrModes[] = {0, 1, 2};
   const int32_t beautyFaceModes[] = {0, 1};
+  const uint8_t unihalVer[] = {'1', '.', '0', '\0'};
   const int32_t physicalType = 0;
   const bool isBack = target.lensFacing == ANDROID_LENS_FACING_BACK;
 
@@ -192,19 +203,56 @@ bool AppendVendorStaticMetadata(camera_metadata_t *metadata,
                       std::size(liveHdrModes)) &&
          AddMetaEntry(metadata, kSamUnihalBeautyFaceDetectModesTag, beautyFaceModes,
                       std::size(beautyFaceModes)) &&
+         AddMetaEntry(metadata, kSamUnihalVersionInfoTag, unihalVer,
+                      std::size(unihalVer)) &&
          AddMetaSingle(metadata, kSamSensorInfoPhysicalTypeTag, physicalType);
 }
 
 void AppendVendorCharacteristicKeys(std::vector<int32_t> *keys,
                                     const Note13CameraTarget &) {
   for (const auto &d : kSamsungVendorTagDescs) {
-    keys->push_back(static_cast<int32_t>(d.tagId));
+    if (d.tagId != kSamCtrlCameraClientTag &&
+        d.tagId != kSamCtrlCameraClientHintTag &&
+        d.tagId != kSamCtrlCameraRunningDebugInfoTag &&
+        d.tagId != kSamCtrlMeteringModeTag) {
+      keys->push_back(static_cast<int32_t>(d.tagId));
+    }
   }
 }
 
-bool AppendVendorDefaultRequest(camera_metadata_t *,
+void AppendVendorRequestAndResultKeys(std::vector<uint32_t> *requestKeys,
+                                      std::vector<uint32_t> *resultKeys,
+                                      const Note13CameraTarget &) {
+  if (requestKeys != nullptr) {
+    requestKeys->push_back(kSamCtrlCameraClientTag);
+    requestKeys->push_back(kSamCtrlCameraClientHintTag);
+    requestKeys->push_back(kSamCtrlMeteringModeTag);
+  }
+  if (resultKeys != nullptr) {
+    resultKeys->push_back(kSamCtrlCameraClientTag);
+    resultKeys->push_back(kSamCtrlCameraClientHintTag);
+    resultKeys->push_back(kSamCtrlCameraRunningDebugInfoTag);
+    resultKeys->push_back(kSamCtrlMeteringModeTag);
+  }
+}
+
+bool AppendVendorDefaultRequest(camera_metadata_t *metadata,
                                 const Note13CameraTarget &) {
-  return true;
+  const int32_t zero = 0;
+  return AddMetaSingle(metadata, kSamCtrlCameraClientTag, zero) &&
+         AddMetaSingle(metadata, kSamCtrlCameraClientHintTag, zero) &&
+         AddMetaSingle(metadata, kSamCtrlMeteringModeTag, zero);
+}
+
+bool AppendVendorResultMetadata(camera_metadata_t *metadata,
+                                const Note13CameraTarget &) {
+  const int32_t zero = 0;
+  const uint8_t debugBytes[4] = {0, 0, 0, 0};
+  return AddMetaSingle(metadata, kSamCtrlCameraClientTag, zero) &&
+         AddMetaSingle(metadata, kSamCtrlCameraClientHintTag, zero) &&
+         AddMetaSingle(metadata, kSamCtrlMeteringModeTag, zero) &&
+         AddMetaEntry(metadata, kSamCtrlCameraRunningDebugInfoTag, debugBytes,
+                      std::size(debugBytes));
 }
 
 void RegisterVendorExtraServices() {}

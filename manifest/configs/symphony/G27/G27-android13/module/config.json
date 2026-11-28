@@ -3,7 +3,6 @@
     "cdh_redirect",
     "device_info",
     "input_identity",
-    "kernelsu",
     "virtio_media"
   ],
   "redirect": [
@@ -11,6 +10,11 @@
       "from": "/vendor/etc",
       "to": "/mnt/vendorpatch/vendor/etc",
       "type": "dir"
+    },
+    {
+      "from": "/system/bin/mediaserver",
+      "to": "/mnt/vendorpatch/vendor/bin/hw/cdh-mediaserver",
+      "type": "file"
     },
     {
       "from": "/vendor/bin",
@@ -68,11 +72,6 @@
       "type": "file"
     },
     {
-      "from": "/system/bin/mediaserver",
-      "to": "/mnt/vendorpatch/system/bin/mediaserver",
-      "type": "file"
-    },
-    {
       "from": "/system_ext/bin/remotedisplay",
       "to": "/mnt/vendorpatch/system_ext/bin/remotedisplay",
       "type": "file"
@@ -95,6 +94,21 @@
     {
       "from": "/system_ext/bin/slogmodem",
       "to": "/mnt/vendorpatch/system_ext/bin/slogmodem",
+      "type": "file"
+    },
+    {
+      "from": "/system_ext/bin/tool_service",
+      "to": "/mnt/vendorpatch/system_ext/bin/tool_service",
+      "type": "file"
+    },
+    {
+      "from": "/system_ext/bin/sprd_networkcontrol",
+      "to": "/mnt/vendorpatch/system_ext/bin/sprd_networkcontrol",
+      "type": "file"
+    },
+    {
+      "from": "/system_ext/bin/vendorcfgdeamon",
+      "to": "/mnt/vendorpatch/system_ext/bin/vendorcfgdeamon",
       "type": "file"
     }
   ],

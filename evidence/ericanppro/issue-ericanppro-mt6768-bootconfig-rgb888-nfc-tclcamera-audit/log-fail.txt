@@ -1,0 +1,74 @@
+=== [PRE-FIX AUDIT] ericanppro_15-AP3A.240905.015.A2-20250702 ===
+Enforcing
+Linux localhost 6.6.57-android15-8-g9dfb2bc0c466-ab12845201-4k #1 SMP PREEMPT Mon Dec 23 18:52:15 UTC 2024 aarch64 Toybox
+Module                  Size  Used by
+zram                   49152  0 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        73728  1 
+kernelsu              200704  0 
+cdh_redirect          155648  0 
+Filename				Type		Size		Used		Priority
+MemTotal:        7760724 kB
+MemFree:          737056 kB
+MemAvailable:    7203584 kB
+Buffers:            8524 kB
+Cached:          6527340 kB
+SwapCached:            0 kB
+ro.product.brand = unknown
+ro.product.model = unknown
+ro.product.device = unknown
+ro.product.name = unknown
+ro.product.publicname = unknown
+ro.build.fingerprint = unknown/unknown/unknown:15/AP3A.240905.015.A2/3LCM:user/release-keys
+Can't find service: battery
+Can't find service: bluetooth_manager
+Can't find service: nfc
+restarting=0
+01-01 08:00:12.369   771   771 I emdlogger: mtk-brm-change-id:If98466acde12144859f893a2a057c19be3ed05ed
+01-01 08:00:12.369   771   771 I emdlogger: mtk-brm-merge-id:none
+07-03 00:44:05.758   662   687 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 687 (RenderEngine), pid 662 (surfaceflinger)
+07-03 00:44:05.977  3723  3723 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+07-03 00:44:05.977  3723  3723 F DEBUG   : Build fingerprint: 'unknown/unknown/unknown:15/AP3A.240905.015.A2/3LCM:user/release-keys'
+07-03 00:44:05.977  3723  3723 F DEBUG   : Revision: '0'
+07-03 00:44:05.977  3723  3723 F DEBUG   : ABI: 'arm64'
+07-03 00:44:05.977  3723  3723 F DEBUG   : Timestamp: 2025-07-03 00:44:05.853700801+0800
+07-03 00:44:05.977  3723  3723 F DEBUG   : Process uptime: 28s
+07-03 00:44:05.977  3723  3723 F DEBUG   : Cmdline: /system/bin/surfaceflinger
+07-03 00:44:05.977  3723  3723 F DEBUG   : pid: 662, tid: 687, name: RenderEngine  >>> /system/bin/surfaceflinger <<<
+07-03 00:44:05.977  3723  3723 F DEBUG   : uid: 1000
+07-03 00:44:05.977  3723  3723 F DEBUG   : tagged_addr_ctrl: 0000000000000001 (PR_TAGGED_ADDR_ENABLE)
+07-03 00:44:05.977  3723  3723 F DEBUG   : pac_enabled_keys: 000000000000000f (PR_PAC_APIAKEY, PR_PAC_APIBKEY, PR_PAC_APDAKEY, PR_PAC_APDBKEY)
+07-03 00:44:05.978  3723  3723 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+07-03 00:44:05.978  3723  3723 F DEBUG   : Abort message: 'Failed to create a valid texture. [0xb4000075a1755cd0]:[1080,2400] isProtected:0 isWriteable:1 format:3'
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x0  0000000000000000  x1  00000000000002af  x2  0000000000000006  x3  00000074bcf7c110
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x4  647174737764731f  x5  647174737764731f  x6  647174737764731f  x7  7f7f7f7f7f7f7f7f
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x8  00000000000000f0  x9  0000007754a84468  x10 0000000000000001  x11 0000007754ad6590
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x12 00000074bcf7c0d0  x13 0000000000000068  x14 00000074bcf7c2a0  x15 000000003e5c9a82
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x16 0000007754b3fff8  x17 0000007754b2a040  x18 00000074bc0d8000  x19 0000000000000296
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x20 00000000000002af  x21 00000000ffffffff  x22 b4000074f18150d0  x23 00000074bcf7c920
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x24 00000074bcf7cf40  x25 0000000000000000  x26 00000074bcf7c840  x27 00000074bcf7c740
+07-03 00:44:05.978  3723  3723 F DEBUG   :     x28 00000000000fc000  x29 00000074bcf7c190
+07-03 00:44:05.978  3723  3723 F DEBUG   :     lr  0000007754abea58  sp  00000074bcf7c0f0  pc  0000007754abea88  pst 0000000000000000
+07-03 00:44:05.978  3723  3723 F DEBUG   : 13 total frames
+07-03 00:44:05.978  3723  3723 F DEBUG   : backtrace:
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #00 pc 000000000005da88  /apex/com.android.runtime/lib64/bionic/libc.so (abort+168) (BuildId: a456cab5ed9fabd7bd67b7e9927bde17)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #01 pc 000000000000c2cc  /system/lib64/liblog.so (__android_log_default_aborter+12) (BuildId: c92389426ca8e5104f04795eef574e47)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #02 pc 000000000000c440  /system/lib64/liblog.so (__android_log_assert+288) (BuildId: c92389426ca8e5104f04795eef574e47)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #03 pc 00000000002b8248  /system/bin/surfaceflinger (android::renderengine::skia::GaneshBackendTexture::GaneshBackendTexture(sk_sp<GrDirectContext>, AHardwareBuffer*, bool)+648) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #04 pc 00000000002b7f4c  /system/bin/surfaceflinger (std::__1::__unique_if<android::renderengine::skia::GaneshBackendTexture>::__unique_single std::__1::make_unique[abi:nn180000]<android::renderengine::skia::GaneshBackendTexture, sk_sp<GrDirectContext> const&, AHardwareBuffer*&, bool&>(sk_sp<GrDirectContext> const&, AHardwareBuffer*&, bool&)+92) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #05 pc 00000000002b7eb8  /system/bin/surfaceflinger (android::renderengine::skia::GaneshGpuContext::makeBackendTexture(AHardwareBuffer*, bool)+56) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #06 pc 000000000049a9ec  /system/bin/surfaceflinger (android::renderengine::skia::SkiaRenderEngine::mapExternalTextureBuffer(android::sp<android::GraphicBuffer> const&, bool)+460) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #07 pc 00000000004992c0  /system/bin/surfaceflinger (android::renderengine::threaded::RenderEngineThreaded::mapExternalTextureBuffer(android::sp<android::GraphicBuffer> const&, bool)::$_0::operator()(android::renderengine::RenderEngine&) const (.__uniq.64102821644698991011622682901256404626)+48) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #08 pc 00000000002f133c  /system/bin/surfaceflinger (android::renderengine::threaded::RenderEngineThreaded::threadMain(std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>)+444) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #09 pc 0000000000498b48  /system/bin/surfaceflinger (decltype(*std::declval<android::renderengine::threaded::RenderEngineThreaded*>().*std::declval<void (android::renderengine::threaded::RenderEngineThreaded::*)(std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>)>()(std::declval<std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>>())) std::__1::__invoke[abi:nn180000]<void (android::renderengine::threaded::RenderEngineThreaded::*)(std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>), android::renderengine::threaded::RenderEngineThreaded*, std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>, void>(void (android::renderengine::threaded::RenderEngineThreaded::*&&)(std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>), android::renderengine::threaded::RenderEngineThreaded*&&, std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>&&)+88) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #10 pc 0000000000498a70  /system/bin/surfaceflinger (void* std::__1::__thread_proxy[abi:nn180000]<std::__1::tuple<std::__1::unique_ptr<std::__1::__thread_struct, std::__1::default_delete<std::__1::__thread_struct>>, void (android::renderengine::threaded::RenderEngineThreaded::*)(std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>), android::renderengine::threaded::RenderEngineThreaded*, std::__1::function<std::__1::unique_ptr<android::renderengine::RenderEngine, std::__1::default_delete<android::renderengine::RenderEngine>> ()>>>(void*)+80) (BuildId: bc80d88e2736430c178547a37035a71c)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #11 pc 00000000000701d4  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+196) (BuildId: a456cab5ed9fabd7bd67b7e9927bde17)
+07-03 00:44:05.978  3723  3723 F DEBUG   :       #12 pc 0000000000061560  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+64) (BuildId: a456cab5ed9fabd7bd67b7e9927bde17)

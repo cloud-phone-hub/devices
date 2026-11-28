@@ -30,3 +30,53 @@
 (allow {{pick:audio_vendor_parameter_parser}} {{pick:vendor_configs_file}} (file (read getattr map open)))
 (allow {{pick:audio_vendor_parameter_parser}} {{pick:vendor_configs_file}} (lnk_file (read getattr open)))
 ;; @end
+
+;; 传音相机 TZServiceProxy 访问 ITZService/default（由 hal_neuralnetworks_default 承载）
+;; @when-declared tran_tzservice_binder_service hal_neuralnetworks_default
+(allow {{pick:platform_app}} tran_tzservice_binder_service (service_manager (find)))
+(allow {{pick:priv_app}} tran_tzservice_binder_service (service_manager (find)))
+(allow {{pick:system_app}} tran_tzservice_binder_service (service_manager (find)))
+(allow {{pick:cameraserver}} tran_tzservice_binder_service (service_manager (find)))
+(allow {{pick:platform_app}} hal_neuralnetworks_default (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:platform_app}} (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:platform_app}} (fd (use)))
+(allow {{pick:priv_app}} hal_neuralnetworks_default (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:priv_app}} (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:priv_app}} (fd (use)))
+(allow {{pick:system_app}} hal_neuralnetworks_default (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:system_app}} (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:system_app}} (fd (use)))
+(allow {{pick:cameraserver}} hal_neuralnetworks_default (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:cameraserver}} (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:cameraserver}} (fd (use)))
+;; @end
+
+;; @when-declared mtk_hal_audio_service
+(dontaudit {{pick:bluetooth}} mtk_hal_audio_service (service_manager (find)))
+;; @end
+
+;; @ensure-type tranfs_file
+(typeattributeset {{pick:file_type}} (tranfs_file))
+(allow domain tranfs_file (dir (ioctl read getattr lock open search)))
+
+;; @when-declared mtk_hal_nvramagent_service hal_neuralnetworks_default
+(allow {{pick:system_server}} mtk_hal_nvramagent_service (service_manager (find)))
+(allow {{pick:radio}} mtk_hal_nvramagent_service (service_manager (find)))
+(allow {{pick:system_server}} hal_neuralnetworks_default (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:system_server}} (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:system_server}} (fd (use)))
+(allow {{pick:radio}} hal_neuralnetworks_default (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:radio}} (binder (call transfer)))
+(allow hal_neuralnetworks_default {{pick:radio}} (fd (use)))
+;; @end
+;; @when-declared mtk_hal_lbs_service hal_neuralnetworks_default
+(allow {{pick:system_server}} mtk_hal_lbs_service (service_manager (find)))
+;; @end
+
+(dontaudit {{pick:untrusted_app_all}} {{pick:sysfs_thermal}} (dir (ioctl read getattr lock open search)))
+(dontaudit {{pick:system_app}} {{pick:sysfs_thermal}} (dir (ioctl read getattr lock open search)))
+(dontaudit {{pick:audioserver}} {{pick:default_android_hwservice}} (hwservice_manager (find)))
+(dontaudit {{pick:surfaceflinger}} {{pick:default_android_hwservice}} (hwservice_manager (find)))
+(dontaudit {{pick:bluetooth}} {{pick:default_android_hwservice}} (hwservice_manager (find)))
+(dontaudit {{pick:system_server}} {{pick:default_android_hwservice}} (hwservice_manager (find)))
+(dontaudit {{pick:radio}} {{pick:default_android_hwservice}} (hwservice_manager (find)))

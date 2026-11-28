@@ -1,0 +1,16 @@
+# CDH setup for Redmi Note 13 5G (redmi/gold):
+# 1. 兜底确保 6 GiB zram0 交换分区激活；
+# 2. 放开 HyperOS ADB 输入事件权限（persist.security.adbinput=1）并默认启用蓝牙。
+service cph_gold_setup /system/bin/sh /vendor/bin/cph_gold_setup.sh
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on property:sys.user.0.ce_available=true
+    start cph_gold_setup
+
+on property:sys.boot_completed=1
+    start cph_gold_setup

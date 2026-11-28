@@ -1,0 +1,241 @@
+=== [1] Identity & System Health ===
+SELinux: Enforcing
+Linux localhost 6.12.38-android16-5-gb575a0b6e647-ab14355190-4k #1 SMP PREEMPT Wed Oct 29 06:56:12 UTC 2025 aarch64 Toybox
+--- lsmod ---
+Module                  Size  Used by
+zram                   73728  1 
+zsmalloc               40960  1 zram
+virtio_console         45056  0 
+mac80211_hwsim        110592  0 
+mac80211             1056768  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1093632  2 mac80211_hwsim,mac80211
+rfkill                 40960  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     32768  0 
+cdh_device_info        86016  1 
+cdh_redirect          159744  0 
+--- identity props ---
+ro.product.brand = TECNO
+ro.product.manufacturer = TECNO
+ro.product.model = TECNO CM5
+ro.product.device = TECNO-CM5
+ro.product.name = CM5-OP
+ro.vendor.cdh.device.market_name = TECNO Camon 40 4G
+ro.soc.manufacturer = Mediatek
+ro.soc.model = MT6789
+gsm.version.baseband = MOLY.LR13.R2.MP.V236.6.P3
+ro.build.fingerprint = TECNO/CM5-OP/TECNO-CM5:16/BP2A.250605.031.A3/201200024:user/release-keys
+media.c2.hal.selection = aidl
+--- swaps & mem & storage ---
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		256		10
+MemTotal:       11649276 kB
+MemFree:          356496 kB
+MemAvailable:    8779864 kB
+SwapTotal:       6291452 kB
+SwapFree:        6291196 kB
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-64 235G 3.5G  231G   2% /data/user/0
+--- restarting services & ged/crash check ---
+restarting=0
+-rw-rw-rw- 1 root root 0 1970-01-01 08:00 /proc/ged
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:110)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:327)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:431)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:9329)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:629)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1024)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: Caused by: java.lang.NullPointerException: Attempt to invoke virtual method 'byte[] java.lang.String.getBytes(java.nio.charset.Charset)' on a null object reference
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at com.asa.wbcrypto_wrapper.Wbcrypto_Wrapper.d(Unknown Source:6)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at i1.c.c(Unknown Source:153)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at i1.c.h(Unknown Source:5)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at com.transsion.sru.service.SRUService.a(Unknown Source:251)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at com.transsion.sru.service.SRUService.onCreate(Unknown Source:135)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5452)
+11-28 13:57:19.139  4633  4633 E AndroidRuntime: 	... 9 more
+=== [2] Battery, Bluetooth & NFC ===
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +25s493ms
+  Max charging voltage: 0
+  Charge counter: 4379960
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4469
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +25s493ms
+ The last voltage value sent via the battery changed broadcast: 4469
+  temperature: 310
+  technology: Li-poly
+  Charging state: 1
+  Charging policy: 0
+  Capacity level: 3
+5200000
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: XX:XX:XX:XX:00:00
+  name: TECNO Camon 40 4G
+
+Enable log:
+  11-28 13:57:23.856	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:29.546	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:29.570	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:33.074	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:41.131	Package [android] requested to [Disable].	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+
+BluetoothManagerService:
+  mEnable:false
+  mQuietEnable:false
+  mEnableExternal:false
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[■]: a2dpBroadcastConnectionStateWhenTurnedOff                a2dp_broadcast_connection_state_when_turned_off
+feature:android.hardware.nfc
+feature:android.hardware.nfc.any
+feature:android.hardware.nfc.hce
+mState=on
+mAlwaysOnState=off
+mScreenState=ON_UNLOCKED
+mIsSecureNfcEnabled=false
+mIsReaderOptionEnabled=true
+mIsAlwaysOnSupported=false
+SnoopLogMode=FILTERED
+VendorDebugEnabled=false
+mIsPowerSavingModeEnabled=false
+mIsObserveModeSupported=false
+mIsObserveModeEnabled=false
+listenTech=0xf
+pollTech=0x2f
+mTechMask: default
+mEnableLPD: true
+mEnableReader: false
+mEnableHostRouting: true
+
+Registered HCE services for current user: 
+User Own**
+    ComponentInfo{com.google.android.gms/com.google.android.gms.nearby.mediums.nearfieldcommunication.NfcAdvertisingService} (Description: Nearby) (UID: 10219)
+    On Host Service
+    Static AID groups:
+        Category: other(enabled: true)
+            AID: F00000FE2C
+NFC_TAP_API: {"error":"非法的设备 ID 或序号:\"\"/\"\""}
+
+=== [3] Wi-Fi & Pure Cellular (ccmni1) ===
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  c8:3a:35:2f:cd:a6       2462        -66             21.098    Tenda_2FCDA6                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  34:14:5f:91:8d:a8       2412        -77             21.098    Yuki's iPhone (31)                [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  c8:3a:35:2f:cd:a7       5220        -81             21.098    Tenda_2FCDA6_5G                   [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  c8:3a:35:ef:ef:27       5220        -59             21.098    Tenda_EFEF26_5G                   [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  5c:e5:0c:10:96:32       5240        -60             21.098    3#2804-WiFi                       [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  04:d4:c4:3f:ea:1c       2412        -76             21.098    ASUS_AX86U_EA                     [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  c8:3a:35:56:39:0c       2462        -85             21.098    Tenda_56390C                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=5.45 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=3.85 ms
+
+--- 223.5.5.5 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 3.859/4.655/5.451/0.796 ms
+19: ccmni0: <BROADCAST,NOARP> mtu 1400 qdisc noop state DOWN group default qlen 1000
+    link/ether 5a:83:86:e7:ec:37 brd ff:ff:ff:ff:ff:ff
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether c2:36:b4:12:34:58 brd ff:ff:ff:ff:ff:ff
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+    inet6 2408:8456:2adc:9031:21d3:790b:f2f4:bb69/64 scope global nodad 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::21d3:790b:f2f4:bb69/64 scope link nodad 
+       valid_lft forever preferred_lft forever
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+local 100.64.155.15 dev ccmni1 table local proto kernel scope host src 100.64.155.15 
+broadcast 100.64.155.255 dev ccmni1 table local proto kernel scope link src 100.64.155.15 
+local 2408:8456:2adc:9031:21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+local fe80::21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+multicast ff00::/8 dev ccmni1 table local proto kernel metric 256 pref medium
+=== [4] Post-OOBE Bluetooth ON, NFC Tap, Pure Cellular ccmni1, Camera & Idle CPU ===
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: XX:XX:XX:XX:00:00
+  name: TECNO Camon 40 4G
+  time since enabled: 00:09:25.924
+
+Enable log:
+  11-28 13:57:23.856	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:29.546	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:29.570	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:33.074	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:57:41.131	Package [android] requested to [Disable].	Reason is APPLICATION_REQUEST
+  11-28 14:00:05.345	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+NFC_TAP_VERIFIED: {"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":true,"cardUid":"04112233445566","cardPayload":"cloud-phone-hub-nfc-ok","rxCommands":51,"txResponses":78,"apduCount":0,"recentCmds":["mt=1,gid=00,oid=01,len=2","mt=1,gid=01,oid=00,len=7","mt=1,gid=02,oid=00,len=0","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=4","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=11","mt=0,gid=01,oid=00,len=6","mt=1,gid=02,oid=01,len=2","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=0f,oid=0c,len=1","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=1,gid=01,oid=01,len=32","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=01,oid=03,len=13","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=01,len=32","mt=1,gid=01,oid=03,len=13"]}}
+
+100.64.155.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+224.0.0.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+default via 100.64.155.2 dev ccmni1 table ccmni1 proto static mtu 1400 
+100.64.155.0/24 dev ccmni1 table ccmni1 proto static scope link 
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+local 100.64.155.15 dev ccmni1 table local proto kernel scope host src 100.64.155.15 
+broadcast 100.64.155.255 dev ccmni1 table local proto kernel scope link src 100.64.155.15 
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1_local proto static metric 1024 pref medium
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1 proto kernel metric 256 pref medium
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1 proto static metric 1024 pref medium
+fe80::/64 dev ccmni1 table ccmni1 proto kernel metric 256 pref medium
+default via fe80::2 dev ccmni1 table ccmni1 proto ra metric 1024 expires 1189sec hoplimit 64 pref medium
+local 2408:8456:2adc:9031:21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+local fe80::21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+multicast ff00::/8 dev ccmni1 table local proto kernel metric 256 pref medium
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.464 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.291 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.186 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.365 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3077ms
+rtt min/avg/max/mdev = 0.186/0.326/0.464/0.103 ms
+total 516
+-rw-rw---- 1 u0_a269 media_rw  16K 2026-11-28 13:58 IMG_20261128_135835_565.jpg
+-rw-rw---- 1 u0_a269 media_rw  16K 2026-11-28 14:05 IMG_20261128_140507_679.jpg
+-rw-rw---- 2 u0_a269 media_rw 481K 2026-11-28 14:02 VID_20261128_140251.mp4
+11-28 14:09:27.237   792 22281 I CCodec  : Created component [c2.v4l2.avc.decoder] for [c2.v4l2.avc.decoder]
+11-28 14:09:27.246   792  1058 I VideoTrack: pkgName:other ,name=c2.v4l2.avc.decoder
+11-28 14:09:27.289   654 22287 I V4L2Decoder: Input queue memory=2 sizeimage=2097152 buffers=16
+11-28 14:09:27.306   654 22287 I V4L2Decoder: Need 6 output buffers with CAPTURE refill low watermark 2. coded size: 16x16, visible rect: (0,0) 16x16
+11-28 14:09:27.333   654 22287 I V4L2Decoder: Set state Idle => Decoding
+11-28 14:09:27.416   654 22287 I V4L2Decoder: Need 25 output buffers with CAPTURE refill low watermark 2. coded size: 1920x1080, visible rect: (0,0) 1920x1080
+11-28 14:09:27.499   654 22287 I V4L2Decoder: DRC sync-filled 2 CAPTURE buffers (free=23 queued=2)
+11-28 14:09:27.513   654 22287 I V4L2Decoder: Set state Decoding => Draining
+CDCM_PAUSE: {"framesSent": 599} -> {"framesSent": 599} (frozen)
+Tasks: 425 total,   1 running, 424 sleeping,   0 stopped,   0 zombie
+  Mem:    11376M total,    11250M used,      126M free,        6M buffers
+ Swap:     6143M total,       79M used,     6064M free,     7972M cached
+800%cpu   3%user  71%nice  26%sys 684%idle   3%iow  10%irq   3%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+21552 u0_a217      20   0  17G 258M 157M S 80.6   2.2   0:15.95 com.android.vending:background
+  786 system       18  -2  26G 689M 472M S  6.4   6.0   5:45.27 system_server
+  287 logd         18  -2  11G 8.1M 5.0M S  6.4   0.0   0:32.81 logd
+ 6981 system       20   0  18G 171M 104M S  3.2   1.5   0:04.20 com.transsion.zahooc
+ 3463 u0_a138      10 -10  19G 396M 225M S  3.2   3.4   1:00.39 com.transsion.launcher3
+22723 shell        20   0  10G 5.2M 4.5M S  0.0   0.0   0:00.00 sed -n 1,15p
+22722 shell        20   0  10G 5.5M 4.5M R  0.0   0.0   0:00.06 top -b -n 1
+22686 root         20   0  10G 5.2M 4.6M S  0.0   0.0   0:00.01 sleep 2
+22568 u0_a121      20   0  17G 174M 107M S  0.0   1.5   0:00.48 com.transsion.globalsearch
+22553 shell        20   0  10G 3.7M 3.0M S  0.0   0.0   0:00.00 sh -c input keyevent 3; sleep 4; top -b -n 1 | sed -n "1,15p"

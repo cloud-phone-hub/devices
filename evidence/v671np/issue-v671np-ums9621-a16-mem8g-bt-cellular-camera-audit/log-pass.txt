@@ -1,0 +1,240 @@
+=== [POST-FIX PASS] VILLAON-V671NP_16-TP1A.220624.014-20260713 (8GB+256GB) ===
+--- SELinux & Kernel & Modules ---
+Enforcing
+Linux localhost 5.15.189-android13-8-00012-g742fd6fce289-ab14327796 #1 SMP PREEMPT Fri Oct 24 02:22:42 UTC 2025 aarch64 Toybox
+Module                  Size  Used by
+zram                   45056  2 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         94208  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        86016  0 
+cdh_redirect          155648  0 
+--- ZRAM & Memory & Storage & DDRSize & CPUFreq ---
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		33536		10
+MemTotal:        7760724 kB
+MemFree:         1788540 kB
+MemAvailable:    5250896 kB
+Buffers:           64516 kB
+Cached:          4002248 kB
+SwapCached:            0 kB
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-44 237G 138M  234G   1% /data/user/0
+8192M
+==> /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq <==
+1586000
+
+==> /sys/devices/system/cpu/cpufreq/policy6/cpuinfo_max_freq <==
+2301000
+
+==> /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq <==
+1000000
+
+==> /sys/devices/system/cpu/cpufreq/policy6/scaling_cur_freq <==
+1200000
+--- Restarting Services Check ---
+restarting=0
+--- Props & Display ---
+5G_MODEM_V2_23B_W26.04.3_P5,5G_MODEM_V2_23B_W26.04.3_P5
+sprd-ril
+false
+VILLAON
+VILLAON V671NP
+VILLAON-V671NP
+Physical size: 1080x2400
+Physical density: 480
+--- Media Player (64-bit cdh-mediaserver) & C2 V4L2 ---
+Service media.player: found
+--- Battery ---
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +21s723ms
+  Max charging voltage: 0
+  Charge counter: 4216867
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4399
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +21s723ms
+ The last voltage value sent via the battery changed broadcast: 4399
+  temperature: 305
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: 3
+--- Bluetooth ---
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: XX:XX:XX:XX:00:00
+  name: VILLAON V671NP
+  time since enabled: 00:00:02.120
+
+Enable log:
+  11-28 16:05:13.363 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+  11-28 16:05:21.233 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+  11-28 16:05:21.250 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+  11-28 16:05:29.385 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+  11-28 16:05:29.405 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+
+BluetoothManagerService:
+  mEnable:true
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[■]: a2dp_cleanup_on_remove_device
+	[ ]: a2dp_ignore_started_when_responder
+	[ ]: a2dp_lhdc_api
+	[■]: a2dp_sm_ignore_connect_events_in_connecting_state
+	[ ]: a2dp_variable_aac_capability
+Failed to write while dumping service bluetooth_manager: Broken pipe
+--- NFC (Physical Device Has No NFC) ---
+nfc_features=none
+Service nfc: not found
+--- Wi-Fi Scan & Ping ---
+Wifi is enabled
+Wifi scanning is only available when wifi is enabled
+==== Primary ClientModeManager instance ====
+Wifi is connected to "MixC-Guest-5509"
+WifiInfo: SSID: "MixC-Guest-5509", BSSID: 38:91:d5:8b:b4:ac, MAC: <none>, IP: /192.168.20.100, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -37, Link speed: 9Mbps, Tx Link speed: 9Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: -1Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 5200MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"MixC-Guest-5509"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+successfulTxPackets: 10
+successfulTxPacketsPerSecond: 0.0
+retriedTxPackets: 0
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+lostTxPacketsPerSecond: 0.0
+successfulRxPackets: 10
+successfulRxPacketsPerSecond: 0.0
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  bc:46:99:a3:1a:08       5785        -55             10.338    MINISO-L252-5G                    [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  bc:46:99:ea:16:dc       2412        -58             10.338    Lawson-POS-L248                   [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  38:91:d5:8b:b4:ad       5240        -38             10.338    MixC-POS-5509-5G                  [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  50:0f:f5:0b:42:8e       2437        -77             10.338    Tenda_0B428E                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  d0:17:69:45:69:08       5180        -78             10.338    OnePlus12_6900                    [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  38:91:d5:8b:b4:ac       5200        -43              4.756    MixC-Guest-5509                   [ESS]
+  9c:52:f8:c2:70:96       2412        -80             10.338    HONOR-7096                        [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  ec:8a:4c:b9:30:ab       5805        -67             10.338    CMCC-eg2d-5G                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  ec:8a:4c:b9:30:aa       2462        -74             10.338    CMCC-eg2d                         [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=1.00 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=1.77 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=1.44 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 1.003/1.406/1.773/0.316 ms
+--- Pure Cellular Data Test (Wi-Fi OFF) ---
+6: ccmni1    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1\       valid_lft forever preferred_lft forever
+6: ccmni1    inet6 2408:8456:2adc:9031:21d3:790b:f2f4:bb69/64 scope global nodad \       valid_lft forever preferred_lft forever
+6: ccmni1    inet6 fe80::21d3:790b:f2f4:bb69/64 scope link nodad \       valid_lft forever preferred_lft forever
+19: ccmni0    inet6 2408:8456:2adc:9030:21d3:780b:f2f4:b9b6/64 scope global nodad \       valid_lft forever preferred_lft forever
+19: ccmni0    inet6 fe80::21d3:780b:f2f4:b9b6/64 scope link nodad \       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.381 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.443 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.238 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.291 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3054ms
+rtt min/avg/max/mdev = 0.238/0.338/0.443/0.080 ms
+--- Camera CDCM_PAUSE Check (framesSent freeze) ---
+{}
+{}
+--- Crash Buffer & Idle CPU ---
+Tasks: 350 total,   1 running, 349 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  5910308K used,  1850416K free,    92668K buffers
+ Swap:  6291452K total,   683520K used,  5607932K free,  4205380K cached
+800%cpu  10%user   0%nice  29%sys 755%idle   0%iow   6%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  587 system       -3  -8 2.9G 130M  30M S 19.3   1.7   0:16.48 surfaceflinger
+ 1476 u0_a173       0 -20 7.9G 227M 134M S 12.9   2.9   0:10.75 com.android.launcher3
+  550 system       -3   0 2.3G  13M  11M S 12.9   0.1   0:06.31 android.hardware.graphics.composer@2.4-service
+ 9400 shell        20   0 2.2G 5.5M 4.5M R  6.4   0.0   0:00.04 top -b -n 1
+  750 system       18  -2  13G 399M 275M S  6.4   5.2   0:53.20 system_server
+  343 root         20   0    0    0    0 S  6.4   0.0   0:02.72 [ext4lazyinit]
+   21 root         20   0    0    0    0 I  3.2   0.0   0:00.98 [kworker/0:1-events]
+ 9401 shell        20   0 2.0G 5.0M 4.3M S  0.0   0.0   0:00.00 head -n 15
+ 9398 shell        20   0 2.0G 3.8M 3.1M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -n 15
+ 9396 root         20   0 2.0G 4.9M 4.2M S  0.0   0.0   0:00.00 sleep 2
+=== V4L2 Decoder Playback Logs ===
+=== Host /api/camera/status CDCM_PAUSE Freeze Verification ===
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":755,"framesDropped":0}
+
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":755,"framesDropped":0}
+
+=== V4L2 Decoder Fullscreen Playback Logs ===
+=== Playback decoder logcat ===
+11-28 16:15:20.008   750 13196 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:20.008   750 13196 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:15:20.019   750 13197 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:20.019   750 13197 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:15:20.025   750 13196 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:20.035   750 13197 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:20.050   750 13196 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:20.050   750 13196 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:15:20.055   750 13196 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:23.469   750 13326 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:23.469   750 13326 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:15:23.487   750 13326 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:23.502   750 13327 E MediaCodec: Failed to get ResourceManagerService
+11-28 16:15:23.502   750 13327 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:15:23.510   750 13327 E MediaCodec: Failed to get ResourceManagerService
+=== Full decoder / CCodec logcat ===
+11-28 16:19:37.117   750 16843 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:19:37.122   750 16842 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:19:38.440   750 16857 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:19:38.467   750 16856 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+11-28 16:19:38.470   750 16857 E MediaCodec: Fatal error: failed to initialize ResourceManager (err=-32)
+DM,FC ? android.hardware.media.c2@1.0::IComponentStore/default               N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.0::IComponentStore/default1              N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.0::IComponentStore/default9              N/A        N/A    
+FM,FC ? android.hardware.media.c2@1.0::IComponentStore/software              N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.1::IComponentStore/default               N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.1::IComponentStore/default1              N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.1::IComponentStore/default9              N/A        N/A    
+FM,FC ? android.hardware.media.c2@1.1::IComponentStore/software              N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.2::IComponentStore/default               N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.2::IComponentStore/default1              N/A        N/A    
+DM,FC ? android.hardware.media.c2@1.2::IComponentStore/default9              N/A        N/A    
+FM,FC ? android.hardware.media.c2@1.2::IComponentStore/software              N/A        N/A    
+=== Check cdh-mediaserver 3 services ===
+Service media.player: found
+Service media.resource_manager: found
+Service media.resource_observer: found
+=== Recorded MP4 in DCIM/Camera ===
+total 0
+=== Video Encoder Logs ===
+11-28 16:29:26.280   693   694 E mediaserver: Class descriptors 'android.media.IResourceManagerService' match during associateClass, but they are different class objects (0xb4000072aba099c0 vs 0xb4000072aba0a3e0). Class descriptor collision?
+=== Video Decoder Playback Logs ===
+=== [FINAL FORKED MEDIASERVER] Recorded MP4 & Logs ===
+total 0
+=== [FINAL FORKED MEDIASERVER] Decoder Playback Logs ===
+codec_name=h264
+width=1920
+height=1080
+duration=4.109100
+nb_frames=94
+=== Final V4L2 Hard-Encode & Hard-Decode Verification ===
+11-28 16:37:31.477   585 14230 I V4L2Decoder: DQBUF from output queue, bufferId=12, bitstreamId=1322, bytesused=3110400, isLast=0
+11-28 16:37:31.485   585 14230 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 16:37:31.486   585 14230 I V4L2Decoder: Send output frame(bitstreamId=1322) to client
+11-28 16:37:31.486   585 14230 I V4L2Decoder: Calling mOutputCb for bitstreamId=1322
+11-28 16:37:31.491   585 14230 I V4L2Decoder: Returned from mOutputCb for bitstreamId=1322

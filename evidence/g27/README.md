@@ -1,0 +1,9 @@
+# g27：Symphony G27（`symphony/G27` / Unisoc SC9863A `sp9863a` / GRF vendor=13，system=14 Go，kernel 5.15）
+
+1 条机型条目：#363 记录 `symphony/G27`（`14-TP1A.220624.014-20240929`，`lineage-20.0` + `kernel 5.15`）根治旧盘集 `SurfaceFlinger` `RenderEngine` 5s 循环崩溃、移除 `kernelsu.ko`、覆盖 `ro.camera.enableLazyHal=false` 修复 Android 14 Go `AidlProviderInfo::startProviderInterface()` 无前缀 `"internal/0"` 查找导致的 `cameraserver` 空指针崩溃、补齐 `set-dcw` oneshot 消除 `Settings` `SimCompleteBootReceiver` 崩溃、部署 64 位 `cdh-mediaserver` + 6 GiB ZRAM + `5000000 µAh` 未插电电池，并完成蓝牙、Wi-Fi、纯蜂窝 `ccmni1`、原生相机 `DreamCamera2` 真彩色拍照录像与 `V4L2Decoder` 硬解回放全维度实测验收。
+
+## 条目
+
+| # | 问题标识 | 说明 | 状态 |
+| :--- | :--- | :--- | :--- |
+| 363 | [issue-g27-sp9863a-gralloc-mediaserver64-lazyhal-camera-audit](issue-g27-sp9863a-gralloc-mediaserver64-lazyhal-camera-audit/solution.md) | `Symphony G27 #1` 存量镜像卡在 `SurfaceFlinger` `RenderEngine` 5s `SIGABRT` 循环崩溃、残留 `kernelsu.ko`、缺 6GiB `zram0`、电池误配 `5000` 常插满电、32 位 `mediaserver` 未前置重定向，且原厂 `ro.camera.enableLazyHal=true` 触发 `AidlProviderInfo::startProviderInterface()` 查无前缀 `"internal/0"` 致 `cameraserver` `SIGSEGV`、缺 `set-dcw` 致 `Settings` 广播崩溃。**改动**：更新 Android 13 HAL 与 EFI 引导载荷（移除 `kernelsu`），前置 `cdh-mediaserver` 并屏蔽 `/system_ext/bin/{tool_service,sprd_networkcontrol,vendorcfgdeamon}`；`vendor/config.json` 设 `ro.camera.enableLazyHal=false`、`c2inputsurface=-1`、基带 `4G_MODEM_22B_W24.24.7_P0.2` 与 `sprd-ril`；对齐 `5000000 µAh` 未插电电池、`media_config.xml` `rank=512`、清空 `cdh_audio_placeholders.txt`，新增 `cph_g27_setup.{rc,sh}`（含 `set-dcw` 空桩 + 6GiB `zram0` + OOBE 跳过）重建发布盘集（`patch.img` `4036eb0b1cb0`） | **已闭环**（2026-11-28，实例 1，`3GB+32GB`，`SELinux=Enforcing`）：`52.4s` 冷启直达 `720×1612 @ 280dpi` 桌面，无 `kernelsu`、`restarting=0`、6GiB ZRAM、84% 未插电电池、静置 `746%idle`；BT `ON` 0 崩溃、Wi-Fi 与纯蜂窝 `ccmni1` `ping 223.5.5.5` 均 `0%` 丢包、无 NFC 零报错；`DreamCamera2` 前后摄真彩色预览拍照 `.jpg` + 1080p H.264 `.mp4` 录像 + `V4L2Decoder` 硬解回放 + `CDCM_PAUSE` `framesSent` 冻结全通 |

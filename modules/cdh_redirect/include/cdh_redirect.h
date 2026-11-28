@@ -101,6 +101,7 @@ bool cdh_maps_sphal_vndk_compat(void);
 #define CDH_CARRIER_OPENCL_32		BIT(2)
 #define CDH_CARRIER_OPENCL_PIXEL_32	BIT(3)
 #define CDH_CARRIER_ALGO_PROCESS_64	BIT(4)
+#define CDH_CARRIER_TCT_CAMERA_ALGO_64	BIT(5)
 /* 判断载体分区是否提供指定的兼容桩库（避免未提供该库的机型落空 ENOENT）。 */
 bool cdh_maps_has_carrier_opencl(unsigned int bit);
 

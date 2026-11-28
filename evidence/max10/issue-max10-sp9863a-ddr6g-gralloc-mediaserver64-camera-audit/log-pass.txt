@@ -1,0 +1,233 @@
+c828b86701bc261fdd25fd0f5a8d64d0d3246fab761acf5287d3bdaaf58a10f0  /Volumes/work/cloud-phone-hub/out/devices/dist/symphony/MAX_10/14-TP1A.220624.014-20250212/patch.img
+ab94bf2d60875467aeeb72b74d7bb0bf991ed87118383fbec2668f592f5c2367  /Volumes/work/cloud-phone-hub/out/devices/dist/symphony/MAX_10/14-TP1A.220624.014-20250212/vda.img
+=== 1. SYSTEM, DDRSIZE, MEMORY, ZRAM, BATTERY & BLUETOOTH ===
+enforce=Enforcing
+ddr=6144M
+lazyHal=false
+c2input=-1
+model=MAX 10
+market=Symphony MAX 10
+baseband=4G_MODEM_22B_W24.24.7_P0.2,4G_MODEM_22B_W24.24.7_P0.2
+ril=sprd-ril
+provisioned=1
+setup=1
+Module                  Size  Used by
+zram                   45056  2 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         90112  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        86016  0 
+cdh_redirect          155648  0 
+restarting=0
+Service media.player: found
+Physical size: 720x1600
+Physical density: 320
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-41 113G 224M  112G   1% /data/user/0
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		51968		10
+MemTotal:        5770424 kB
+MemFree:          935844 kB
+MemAvailable:    4191152 kB
+Buffers:           85856 kB
+Cached:          3610448 kB
+SwapCached:            0 kB
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 4211533
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4383
+  temperature: 310
+  technology: Li-poly
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: DA:4C:10:DE:00:00
+  name: Symphony MAX 10
+  time since enabled: 00:00:03.049
+
+Enable log:
+  02-12 17:00:28.063  Enabled  due to APPLICATION_REQUEST by android
+  11-28 09:13:08.541  Enabled  due to APPLICATION_REQUEST by android
+
+Bluetooth crashed 0 times
+
+0 BLE apps registered
+
+BluetoothManagerService:
+  mEnable:true
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+
+
+AdapterProperties
+  Name: Symphony MAX 10
+  Address: DA:4C:10:DE:00:00
+  ScanMode: SCAN_MODE_CONNECTABLE
+no_nfc_feature_ok
+=== 2. SCREENSHOTS: HOME & ABOUT PHONE ===
+Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+=== 3. WIFI & PURE CELLULAR ccmni1 ===
+Wifi is enabled
+Wifi scanning is only available when wifi is enabled
+==== Primary ClientModeManager instance ====
+Wifi is not connected
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  00:1a:a9:5c:3b:4f       2412        -35             10.022    Vienna-Room1903                   [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  00:1a:a9:5c:3b:4e       5220        -49             10.022    Vienna-Room1903-5G                [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  70:f9:6d:0f:cd:b8       5220        -67             10.022    Room-1904-69-5G                   [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  70:a8:e3:9b:2c:3c       2462        -85             10.022    CU_m6kj                           [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  00:1a:a9:75:c7:0c       2412        -66             10.022    Room-1907-69                      [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  78:8a:20:44:f3:27       2462        -84             10.022    Vienna-Staff-69                   [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  78:8a:20:44:f3:26       5805        -74             10.022    Vienna-19F-Conf-5G                [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  78:8a:20:44:f3:24       5180        -45             10.022    Vienna-19F-WiFi-69                [ESS]
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.698 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.884 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=7.75 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2011ms
+rtt min/avg/max/mdev = 0.698/3.112/7.755/3.284 ms
+--- Pure Cellular (svc wifi disable) ---
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.158 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=3.92 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.354 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.385 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3031ms
+rtt min/avg/max/mdev = 0.158/1.204/3.920/1.570 ms
+=== 4. NATIVE CAMERA (DreamCamera2) REAR / FRONT / VIDEO / V4L2 DECODER / CDCM_PAUSE ===
+Starting: Intent { cmp=com.android.camera2/com.android.camera.CameraLauncher }
+rear_active_status: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":45,"framesDropped":0}
+
+--- After rear shutter ---
+total 0
+--- After front shutter ---
+total 0
+Starting: Intent { act=android.media.action.VIDEO_CAMERA pkg=com.android.camera2 }
+--- After video stop ---
+total 360
+-rwxrwx--- 2 u0_a213 media_rw 363689 2026-11-28 09:14 VID_20261128_091401.mp4
+MP4_FILE=/sdcard/DCIM/Camera/VID_20261128_091401.mp4
+[STREAM]
+index=0
+codec_name=h264
+codec_long_name=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+profile=Constrained Baseline
+codec_type=video
+codec_tag_string=avc1
+codec_tag=0x31637661
+mime_codec_string=avc1.42c029
+width=1920
+height=1080
+coded_width=1920
+coded_height=1080
+has_b_frames=0
+sample_aspect_ratio=N/A
+display_aspect_ratio=N/A
+pix_fmt=yuvj420p
+level=41
+color_range=pc
+color_space=bt709
+color_transfer=iec61966-2-1
+color_primaries=bt709
+chroma_location=left
+field_order=progressive
+is_avc=true
+nal_length_size=4
+id=0x1
+r_frame_rate=90000/1
+avg_frame_rate=3487500/125119
+time_base=1/90000
+start_pts=0
+start_time=0.000000
+duration_ts=500476
+duration=5.560844
+bit_rate=518564
+MEDIA_ID=
+Starting: Intent { act=android.intent.action.VIEW dat=file:///... typ=video/mp4 }
+--- V4L2Decoder logs ---
+11-28 09:14:11.157   463 15572 I V4L2Decoder: Returned from mOutputCb for bitstreamId=124
+11-28 09:14:11.172   463 15572 I V4L2Decoder: QBUF to output queue, blockId=401, V4L2Id=21
+11-28 09:14:11.175   463 15572 I V4L2Decoder: DQBUF from output queue, bufferId=21, bitstreamId=125, bytesused=3110400, isLast=0
+11-28 09:14:11.184   463 15572 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:14:11.184   463 15572 I V4L2Decoder: Send output frame(bitstreamId=125) to client
+11-28 09:14:11.184   463 15572 I V4L2Decoder: Calling mOutputCb for bitstreamId=125
+11-28 09:14:11.191   463 15572 I V4L2Decoder: Returned from mOutputCb for bitstreamId=125
+11-28 09:14:11.208   463 15572 I V4L2Decoder: QBUF to output queue, blockId=369, V4L2Id=8
+11-28 09:14:11.210   463 15572 I V4L2Decoder: DQBUF from output queue, bufferId=8, bitstreamId=126, bytesused=3110400, isLast=0
+11-28 09:14:11.214   463 15572 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:14:11.215   463 15572 I V4L2Decoder: Send output frame(bitstreamId=126) to client
+11-28 09:14:11.215   463 15572 I V4L2Decoder: Calling mOutputCb for bitstreamId=126
+11-28 09:14:11.219   463 15572 I V4L2Decoder: Returned from mOutputCb for bitstreamId=126
+11-28 09:14:11.243   463 15572 I V4L2Decoder: QBUF to output queue, blockId=387, V4L2Id=14
+11-28 09:14:11.245   463 15572 I V4L2Decoder: DQBUF from output queue, bufferId=14, bitstreamId=127, bytesused=3110400, isLast=0
+11-28 09:14:11.249   463 15572 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:14:11.249   463 15572 I V4L2Decoder: Send output frame(bitstreamId=127) to client
+11-28 09:14:11.249   463 15572 I V4L2Decoder: Calling mOutputCb for bitstreamId=127
+11-28 09:14:11.255   463 15572 I V4L2Decoder: Returned from mOutputCb for bitstreamId=127
+11-28 09:14:11.260   463 15572 I V4L2Decoder: QBUF to output queue, blockId=403, V4L2Id=22
+11-28 09:14:11.262   463 15572 I V4L2Decoder: DQBUF from output queue, bufferId=22, bitstreamId=128, bytesused=3110400, isLast=0
+11-28 09:14:11.275   463 15572 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:14:11.275   463 15572 I V4L2Decoder: Send output frame(bitstreamId=128) to client
+11-28 09:14:11.275   463 15572 I V4L2Decoder: Calling mOutputCb for bitstreamId=128
+11-28 09:14:11.290   463 15572 I V4L2Decoder: Returned from mOutputCb for bitstreamId=128
+11-28 09:14:11.326   463 15572 I V4L2Decoder: QBUF to output queue, blockId=389, V4L2Id=15
+11-28 09:14:11.330   463 15572 I V4L2Decoder: DQBUF from output queue, bufferId=15, bitstreamId=129, bytesused=3110400, isLast=0
+11-28 09:14:11.343   463 15572 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:14:11.343   463 15572 I V4L2Decoder: Send output frame(bitstreamId=129) to client
+11-28 09:14:11.343   463 15572 I V4L2Decoder: Calling mOutputCb for bitstreamId=129
+=== 5. CDCM_PAUSE, IDLE CPU & CRASH CHECK ===
+pause_sample_1: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":176,"framesDropped":0}
+
+pause_sample_2: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":176,"framesDropped":0}
+
+Tasks: 301 total,   2 running, 299 sleeping,   0 stopped,   0 zombie
+  Mem:  5770424K total,  5083240K used,   687184K free,    88408K buffers
+ Swap:  6291452K total,    44032K used,  6247420K free,  3733840K cached
+800%cpu   4%user   0%nice   4%sys 788%idle   0%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+15708 shell        20   0 2.1G 5.0M 4.1M R  3.8   0.0   0:00.01 top -b -n 1
+15709 shell        20   0 2.1G 4.4M 3.7M S  0.0   0.0   0:00.00 head -n 20
+15706 shell        20   0 2.0G 3.4M 2.8M S  0.0   0.0   0:00.01 sh -c top -b -n 1 | head -n 20
+15703 root         20   0 2.0G 4.4M 3.7M S  0.0   0.0   0:00.00 sleep 2
+15623 u0_a135      20   0 5.9G 135M  81M S  0.0   2.3   0:00.14 com.google.android.apps.nbu.files
+15504 artd         20   0 2.1G  10M 8.3M S  0.0   0.1   0:00.00 artd
+15487 u0_a150      20   0 6.2G 185M 115M S  0.0   3.2   0:00.59 com.google.android.apps.photosgo
+15165 root         20   0 2.0G 4.4M 3.7M S  0.0   0.0   0:00.00 sleep 30
+14702 u0_a190      20   0 6.4G 178M 115M S  0.0   3.1   0:00.71 com.android.camera2
+14337 u0_a67       20   0 5.4G  93M  49M S  0.0   1.6   0:00.02 com.android.providers.calendar
+14255 u0_a149      20   0 6.5G 150M 110M S  0.0   2.6   0:00.35 com.google.android.calendar
+14106 wifi         20   0 2.1G  11M  10M S  0.0   0.1   0:00.03 wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0
+13912 system       20   0 5.5G 117M  74M S  0.0   2.0   0:00.12 system:ui
+13600 u0_a141      20   0 5.9G 173M 131M S  0.0   3.0   0:00.21 com.google.android.gms.unstable
+13438 u0_a147      20   0 5.7G 164M 109M S  0.0   2.9   0:00.31 com.android.vending:quick_launch
+--- Crash check ---
+
+=== Watermark Directory & PriCamera JPEG Capture Verification ===
+drwxrwxrwx 2 system system u:object_r:coredump_file:s0  4096 1970-01-01 08:00 /data/vendor/watermark
+-rwxrwx--- 1 u0_a193 media_rw 16478 2025-02-12 17:00 /sdcard/DCIM/Camera/IMG_20250212_170029.jpg
+-rwxrwx--- 1 u0_a193 media_rw 16468 2025-02-12 17:00 /sdcard/DCIM/Camera/IMG_20250212_170037.jpg
+patch.img sha256: 186bea471806d60d156a3ba656e41c4207d12955f1178ba33e343889b3ca90a7

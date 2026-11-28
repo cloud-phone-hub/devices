@@ -133,6 +133,8 @@ static const char * const cdh_maps_prewarm_libs[] = {
 	"/vendor/lib64/libOpenCL-pixel.so",
 	"/vendor/lib64/libAlgoProcess.so",
 	"/odm/lib64/libAlgoProcess.so",
+	"/vendor/lib64/libtctcameraalgo.so",
+	"/vendor/lib64/libtclbokeh.so",
 	"/vendor/lib64/libpng.so",
 	"/vendor/lib64/libunwindstack.so",
 	"/vendor/lib64/libutils.so",
@@ -378,6 +380,8 @@ static unsigned int cdh_probe_carrier_opencl_mask(void)
 		  CDH_CARRIER_OPENCL_PIXEL_32 },
 		{ CDH_CARRIER_MOUNT_POINT "/vendor/lib64/libAlgoProcess.so",
 		  CDH_CARRIER_ALGO_PROCESS_64 },
+		{ CDH_CARRIER_MOUNT_POINT "/vendor/lib64/libtctcameraalgo.so",
+		  CDH_CARRIER_TCT_CAMERA_ALGO_64 },
 	};
 	unsigned int mask = 0;
 	struct path p;

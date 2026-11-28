@@ -3,7 +3,6 @@
     "cdh_redirect",
     "device_info",
     "input_identity",
-    "kernelsu",
     "virtio_media"
   ],
   "input_identity": {
@@ -147,6 +146,16 @@
       "from": "/vendor/lib64/liblzma.so",
       "to": "/mnt/vendorpatch/vendor/lib64/android.hardware.graphics.allocator@4.0.so",
       "type": "maps"
+    },
+    {
+      "from": "/vendor/app",
+      "to": "/mnt/vendorpatch/vendor/app",
+      "type": "dir"
+    },
+    {
+      "from": "/sys/devices/soc1",
+      "to": "/mnt/vendorpatch/vendor/etc/soc1",
+      "type": "dir"
     }
   ],
   "cpufreq": {

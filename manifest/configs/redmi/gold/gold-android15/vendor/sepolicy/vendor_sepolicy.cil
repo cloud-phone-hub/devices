@@ -162,6 +162,7 @@
 ;; ---- Batch-4 厂商空桩服务注册授权（仅授权 hal_neuralnetworks_default 注册，不对 appdomain 开放 find）----
 (allow hal_neuralnetworks_default hal_aidl_dms_service (service_manager (add find)))
 (allow hal_neuralnetworks_default mtk_hal_audio_service (service_manager (add find)))
+(allow hal_neuralnetworks_default mtk_hal_atms_service (service_manager (add find)))
 (allow hal_neuralnetworks_default mtk_hal_bgs_service (service_manager (add find)))
 (allow hal_neuralnetworks_default mtk_hal_isphal_service (service_manager (add find)))
 (allow hal_neuralnetworks_default mtk_hal_lbs_service (service_manager (add find)))

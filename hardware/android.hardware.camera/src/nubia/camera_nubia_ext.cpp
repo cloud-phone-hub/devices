@@ -9,6 +9,13 @@
 namespace cdh::camera {
 namespace {
 #include "cdh_nubia_vendor_tags.inc"
+
+// NubiaCamera Config.getConfigs() 读取 Camera "0" 静态 Vendor Tag
+// cn.nubia.camera.feature.config (0x84000001u, TYPE_BYTE -> Key<String>)，
+// MarshalQueryableString 要求字节数组以 '\0' 结尾，随后按 ";" 与 ":" 解析特性开关。
+static constexpr uint32_t kNubiaCameraFeatureConfigTag = 0x84000001u;
+static constexpr char kNubiaCameraFeatureConfig[] =
+    "1080p_60fpsVideo:true;720p_60fpsVideo:true;";
 } // namespace
 
 void AppendVendorTagDescs(std::vector<Note13VendorTagDesc> *out) {
@@ -22,13 +29,21 @@ bool CollectExposedCameraTargets(const CameraTargetDefaults &,
   return false;
 }
 
-bool AppendVendorStaticMetadata(camera_metadata_t *,
+bool AppendVendorStaticMetadata(camera_metadata_t *metadata,
                                 const Note13CameraTarget &) {
+  if (!AddMetaEntry(
+          metadata, kNubiaCameraFeatureConfigTag,
+          reinterpret_cast<const uint8_t *>(kNubiaCameraFeatureConfig),
+          sizeof(kNubiaCameraFeatureConfig))) {
+    return false;
+  }
   return true;
 }
 
-void AppendVendorCharacteristicKeys(std::vector<int32_t> *,
-                                    const Note13CameraTarget &) {}
+void AppendVendorCharacteristicKeys(std::vector<int32_t> *keys,
+                                    const Note13CameraTarget &) {
+  keys->push_back(static_cast<int32_t>(kNubiaCameraFeatureConfigTag));
+}
 
 bool AppendVendorDefaultRequest(camera_metadata_t *metadata,
                                 const Note13CameraTarget &) {

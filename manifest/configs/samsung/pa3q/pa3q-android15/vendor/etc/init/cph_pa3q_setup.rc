@@ -1,0 +1,24 @@
+# CDH setup for Samsung Galaxy S25 Ultra (samsung/pa3q):
+# 1. cph_pa3q_zram：激活真实的 6 GiB /dev/block/zram0 交换分区；
+# 2. cph_pa3q_oobe：首启自动完成三星 SecSetupWizard 引导标记并收起首次插卡 SimCardMgrActivity，直达主桌面。
+service cph_pa3q_zram /system/bin/sh /vendor/bin/cph_pa3q_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_pa3q_oobe /system/bin/sh /vendor/bin/cph_pa3q_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    start cph_pa3q_zram
+
+on property:sys.user.0.ce_available=true
+    start cph_pa3q_oobe

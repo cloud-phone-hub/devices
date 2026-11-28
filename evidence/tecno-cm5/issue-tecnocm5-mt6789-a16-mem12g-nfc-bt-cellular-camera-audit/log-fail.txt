@@ -1,0 +1,86 @@
+=== [PRE-FIX AUDIT] TECNO-CM5_16-BP2A.250605.031.A3-20260324 ===
+Enforcing
+Linux localhost 6.12.38-android16-5-gb575a0b6e647-ab14355190-4k #1 SMP PREEMPT Wed Oct 29 06:56:12 UTC 2025 aarch64 Toybox
+Module                  Size  Used by
+zram                   73728  0 
+zsmalloc               40960  1 zram
+virtio_console         45056  0 
+mac80211_hwsim        110592  0 
+mac80211             1056768  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1093632  2 mac80211_hwsim,mac80211
+rfkill                 40960  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     32768  0 
+cdh_device_info        77824  1 
+kernelsu              204800  0 
+cdh_redirect          155648  0 
+Filename				Type		Size		Used		Priority
+MemTotal:        7760724 kB
+MemFree:          124472 kB
+MemAvailable:    9756084 kB
+Buffers:            9744 kB
+Cached:         10053920 kB
+SwapCached:            0 kB
+ro.product.brand = TECNO
+ro.product.model = TECNO CM5
+ro.product.device = TECNO-CM5
+ro.vendor.cdh.device.market_name = 
+ro.build.fingerprint = TECNO/CM5-OP/TECNO-CM5:16/BP2A.250605.031.A3/201200024:user/release-keys
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +26s107ms
+  Max charging voltage: 0
+  Charge counter: 4946
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4489
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +1m13s46ms
+ The last voltage value sent via the battery changed broadcast: 4489
+  temperature: 344
+  technology: Li-poly
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: 5
+BluetoothShellCommand: Exec enable
+enable: Success
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: XX:XX:XX:XX:00:00
+  name: TECNO CM5
+  time since enabled: 00:00:03.105
+
+Enable log:
+  03-24 22:45:35.877	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  03-24 22:45:39.320	Package [android] requested to [Disable].	Reason is APPLICATION_REQUEST
+  03-24 22:46:09.624	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+
+BluetoothManagerService:
+  mEnable:true
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[■]: a2dpBroadcastConnectionStateWhenTurnedOff                a2dp_broadcast_connection_state_when_turned_off
+	[■]: a2dpClearPendingStartOnSessionRestart                    a2dp_clear_pending_start_on_session_restart
+restarting=0
+--------- beginning of crash
+01-01 08:00:13.356   711   711 I emdlogger: mtk-brm-commit-id:9d634ad4aaec05afd61a48cc390c2f3e7ba213ba
+01-01 08:00:13.356   711   711 I emdlogger: mtk-brm-change-id:I95f7f5b11ef3b8f02e5bc26abd93bf70033f9e48
+01-01 08:00:13.356   711   711 I emdlogger: mtk-brm-merge-id:none
+01-01 08:00:13.404   699   699 I libimsma_adapt: mtk-brm-commit-id:86b746c21fd235c214611f3344cf70649e895fd7
+01-01 08:00:13.404   699   699 I libimsma_adapt: mtk-brm-change-id:I44c926fb2a62b0816d0a8d12e3957bca373f1721
+01-01 08:00:13.404   699   699 I libimsma_adapt: mtk-brm-merge-id:none

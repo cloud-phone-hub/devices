@@ -1,0 +1,51 @@
+# CDH setup for VILLAON V671NP (villaon/VILLAON-V671NP): 6 GiB ZRAM + OOBE + Bluetooth/Data ON + Unisoc daemon quiesce
+service cph_v671np_zram /system/bin/sh /vendor/bin/cph_v671np_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_v671np_oobe /system/bin/sh /vendor/bin/cph_v671np_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_v671np_bt /system/bin/sh /vendor/bin/cph_v671np_setup.sh bt
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    mkdir /data/vendor/watermark 0777 system system
+    stop srmi_proxyd
+    stop ylog
+    stop tool_service
+    stop slogmodem
+    stop linkturbonative
+    start cph_v671np_zram
+
+on boot
+    stop srmi_proxyd
+    stop ylog
+    stop tool_service
+    stop slogmodem
+    stop linkturbonative
+
+on property:sys.user.0.ce_available=true
+    start cph_v671np_oobe
+
+on property:sys.boot_completed=1
+    stop srmi_proxyd
+    stop ylog
+    stop tool_service
+    stop slogmodem
+    stop linkturbonative
+    start cph_v671np_bt

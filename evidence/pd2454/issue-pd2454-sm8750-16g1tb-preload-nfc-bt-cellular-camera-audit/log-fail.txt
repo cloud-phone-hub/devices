@@ -1,0 +1,349 @@
+=== [PRE-FIX AUDIT] PD2454_15-AP3A.240905.015.A2-20250416 (16GB+512GB) ===
+Enforcing
+Linux localhost 6.6.30-android15-8-g24ffe62b0a0e-abogki388618489-4k #1 SMP PREEMPT Wed Jan  8 10:06:55 UTC 2025 aarch64 Toybox
+Module                  Size  Used by
+zram                   49152  0 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        73728  1 
+kernelsu              200704  0 
+cdh_redirect          155648  0 
+Filename				Type		Size		Used		Priority
+MemTotal:        7760724 kB
+MemFree:         7760724 kB
+MemAvailable:   12843188 kB
+Buffers:           10668 kB
+Cached:          4842820 kB
+SwapCached:            0 kB
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-48 470G 3.3G  467G   1% /data/user/0
+==> /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq <==
+3532800
+
+==> /sys/devices/system/cpu/cpufreq/policy6/cpuinfo_max_freq <==
+4320000
+[gsm.version.baseband]: [,]
+[ro.baseband]: [unknown]
+[ro.product.brand]: [vivo]
+[ro.product.brand_for_attestation]: [vivo]
+[ro.product.device]: [PD2454]
+[ro.product.device_for_attestation]: [PD2454]
+[ro.product.model]: [V2454A]
+[ro.product.model.bbk]: [PD2454]
+[ro.product.model_for_attestation]: [V2454A]
+[ro.sf.lcd_density]: [480]
+Physical size: 1440x3168
+Physical density: 640
+  mCurrentFocus=Window{46946ef u0 com.vivo.setupwizard/com.vivo.setupwizard.ui.SetupWizardActivity type=1 }
+  mFocusedApp=ActivityRecord{4f8c4a4 u0 com.vivo.setupwizard/.ui.SetupWizardActivity t5 d0}
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: true
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 5961
+  engine: 0
+  soc decimal: 0
+  adapter power: 0
+  board temp status: 0
+  low bat status: 0
+  reverse wl chg status: 0
+  reverse wl chg exception: 0
+  chg shut vbat: 3200
+  last mode flag: 0
+  last mode keep time: 0
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 8979
+  temperature: 328
+  technology: Li-poly
+  Charging state: 0
+  Charging policy: 0
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: XX:XX:XX:XX:00:00
+  name: vivo X200 Ultra
+  time since enabled: 00:00:20.285
+
+Enable log:
+  01-02 08:00:00.457 	Package [] requested to [Disable]. 	Reason is RESTORE_USER_SETTING
+  01-02 08:00:02.981 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+0 BLE apps registered
+
+BluetoothManagerService:
+  mEnable:true
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[■]: a2dpAsyncAllowLowLatency                               a2dp_async_allow_low_latency
+	[■]: a2dpConcurrentSourceSink                               a2dp_concurrent_source_sink
+	[ ]: a2dpIgnoreStartedWhenResponder                         a2dp_ignore_started_when_responder
+Failed to write while dumping service bluetooth_manager: Broken pipe
+Service nfc: found
+feature:android.hardware.nfc
+feature:android.hardware.nfc.any
+feature:android.hardware.nfc.ese
+feature:android.hardware.nfc.hce
+feature:android.hardware.nfc.hcef
+feature:android.hardware.nfc.uicc
+package:/system/priv-app/HealthService/HealthService.apk=com.vivo.healthservice
+package:/system/priv-app/SystemUIPlugin/SystemUIPlugin.apk=com.vivo.systemuiplugin
+package:/system/custom/app/TimerWidget/TimerWidget.apk=com.vivo.timerwidget
+package:/system/app/PrivacyLauncher/PrivacyLauncher.apk=com.vivo.privacylauncher
+package:/product/overlay/VivoConnectivityResNormalCommonOverlay.apk=com.vivo.android.connectivity.common.resources.overlay
+package:/system/app/SuperCard/SuperCard.apk=com.vivo.card
+package:/system/custom/app/healthCare/healthCare.apk=com.vivo.widget.healthcare
+package:/system/custom/app/BehaviorMountain/BehaviorMountain.apk=com.vivo.livewallpaper.behaviormountain
+package:/system/app/MagazineService/MagazineService.apk=com.vivo.magazine
+package:/system/app/PowerInsightEngine/PowerInsightEngine.apk=com.vivo.pie
+package:/system/custom/priv-app/DesktopStickers/DesktopStickers.apk=com.vivo.desktopstickers
+package:/system/custom/app/WidgetCalendar/WidgetCalendar.apk=com.vivo.widget.calendar
+package:/system/custom/app/VivoCalendar/VivoCalendar.apk=com.bbk.calendar
+package:/system/app/FaceUI/FaceUI.apk=com.vivo.faceui
+package:/system/app/VivoDaemonService/VivoDaemonService.apk=com.vivo.daemonService
+package:/system/custom/app/healthwidget/healthwidget.apk=com.vivo.healthwidget
+package:/system/app/DR/DR.apk=com.vivo.dr
+package:/system/custom/app/DoubleTimezoneClock/DoubleTimezoneClock.apk=com.vivo.doubletimezoneclock
+package:/system/priv-app/PhoneHandoff/PhoneHandoff.apk=com.vivo.phonehandoff
+package:/system/custom/app/ihealth/ihealth.apk=com.vivo.health
+package:/system/app/VivoThemeRes/VivoThemeRes.apk=com.bbk.theme.resources
+package:/system/app/Vivo3rdAlgoService/Vivo3rdAlgoService.apk=com.vivo.vivo3rdalgoservice
+package:/system/app/SuperProcessSystem/SuperProcessSystem.apk=com.vivo.sps
+package:/system/app/FaceUnlock/FaceUnlock.apk=com.vivo.faceunlock
+package:/system/custom/app/SuggestionComponent/SuggestionComponent.apk=com.vivo.suggestion
+package:/system/priv-app/SmartAnswer/SmartAnswer.apk=com.vivo.smartanswer
+package:/system/custom/priv-app/Email/Email.apk=com.vivo.email
+package:/product/overlay/VivoWifiResMainlinePlatformOverlay.apk=com.vivo.android.wifi.mainline.platform.resources.overlay
+package:/system/app/DefaultPlayer/DefaultPlayer.apk=com.vivo.defaultPlayer
+package:/system/app/AgentScreen/AgentScreen.apk=com.vivo.screenagent
+package:/system/app/AIService/AIService.apk=com.vivo.aiservice
+package:/system/app/SmartShot/SmartShot.apk=com.vivo.smartshot
+package:/system/priv-app/IoTServer/IoTServer.apk=com.vivo.iotserver
+package:/system/app/SeService/SeService.apk=com.vivo.seservice
+package:/system/app/VisionAid/VisionAid.apk=com.vivo.visionaid.builtin
+package:/system/priv-app/FloatingCamera/FloatingCamera.apk=com.vivo.video.floating
+package:/system/priv-app/JoviIme/JoviIme.apk=com.vivo.ai.ime.nex
+package:/system/app/Favorite/Favorite.apk=com.vivo.favorite
+package:/system/app/VoiceWakeup/VoiceWakeup.apk=com.vivo.voicewakeup
+package:/system/custom/app/BBKWeather/BBKWeather.apk=com.vivo.weather
+package:/system/custom/app/CleanSpeed/CleanSpeed.apk=com.vivo.widget.cleanspeed
+package:/system/app/AIEngine/AIEngine.apk=com.vivo.aiengine
+package:/system/app/PermissionManager/PermissionManager.apk=com.vivo.permissionmanager
+package:/system/app/NetworkImprove/NetworkImprove.apk=com.vivo.networkimprove
+package:/system/priv-app/ConnectCenterPlugin/ConnectCenterPlugin.apk=com.vivo.connbase.sysui
+package:/system/app/GlobalSearch/GlobalSearch.apk=com.vivo.globalsearch
+package:/system/app/GameWatch/GameWatch.apk=com.vivo.gamewatch
+package:/system/custom/app/BehaviorCity/BehaviorCity.apk=com.vivo.livewallpaper.behaviorcity
+package:/system/custom/app/JoviCopilot/JoviCopilot.apk=com.vivo.ai.copilot
+package:/system/app/SecIME/SecIME.apk=com.vivo.secime.service
+package:/vendor/overlay/NewCallRRO.apk=com.vivo.newcall.overlay
+package:/system/app/AudioEffect/AudioEffect.apk=com.vivo.audiofx
+package:/system/app/vdfs/vdfs.apk=com.vivo.vdfs
+package:/system/custom/app/LauncherCopilot/LauncherCopilot.apk=com.vivo.launchercopilot
+package:/system/app/VivoBaseGallery/VivoBaseGallery.apk=com.vivo.base.gallery
+package:/system/custom/app/SmartOffice/SmartOffice.apk=com.vivo.smartoffice
+package:/system/app/VivoGptAgent/VivoGptAgent.apk=com.vivo.ai.gptagent
+package:/system/app/QuickstepPlugin/QuickstepPlugin.apk=com.vivo.recents
+package:/system/app/VLife_vivo/VLife_vivo.apk=com.vlife.vivo.wallpaper
+package:/system/app/AccessibilityEnhance/AccessibilityEnhance.apk=com.vivo.accessibilityenhance
+package:/system/app/FingerprintVit/FingerprintVit.apk=com.vivo.fingerprintvit
+package:/system/custom/app/VivoDeformer/VivoDeformer.apk=com.vivo.deformer
+package:/system/app/FuelSummary/FuelSummary.apk=com.vivo.fuelsummary
+package:/system/priv-app/e2ee/e2ee.apk=com.vivo.e2ee
+package:/system/app/BasePlayer/BasePlayer.apk=com.vivo.base.player
+package:/system/app/NightPearlUI/NightPearlUI.apk=com.vivo.nightpearl
+package:/product/overlay/VivoWifiResNormalManufacturerOverlay.apk=com.vivo.android.wifi.manufacturer.resources.overlay
+package:/system/app/frameworkui/frameworkui.apk=com.vivo.frameworkui
+package:/system/custom/app/MoodCube/MoodCube.apk=com.vivo.moodcube
+package:/system/app/GameCube/GameCube.apk=com.vivo.gamecube
+package:/system_ext/priv-app/VivoDataChannelService/VivoDataChannelService.apk=com.dcservice
+package:/system/priv-app/PcSuite/PcSuite.apk=com.vivo.pcsuite
+package:/product/overlay/VivoConnectivityResMainlineManufacturerOverlay.apk=com.vivo.android.connectivity.mainline.manufacturer.resources.overlay
+package:/system/priv-app/ConnectCenter/ConnectCenter.apk=com.vivo.connbase.connectcenter
+package:/system/app/GlobalDragDrop/GlobalDragDrop.apk=com.vivo.globaldragdrop
+package:/system/app/AppFilter/AppFilter.apk=com.vivo.appfilter
+package:/system/app/vivoPushEngine/vivoPushEngine.apk=com.vivo.pushservice
+package:/system/custom/app/Compass/Compass.apk=com.vivo.compass
+package:/system/priv-app/SimContacts/SimContacts.apk=com.vivo.sim.contacts
+package:/system/custom/app/vivogame/vivogame.apk=com.vivo.game
+package:/product/overlay/VivoConnectivityResMainlineCommonOverlay.apk=com.vivo.android.connectivity.mainline.common.resources.overlay
+package:/system/custom/app/TimeManagerWidget/TimeManagerWidget.apk=com.vivo.widget.timemanager
+package:/system/app/VivoSmartMultiWindow/VivoSmartMultiWindow.apk=com.vivo.smartmultiwindow
+package:/system/custom/app/EffectEngine/EffectEngine.apk=com.vivo.effectengine
+package:/product/overlay/VivoWifiResNormalCommonOverlay.apk=com.vivo.android.wifi.common.resources.overlay
+package:/system/custom/app/WalkieTalkie/WalkieTalkie.apk=com.vivo.walkietalkie
+package:/system/app/FamilyCareLocal/FamilyCareLocal.apk=com.vivo.familycare.local
+package:/system/app/DeviceReg/DeviceReg.apk=com.vivo.devicereg
+package:/system/custom/priv-app/AppRecommendation/AppRecommendation.apk=com.vivo.are
+package:/system/custom/app/GameTraining/GameTraining.apk=com.vivo.gametrain
+package:/system/app/vibrator4d/vibrator4d.apk=com.vivo.vibrator4d
+package:/system/custom/app/DevicePower/DevicePower.apk=com.vivo.devicepower
+package:/system/app/CipherChain/CipherChain.apk=com.vivo.cipherchain
+package:/system/app/HybridPlatform/HybridPlatform.apk=com.vivo.hybrid
+package:/system/custom/app/RemoteAssistant/RemoteAssistant.apk=com.vivo.remoteassistant
+package:/system/priv-app/VFileObserver/VFileObserver.apk=com.vivo.fileobserver
+package:/system/custom/app/VTouch/VTouch.apk=com.vivo.vtouch
+package:/system/custom/app/VivoKaraoke/VivoKaraoke.apk=com.vivo.vivokaraoke
+package:/system/app/VivoMusicWidgetMix/VivoMusicWidgetMix.apk=com.vivo.musicwidgetmix
+package:/system/custom/app/BehaviorSkyLight/BehaviorSkyLight.apk=com.vivo.livewallpaper.behaviorskylight
+package:/system/app/MotionRecognition/MotionRecognition.apk=com.vivo.motionrecognition
+package:/system/priv-app/VivoBackupRestore/VivoBackupRestore.apk=com.vivo.backuprestore
+package:/product/overlay/VivoWifiResMainlineCommonOverlay.apk=com.vivo.android.wifi.mainline.common.resources.overlay
+package:/system/custom/app/vivoWallet/vivoWallet.apk=com.vivo.wallet
+package:/system/app/SafeCenter/SafeCenter.apk=com.vivo.safecenter
+package:/system/app/GameLib/GameLib.apk=com.vivo.gamelib
+package:/system/app/SynaNoiseCheck3908_64/SynaNoiseCheck3908_64.apk=com.vivotouchscreen.synadeltadiff
+package:/system/custom/app/PureSearch/PureSearch.apk=com.vivo.puresearch
+package:/vendor/overlay/VivoFrameworksResRRO.apk=android.overlay.vrro
+package:/system/app/AdaptiveUiPlugin/AdaptiveUiPlugin.apk=vivo.app.adaptiveui.plugin
+package:/system/custom/app/Behavior/Behavior.apk=com.vivo.livewallpaper.behavior
+package:/system/app/ScreenReader/ScreenReader.apk=com.vivo.screenreader
+package:/system/app/VivoAssistant/VivoAssistant.apk=com.vivo.assistant
+package:/system/custom/app/GalleryWidget/GalleryWidget.apk=com.vivo.widget.gallery
+package:/system/priv-app/Baidu/Baidu.apk=com.baidu.input_vivo
+package:/system/app/AlphaCamera/AlphaCamera.apk=com.vivo.alphacamera
+package:/system/app/VivoCamera/VivoCamera.apk=com.android.camera
+package:/system/custom/app/CountdownWidget/CountdownWidget.apk=com.vivo.countdownwidget
+package:/system/app/SmartUnlockSettings/SmartUnlockSettings.apk=com.vivo.smartunlock
+package:/system/custom/app/AllDocuments/AllDocuments.apk=com.vivo.alldocuments
+package:/system/app/VivoMobileService/VivoMobileService.apk=com.vivo.vms
+package:/system/app/BBKWeatherProvider/BBKWeatherProvider.apk=com.vivo.weather.provider
+package:/system/app/VTouchBase/VTouchBase.apk=com.vivo.base.vtouch
+package:/system/app/EPM/EPM.apk=com.vivo.epm
+package:/system/app/vivoPay/vivoPay.apk=com.vivo.pay
+package:/system/app/BaseCopilot/BaseCopilot.apk=com.vivo.ai.base.copilot
+package:/system/custom/app/vivogamespace/vivogamespace.apk=com.vivo.gamespace
+package:/system/priv-app/VivoTelephonyApp/VivoTelephonyApp.apk=com.vivo.telephonyapp
+package:/system/app/VivoUnionApk/VivoUnionApk.apk=com.vivo.sdkplugin
+package:/system/app/HiBoard/HiBoard.apk=com.vivo.hiboard
+package:/system/custom/app/AiTranslate/AiTranslate.apk=com.vivo.translator
+package:/system/app/VoiceRecognition/VoiceRecognition.apk=com.vivo.voicerecognition
+package:/system/custom/app/VivoDreamClockApp/VivoDreamClockApp.apk=com.vivo.dream.clock
+package:/system/custom/app/SmartRemote/SmartRemote.apk=com.vivo.smartremote
+package:/product/overlay/VivoWifiResMainlineManufacturerOverlay.apk=com.vivo.android.wifi.mainline.manufacturer.resources.overlay
+package:/system/app/PowerEffectManager/PowerEffectManager.apk=com.vivo.pem
+package:/system/custom/app/VivoDreamWeatherApp/VivoDreamWeatherApp.apk=com.vivo.dream.weather
+package:/system/app/FindPhone/FindPhone.apk=com.vivo.findphone
+package:/system/app/VivoAccessibility/VivoAccessibility.apk=com.vivo.accessibility
+package:/system/app/AppBehaviorEngine/AppBehaviorEngine.apk=com.vivo.abe
+package:/system/priv-app/SetupWizard/SetupWizard.apk=com.vivo.setupwizard
+package:/system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk=com.android.cameraextensions
+package:/system/app/GlobalAnimationRes/GlobalAnimationRes.apk=com.vivo.globalanimation.resources
+package:/system/app/Hover/Hover.apk=com.vivo.hover
+package:/system/priv-app/VmdriService/VmdriService.apk=com.vivo.vmdri
+package:/system/priv-app/Sos/Sos.apk=com.vivo.sos
+package:/system/app/VHomeGuide/VHomeGuide.apk=com.vivo.vhomeguide
+package:/system/app/VivoTws/VivoTws.apk=com.android.vivo.tws.vivotws
+package:/product/overlay/VivoConnectivityResNormalManufacturerOverlay.apk=com.vivo.android.connectivity.manufacturer.resources.overlay
+package:/system/custom/app/VideoEditor/VideoEditor.apk=com.vivo.videoeditor
+package:/system/custom/app/vivospace-v2/vivospace-v2.apk=com.vivo.space
+package:/system/app/DoubleInstance/DoubleInstance.apk=com.vivo.doubleinstance
+package:/system/priv-app/Singularity/Singularity.apk=com.vivo.singularity
+package:/system/app/MinScreen/MinScreen.apk=com.vivo.minscreen
+package:/system/custom/app/ChildrenMode/ChildrenMode.apk=com.vivo.childrenmode
+package:/system/priv-app/IoTSmartLife/IoTSmartLife.apk=com.vivo.smartLife
+package:/system/custom/app/VivoPhoto/VivoPhoto.apk=com.vivo.symmetry
+package:/system/app/SimpleIconThemeRes/SimpleIconThemeRes.apk=com.vivo.simpleiconthemeres
+package:/system/app/GlobalAnimation/GlobalAnimation.apk=com.vivo.globalanimation
+package:/system/priv-app/NumberMark/NumberMark.apk=com.vivo.numbermark
+package:/system/custom/app/VivoTips/VivoTips.apk=com.vivo.Tips
+package:/system/priv-app/AiAgent/AiAgent.apk=com.vivo.agent
+package:/system/app/Nps/Nps.apk=com.vivo.nps
+package:/system/app/NetworkState/NetworkState.apk=com.vivo.networkstate
+package:/product/overlay/VivoWifiResNormalPlatformOverlay.apk=com.vivo.android.wifi.platform.resources.overlay
+package:/system/priv-app/VivoBrowser/VivoBrowser.apk=com.vivo.browser
+package:/system/app/LiveWallpaperBoxRes/LiveWallpaperBoxRes.apk=com.vivo.livewallpaper.boxres
+package:/system/custom/app/VivoGallery/VivoGallery.apk=com.vivo.gallery
+package:/system/app/FloatingBall/FloatingBall.apk=com.vivo.floatingball
+package:/system/app/XSpace/XSpace.apk=com.vivo.xspace
+package:/system/priv-app/UpSlide/UpSlide.apk=com.vivo.upslide
+package:/system/app/FingerprintSettings/FingerprintSettings.apk=com.vivo.fingerprint
+package:/system/app/VivoSmartNlp/VivoSmartNlp.apk=com.vivo.multinlp
+package:/system/custom/app/BBKWidgetWeather/BBKWidgetWeather.apk=com.vivo.widgetweather
+package:/system/app/BaseManager/BaseManager.apk=com.vivo.basemanager
+package:/vendor/overlay/VivoResRRO.apk=android.overlay.vivoresrro
+package:/system/custom/priv-app/EasyShare/EasyShare.apk=com.vivo.easyshare
+package:/system/app/LiveWallpaperBox/LiveWallpaperBox.apk=com.vivo.livewallpaper.box
+package:/system/custom/app/CarNetworking/CarNetworking.apk=com.vivo.car.networking
+package:/system/app/SmartKey/SmartKey.apk=com.vivo.SmartKey
+package:/system/app/UpnpServer/UpnpServer.apk=com.vivo.upnpserver
+package:/system/app/COTA/COTA.apk=com.vivo.cota
+package:/system/priv-app/VivoShare/VivoShare.apk=com.vivo.share
+package:/system/app/nfcBaseApp/nfcBaseApp.apk=com.vivo.nfcbaseapp
+package:/system/priv-app/ConnBase/ConnBase.apk=com.vivo.connbase
+package:/system/priv-app/DeviceAccessory/DeviceAccessory.apk=com.vivo.connbase.deviceaccessory
+package:/system/custom/app/CarLauncher/CarLauncher.apk=com.vivo.carlauncher
+package:/system/app/com.vivo.quickpay/com.vivo.quickpay.apk=com.vivo.quickpay
+01-02 08:00:22.363  8436  8462 E AndroidRuntime: 	at android.telephony.NetworkService$NetworkServiceHandler.handleMessage(NetworkService.java:199)
+01-02 08:00:22.363  8436  8462 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:109)
+01-02 08:00:22.363  8436  8462 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:250)
+01-02 08:00:22.363  8436  8462 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:340)
+01-02 08:00:22.363  8436  8462 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:107)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: FATAL EXCEPTION: QualifiedNetworksService
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: Process: .qtidataservices, PID: 8436
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: java.lang.UnsatisfiedLinkError: No implementation found for void vendor.qti.iwlan.JniHelper.getAllQualifiedNetworks(int, int) (tried Java_vendor_qti_iwlan_JniHelper_getAllQualifiedNetworks and Java_vendor_qti_iwlan_JniHelper_getAllQualifiedNetworks__II) - is the library loaded, e.g. System.loadLibrary?
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at vendor.qti.iwlan.JniHelper.getAllQualifiedNetworks(Native Method)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at vendor.qti.iwlan.IWlanProxy.getAllQualifiedNetworks(IWlanProxy.java:486)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at vendor.qti.iwlan.QualifiedNetworksServiceImpl$NetworkAvailabilityProviderImpl.<init>(QualifiedNetworksServiceImpl.java:80)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at vendor.qti.iwlan.QualifiedNetworksServiceImpl.onCreateNetworkAvailabilityProvider(QualifiedNetworksServiceImpl.java:155)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at android.telephony.data.QualifiedNetworksService$QualifiedNetworksServiceHandler.handleMessage(QualifiedNetworksService.java:366)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:109)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:250)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:340)
+01-02 08:00:22.364  8436  8461 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:107)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: FATAL EXCEPTION: QualifiedNetworksService
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: Process: .qtidataservices, PID: 8472
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: java.lang.UnsatisfiedLinkError: No implementation found for void vendor.qti.iwlan.JniHelper.getAllQualifiedNetworks(int, int) (tried Java_vendor_qti_iwlan_JniHelper_getAllQualifiedNetworks and Java_vendor_qti_iwlan_JniHelper_getAllQualifiedNetworks__II) - is the library loaded, e.g. System.loadLibrary?
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at vendor.qti.iwlan.JniHelper.getAllQualifiedNetworks(Native Method)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at vendor.qti.iwlan.IWlanProxy.getAllQualifiedNetworks(IWlanProxy.java:486)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at vendor.qti.iwlan.QualifiedNetworksServiceImpl$NetworkAvailabilityProviderImpl.<init>(QualifiedNetworksServiceImpl.java:80)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at vendor.qti.iwlan.QualifiedNetworksServiceImpl.onCreateNetworkAvailabilityProvider(QualifiedNetworksServiceImpl.java:155)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at android.telephony.data.QualifiedNetworksService$QualifiedNetworksServiceHandler.handleMessage(QualifiedNetworksService.java:366)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:109)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:250)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:340)
+01-02 08:00:22.526  8472  8503 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:107)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: FATAL EXCEPTION: NetworkService
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: Process: .qtidataservices, PID: 8472
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: java.lang.UnsatisfiedLinkError: No implementation found for void vendor.qti.iwlan.JniHelper.getDataRegistrationState(int, int) (tried Java_vendor_qti_iwlan_JniHelper_getDataRegistrationState and Java_vendor_qti_iwlan_JniHelper_getDataRegistrationState__II) - is the library loaded, e.g. System.loadLibrary?
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at vendor.qti.iwlan.JniHelper.getDataRegistrationState(Native Method)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at vendor.qti.iwlan.IWlanProxy.getDataRegistrationState(IWlanProxy.java:478)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at vendor.qti.iwlan.IWlanNetworkService$IWlanNetworkServiceProvider.requestNetworkRegistrationInfo(IWlanNetworkService.java:235)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at android.telephony.NetworkService$NetworkServiceHandler.handleMessage(NetworkService.java:199)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:109)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:250)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:340)
+01-02 08:00:22.527  8472  8504 E AndroidRuntime: 	at android.os.HandlerThread.run(HandlerThread.java:107)
+Tasks: 436 total,   4 running, 432 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,        0K used,  7760724K free,    10672K buffers
+ Swap:  6291452K total,  6291452K used,        0K free,  4833688K cached
+800%cpu  54%user  35%nice  85%sys 523%idle  23%iow  81%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5215 u0_a0        20   0  23G 163M  92M S 57.6   2.1   0:00.65 com.android.providers.media.module
+  685 system       18  -2  32G 721M 525M S 42.3   9.5   0:21.41 system_server
+ 2482 system       20   0  23G 163M  94M S 19.2   2.1   0:01.95 com.vivo.smartmultiwindow
+ 7356 u0_a296      20   0  23G 190M 120M S 11.5   2.5   0:00.20 com.vivo.game
+  198 system       20   0  10G 6.1M 4.9M R 11.5   0.0   0:10.67 servicemanager
+ 8627 shell        20   0  10G 5.4M 4.5M R  3.8   0.0   0:00.01 top -b -n 1
+ 4694 system       20   0  23G 155M  88M S  3.8   2.0   0:00.10 com.vivo.aiengine:vcode
+ 2964 system       20   0  23G 135M  74M S  3.8   1.7   0:00.24 com.vivo.sps:rms
+ 2163 u0_a77       20   0  25G 432M 275M S  3.8   5.7   0:06.11 com.android.systemui
+  552 root         20   0    0    0    0 I  3.8   0.0   0:01.30 [kworker/u16:3-events_unbound]

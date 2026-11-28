@@ -1,0 +1,445 @@
+========================================================================
+FINAL PASS AUDIT: popsicle_16-OS3.0.319.0.WPBCNXM (a16)
+========================================================================
+eda47ecb273f373512472c6b23d8a634a4b5bbca7ed9438450c08bc420adf7f6  /Volumes/work/cloud-phone-hub/out/devices/dist/xiaomi/popsicle/16-OS3.0.319.0.WPBCNXM/vda.img
+d76c877f6501164482c85bb2666d2a98c00d23ac46a09242a59ea196f8267bea  /Volumes/work/cloud-phone-hub/out/devices/dist/xiaomi/popsicle/16-OS3.0.319.0.WPBCNXM/patch.img
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/home-a16-pass.png (1200x2608)
+--- [1] 基础健康、SELinux、内核模块与 /cust ---
+getenforce: Enforcing
+sdk/release/fp:
+36
+16
+Xiaomi/popsicle/popsicle:16/BP2A.250605.031.A3/OS3.0.319.0.WPBCNXM:user/release-keys
+kernelsu: 0
+cust_mount: /dev/block/vda12 on /cust type erofs (ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround)
+overlay on /product/opcust type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/opcust/:/product/opcust,redirect_dir=on)
+overlay on /product/etc/precust_theme type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/etc/precust_theme:/product/etc/precust_theme,redirect_dir=on)
+overlay on /product/etc/precust_theme type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/etc/precust_theme:product/etc/precust_theme,redirect_dir=on)
+cust_apks: 34
+focus:
+  mCurrentFocus=Window{7673b00 u0 com.miui.home/com.miui.home.launcher.Launcher}
+  mFocusedApp=ActivityRecord{89925391 u0 com.miui.home/.launcher.Launcher t9}
+--- [2] 内存 / ZRAM / 存储 / 7500mAh 电池 ---
+MemTotal:       15582400 kB
+MemAvailable:   11255472 kB
+SwapTotal:       6291452 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		0		-2
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-46 726G  16G  710G   3% /data/user/0
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Charge counter: 6288667
+  status: 3
+  level: 84
+  Capacity level: 3
+--- [3] 蓝牙（零干预自启）与 NFC ---
+  enabled: false
+  state: OFF
+  name: Xiaomi 17 Pro Max
+Bluetooth crashed 0 times
+mState=on
+mScreenState=ON_UNLOCKED
+NFC tap:
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":true,"cardUid":"04112233445566","cardPayload":"cloud-phone-hub-nfc-ok","rxCommands":59,"txResponses":85,"apduCount":0,"recentCmds":["mt=1,gid=01,oid=00,len=7","mt=1,gid=02,oid=00,len=0","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=6","mt=1,gid=02,oid=01,len=2","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=0f,oid=0c,len=1","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=01,oid=03,len=13","mt=1,gid=01,oid=06,len=1","mt=1,gid=00,oid=02,len=28","mt=1,gid=01,oid=01,len=68","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=15"]}}
+
+NFC remove:
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":false,"rxCommands":59,"txResponses":86,"apduCount":0,"recentCmds":["mt=1,gid=01,oid=00,len=7","mt=1,gid=02,oid=00,len=0","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=6","mt=1,gid=02,oid=01,len=2","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=0f,oid=0c,len=1","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=01,oid=03,len=13","mt=1,gid=01,oid=06,len=1","mt=1,gid=00,oid=02,len=28","mt=1,gid=01,oid=01,len=68","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=15"]}}
+
+--- [4] Wi-Fi 与纯蜂窝双 PDN 外网 ---
+ccmni1           DOWN           
+wlan0            UP             192.168.20.100/24 fe80::fc2c:43ff:fe05:d6aa/64 
+ccmni0           UNKNOWN        2408:8456:30:b52b:c31d:715:ed74:5fdf/64 fe80::c31d:715:ed74:5fdf/64 
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=1.27 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.594 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=4.32 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.544 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3018ms
+rtt min/avg/max/mdev = 0.544/1.684/4.326/1.552 ms
+关闭 Wi-Fi 测纯蜂窝:
+ccmni1           UP             100.64.155.15/24 2408:8456:30:b52a:c31d:615:ed74:5e2c/64 fe80::c31d:615:ed74:5e2c/64 
+wlan0            DOWN           
+ccmni0           UNKNOWN        2408:8456:30:b52b:c31d:715:ed74:5fdf/64 fe80::c31d:715:ed74:5fdf/64 
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=4.60 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.320 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.380 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.399 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3046ms
+rtt min/avg/max/mdev = 0.320/1.425/4.603/1.835 ms
+Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/about-a16-pass.png (1200x2608)
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, its current task has been brought to the front
+--- [5] 小米徕卡原生相机全链路 + Codec2 V4L2 + CDCM_PAUSE ---
+Starting: Intent { cmp=com.android.camera/.Camera }
+Failed to write while dumping service window: Broken pipe
+camera launch focus:   mCurrentFocus=Window{437652a u0 com.miui.securitycenter/com.miui.permcenter.permissions.SystemAppPermissionDialogActivity}
+clicking agree (860, 2400)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a16-rear-preview.png (1200x2608)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a16-front-preview.png (1200x2608)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a16-video-ui.png (1200x2608)
+DCIM files:
+total 3
+drwxrws--- 2 u0_a274 media_rw 3452 2026-11-28 21:25 Raw
+/sdcard/DCIM/Camera/./: 0 files pulled, 0 skipped.
+total 0
+drwxr-xr-x@ 2 cuimingqiang  staff    68B Nov 28 21:25 Raw
+Codec2 V4L2 组件与日志:
+    decoder(c2.v4l2.hevc.decoder)
+  Decoder "c2.v4l2.avc.decoder" supports
+    hal name: "c2.v4l2.avc.decoder"
+  Decoder "c2.v4l2.hevc.decoder" supports
+    hal name: "c2.v4l2.hevc.decoder"
+  Encoder "c2.v4l2.avc.encoder" supports
+    hal name: "c2.v4l2.avc.encoder"
+11-28 21:25:20.600   913 15469 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#968] Created input block pool with allocatorID 16 => poolID 18 - OK (0)
+11-28 21:25:20.600   913 15469 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#968] start: max output delay 30
+11-28 21:25:20.602   913 15469 I CCodecBufferChannel: [c2.v4l2.hevc.decoder#968] Created output block pool with allocatorID 18 => poolID 18 - OK
+11-28 21:25:20.602   913 15469 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#968] Configured output block pool ids 18 => OK
+11-28 21:25:20.603   913 15469 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#968] start: updating output delay 16
+11-28 21:25:20.713   913  6488 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#968] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+11-28 21:25:20.857   913 15467 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#968] first render dataSpace=260
+11-28 21:25:41.680   913 15467 I MediaCodec: [mId: 1] [video-debug-dec] state 6 Stats 21155ms:Client:com.android.camera,Component:c2.v4l2.hevc.decoder,Qin:49(Avg:431ms),DQin:0/0,Render:2(Avg:10577ms),Drop:2,DQout:0/0
+11-28 21:25:46.686   913 15467 I MediaCodec: [mId: 1] [video-debug-dec] state 6 Stats 5007ms:Client:com.android.camera,Component:c2.v4l2.hevc.decoder,Qin:162(Avg:30ms),DQin:0/0,Render:152(Avg:32ms),Drop:9,DQout:0/0
+11-28 21:25:57.094   913  3726 I NuPlayerDriver:     decoder(c2.v4l2.hevc.decoder)
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, its current task has been brought to the front
+CDCM_PAUSE T0:
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":355,"framesDropped":0}
+
+CDCM_PAUSE T+5s:
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":355,"framesDropped":0}
+
+--- [6] 静置 CPU 与稳定性 ---
+Tasks: 417 total,   1 running, 416 sleeping,   0 stopped,   0 zombie
+  Mem:    15217M total,    14780M used,      436M free,       10M buffers
+ Swap:     6143M total,        0M used,     6143M free,    11615M cached
+800%cpu   6%user   0%nice  28%sys 706%idle   0%iow  59%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  672 media        20   0  11G  56M  38M S 31.2   0.3   1:25.55 android.hardware.media.c2@1.2-service-v4l2-64
+  242 logd         30  10  10G  15M 5.6M S 12.5   0.0   0:17.94 logd
+16046 shell        20   0  10G 6.0M 4.9M R  3.1   0.0   0:00.07 top -b -n 1
+  811 system       18  -2  23G 865M 596M S  3.1   5.6   4:03.90 system_server
+  701 system       -3  -8  12G 602M  95M S  3.1   3.9   0:44.83 surfaceflinger
+16047 shell        20   0  10G 5.5M 4.8M S  0.0   0.0   0:00.00 head -n 12
+16044 shell        20   0  10G 4.4M 3.4M S  0.0   0.0   0:00.01 sh -c top -b -n 1 | head -n 12
+restarting: 0
+fatal_crashes: 1
+========================================================================
+FINAL PASS AUDIT: popsicle_17-OS4.0.5.0.XPBCN (a17)
+========================================================================
+65a7b37031d7d540ec99f0e34d942318ab6c493dafe38c42a5183ffc1589acf7  /Volumes/work/cloud-phone-hub/out/devices/dist/xiaomi/popsicle/17-OS4.0.5.0.XPBCN/vda.img
+2cd69f4d94e317d9efa78d1c447ee2ba15568fe830974b376ac8fd3ae52f0af1  /Volumes/work/cloud-phone-hub/out/devices/dist/xiaomi/popsicle/17-OS4.0.5.0.XPBCN/patch.img
+Target image: idx=44 specId=popsicle_17-OS4.0.5.0.XPBCN res=1200x2608
+Created spec=popsicle_17-OS4.0.5.0.XPBCN idx=1 adb=127.0.0.1:5911 vnc=5912 sku=16GB+1TB
+READY in 182.4s on 127.0.0.1:5911
+Parsed A17 ports: adb=127.0.0.1:5911 vnc=5912
+boot_completed=1 on 127.0.0.1:5911 (extra wait 0x4s)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/home-a17-pass.png (1200x2608)
+--- [1] 基础健康、SELinux、内核模块与 /cust ---
+getenforce: Enforcing
+sdk/release/fp:
+37
+17
+Xiaomi/popsicle/popsicle:17/CP2A.260605.016/OS4.0.5.0.XPBCNXM:user/release-keys
+kernelsu: 0
+cust_mount: /dev/block/vda12 on /cust type erofs (ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround)
+overlay on /product/opcust type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/opcust/:/product/opcust,redirect_dir=on)
+overlay on /product/etc/precust_theme type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/etc/precust_theme:/product/etc/precust_theme,redirect_dir=on)
+cust_apks: 33
+focus:
+  mCurrentFocus=Window{31efba0 u0 com.miui.home/com.miui.home.launcher.Launcher}
+  mFocusedApp=ActivityRecord{145348320 u0 com.miui.home/.launcher.Launcher t10}
+--- [2] 内存 / ZRAM / 存储 / 7500mAh 电池 ---
+MemTotal:       15582404 kB
+MemAvailable:   11854500 kB
+SwapTotal:       6291452 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		256		-2
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-52 726G  15G  711G   3% /data/user/0
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Charge counter: 6306600
+  status: 3
+  level: 84
+  Capacity level: 3
+--- [3] 蓝牙（零干预自启）与 NFC ---
+Bluetooth crashed 0 times
+  hci_instance_name: default
+GmapServer is enabled: 0
+connection_manager state:
+shim::legacy::bta::dm  current bta_dm_discovery_state:BTA_DM_DISCOVER_IDLE
+shim::legacy::bta::dm  current bta_dm_search_state:BTA_DM_SEARCH_IDLE
+shim::legacy::bta::dm::sniff_offload  sniff offload started state: is_started:false status_code:0
+        manufacturer_name: 224
+mState=on
+mScreenState=ON_UNLOCKED
+NFC tap:
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":true,"cardUid":"04112233445566","cardPayload":"cloud-phone-hub-nfc-ok","rxCommands":130,"txResponses":180,"apduCount":0,"recentCmds":["mt=1,gid=01,oid=00,len=7","mt=1,gid=02,oid=00,len=0","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=6","mt=1,gid=02,oid=01,len=2","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=0f,oid=0c,len=1","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=01,oid=03,len=13","mt=1,gid=01,oid=06,len=1","mt=1,gid=00,oid=02,len=28","mt=1,gid=01,oid=01,len=62","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=15"]}}
+
+NFC remove:
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":false,"rxCommands":130,"txResponses":181,"apduCount":0,"recentCmds":["mt=1,gid=01,oid=00,len=7","mt=1,gid=02,oid=00,len=0","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=6","mt=1,gid=02,oid=01,len=2","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=0f,oid=0c,len=1","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=01,oid=03,len=13","mt=1,gid=01,oid=06,len=1","mt=1,gid=00,oid=02,len=28","mt=1,gid=01,oid=01,len=62","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=15"]}}
+
+--- [4] Wi-Fi 与纯蜂窝双 PDN 外网 ---
+ccmni1           UP             100.64.155.15/24 2408:8456:2adc:9031:21d3:790b:f2f4:bb69/64 fe80::21d3:790b:f2f4:bb69/64 
+wlan0            DOWN           
+ccmni0           UNKNOWN        2408:8456:2adc:9030:21d3:780b:f2f4:b9b6/64 fe80::21d3:780b:f2f4:b9b6/64 
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.785 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=1.19 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=4.94 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=1.63 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3324ms
+rtt min/avg/max/mdev = 0.785/2.137/4.942/1.647 ms
+关闭 Wi-Fi 测纯蜂窝:
+ccmni1           UP             100.64.155.15/24 2408:8456:2adc:9031:21d3:790b:f2f4:bb69/64 fe80::21d3:790b:f2f4:bb69/64 
+wlan0            DOWN           
+ccmni0           UNKNOWN        2408:8456:2adc:9030:21d3:780b:f2f4:b9b6/64 fe80::21d3:780b:f2f4:b9b6/64 
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.792 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.419 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.312 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.372 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3074ms
+rtt min/avg/max/mdev = 0.312/0.473/0.792/0.189 ms
+Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/about-a17-pass.png (1200x2608)
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, its current task has been brought to the front
+--- [5] 小米徕卡原生相机全链路 + Codec2 V4L2 + CDCM_PAUSE ---
+Starting: Intent { cmp=com.android.camera/.Camera }
+[writeDump] write ERROR: Broken pipe
+camera launch focus:   mCurrentFocus=Window{7c23fb7 u0 com.miui.securitycenter/com.miui.permcenter.permissions.SystemAppPermissionDialogActivity}
+clicking agree (860, 2400)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-rear-preview.png (1200x2608)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-front-preview.png (1200x2608)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-video-ui.png (1200x2608)
+DCIM files:
+total 3
+drwxrws--- 2 u0_a253 media_rw 3452 2026-11-28 21:31 Raw
+/sdcard/DCIM/Camera/./: 0 files pulled, 0 skipped.
+total 0
+drwxr-xr-x@ 2 cuimingqiang  staff    68B Nov 28 21:32 Raw
+Codec2 V4L2 组件与日志:
+    decoder(c2.v4l2.hevc.decoder)
+  Decoder "c2.v4l2.avc.decoder" supports
+    hal name: "c2.v4l2.avc.decoder"
+  Decoder "c2.v4l2.hevc.decoder" supports
+    hal name: "c2.v4l2.hevc.decoder"
+  Encoder "c2.v4l2.avc.encoder" supports
+    hal name: "c2.v4l2.avc.encoder"
+11-28 21:31:36.120   930 12416 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#934] start: updating output delay 16
+11-28 21:31:36.348   930  7206 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#934] Ignoring stale input buffer done callback: last flush index = 0, frameIndex = 0
+11-28 21:31:36.892   930 12415 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#934] first render dataSpace=260
+11-28 21:31:41.311   930 12415 I MediaCodec: [mId: 1] [video-debug-dec] state STARTED mFlags 3072 Stats 5305ms:Client:com.android.camera,Component:c2.v4l2.hevc.decoder,Qin:46(Avg:115ms),DQin:0/0,Render:1(Avg:5305ms),Drop:0,DQout:0/0
+11-28 21:31:58.218   930 12415 I MediaCodec: [mId: 1] [video-debug-dec] state STARTED mFlags 3072 Stats 16907ms:Client:com.android.camera,Component:c2.v4l2.hevc.decoder,Qin:0,DQin:0/0,Render:0,Drop:0,DQout:0/0
+11-28 21:32:03.232   930 12415 I MediaCodec: [mId: 1] [video-debug-dec] state STARTED mFlags 3072 Stats 5013ms:Client:com.android.camera,Component:c2.v4l2.hevc.decoder,Qin:154(Avg:32ms),DQin:0/0,Render:150(Avg:33ms),Drop:1,DQout:0/0
+11-28 21:32:03.594   930 12415 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#934] buffers after EOS ignored (0 us)
+11-28 21:32:03.594   930 12415 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#934] buffers after EOS ignored (0 us)
+11-28 21:32:03.594   930 12415 D CCodecBufferChannel: [c2.v4l2.hevc.decoder#934] buffers after EOS ignored (0 us)
+11-28 21:32:14.057   930  7206 I NuPlayerDriver:     decoder(c2.v4l2.hevc.decoder)
+Starting: Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] }
+Warning: Activity not started, its current task has been brought to the front
+CDCM_PAUSE T0:
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":358,"framesDropped":0}
+
+CDCM_PAUSE T+5s:
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":363,"framesDropped":0}
+
+--- [6] 静置 CPU 与稳定性 ---
+Tasks: 425 total,   1 running, 424 sleeping,   0 stopped,   0 zombie
+  Mem:    15217M total,    14876M used,      341M free,       10M buffers
+ Swap:     6143M total,        0M used,     6143M free,    11572M cached
+800%cpu  23%user   0%nice  37%sys 653%idle   0%iow  87%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  716 media        20   0  11G  53M  36M S 30.0   0.3   1:16.42 android.hardware.media.c2@1.2-service-v4l2-64
+  836 system       18  -2  24G 686M 417M S  6.6   4.5   3:21.18 system_server
+13332 shell        20   0  10G 6.0M 5.1M R  3.3   0.0   0:00.06 top -b -n 1
+ 4277 system_finddevice 20 0 15G 191M 125M S 3.3  1.2   0:02.04 com.xiaomi.finddevice
+ 3461 network_stack 20  0  15G 162M 102M S  3.3   1.0   0:01.20 com.android.networkstack.process
+  255 logd         30  10  10G  12M 4.8M S  3.3   0.0   0:16.29 logd
+13333 shell        20   0  10G 5.5M 4.9M S  0.0   0.0   0:00.00 head -n 12
+restarting: 0
+fatal_crashes: 23
+=== A17 相机直达取景器（前后摄拍照 + 录像 + CDCM_PAUSE） ===
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-rear-preview.png (1200x2608)
+A17 后摄拍照后 DCIM:
+total 3
+drwxrws--- 2 u0_a260 media_rw 3452 2026-11-28 21:41 Raw
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-front-preview.png (1200x2608)
+A17 前摄拍照后 DCIM:
+total 3
+drwxrws--- 2 u0_a260 media_rw 3452 2026-11-28 21:41 Raw
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-video-ui.png (1200x2608)
+A17 录像后 DCIM:
+total 3
+drwxrws--- 2 u0_a260 media_rw 3452 2026-11-28 21:41 Raw
+total 0
+drwxr-xr-x@ 3 cuimingqiang  staff  102 Nov 28 21:45 .
+drwxr-xr-x@ 4 cuimingqiang  staff  782 Nov 28 21:45 ..
+drwxr-xr-x@ 2 cuimingqiang  staff   68 Nov 28 21:45 Raw
+A17 CDCM_PAUSE T0: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":808,"framesDropped":0}
+A17 CDCM_PAUSE T+5s: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":808,"framesDropped":0}
+=== A17 蓝牙（自动 ON）与 Wi-Fi 扫描确认 ===
+Bluetooth Status:
+  State:         ON
+  Address:       XX:XX:XX:XX:00:00
+  isSupportBluetoothHalfOn: true
+  BluetoothHalfOnState: false
+  Name:          Xiaomi 17 Pro Max
+  Inner app:     com.android.bluetooth
+  Uptime:        935h 7m 22.502158s
+
+Enable log:
+  TIMESTAMP          ACTION     REASON               PACKAGE             
+  ------------------ ---------- -------------------- --------------------
+  10-20 22:38:06.978 Enable     APPLICATION_REQUEST  android/ShellCommand
+  11-28 21:39:40.012 Enable     APPLICATION_REQUEST  android/ShellCommand
+
+Bluetooth crashed 0 times
+[writeDump] write ERROR: Broken pipe
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  14:60:80:5b:07:82       2462        -70             53.471    CMCC-ruDL                         [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  60:32:b1:b3:b9:08       2437        -68             53.471    TP-LINK_B908                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  8c:a6:df:6a:c8:da       2437        -75             53.471    MERCURY_C8DA                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  8c:a6:df:6a:c8:db       5805        -69            339.560    MERCURY_5G_C8DA                   [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  38:91:d5:57:45:c8       2462        -59             53.471    7Eleven-L332                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  d8:32:14:9d:97:ac       2462        -74             53.471    Tenda_9D97AC                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  50:bd:5f:3b:a8:ba       2437        -55             53.471    Lawson-POS-L330                   [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  f0:18:98:84:cb:d4       2462        -88             53.471    Kiki's iPhone (98)                [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  94:b4:0f:58:97:1c       5745        -32            339.560    MStand-Guest-8430                 [ESS]
+================ CAMERA FULL CAPTURE: popsicle_16-OS3.0.319.0.WPBCNXM (a16) ================
+Target image: idx=43 specId=popsicle_16-OS3.0.319.0.WPBCNXM res=1200x2608
+Created spec=popsicle_16-OS3.0.319.0.WPBCNXM idx=1 adb=127.0.0.1:5911 vnc=5912 sku=16GB+1TB
+TIMEOUT after 229.8s on 127.0.0.1:5911
+A16 蓝牙复测:
+  enabled: false
+  state: TURNING_OFF
+  name: Xiaomi 17 Pro Max
+Bluetooth crashed 0 times
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/home-a16-clean.png (1200x2608)
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a16-rear-preview.png (1200x2608)
+a16 后摄拍照后 DCIM:
+total 3
+drwxrws--- 2 u0_a269 media_rw 3452 2026-11-28 21:53 Raw
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a16-front-preview.png (1200x2608)
+a16 前摄拍照后 DCIM:
+total 3
+drwxrws--- 2 u0_a269 media_rw 3452 2026-11-28 21:53 Raw
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a16-video-ui.png (1200x2608)
+a16 录像后 DCIM:
+total 3
+drwxrws--- 2 u0_a269 media_rw 3452 2026-11-28 21:53 Raw
+total 0
+drwxr-xr-x@ 3 cuimingqiang  staff  102 Nov 28 21:56 .
+drwxr-xr-x@ 4 cuimingqiang  staff  816 Nov 28 21:56 ..
+drwxr-xr-x@ 2 cuimingqiang  staff   68 Nov 28 21:56 Raw
+================ CAMERA FULL CAPTURE: popsicle_17-OS4.0.5.0.XPBCN (a17) ================
+Target image: idx=44 specId=popsicle_17-OS4.0.5.0.XPBCN res=1200x2608
+Created spec=popsicle_17-OS4.0.5.0.XPBCN idx=1 adb=127.0.0.1:5911 vnc=5912 sku=16GB+1TB
+READY in 201.7s on 127.0.0.1:5911
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-rear-preview.png (1200x2608)
+a17 后摄拍照后 DCIM:
+total 3
+drwxrws--- 2 u0_a261 media_rw 3452 2026-10-20 22:38 Raw
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-front-preview.png (1200x2608)
+a17 前摄拍照后 DCIM:
+total 3
+drwxrws--- 2 u0_a261 media_rw 3452 2026-10-20 22:38 Raw
+Saved /Volumes/work/cloud-phone-hub/out/agent/tmp/popsicle-audit/camera-a17-video-ui.png (1200x2608)
+a17 录像后 DCIM:
+total 3
+drwxrws--- 2 u0_a261 media_rw 3452 2026-10-20 22:38 Raw
+total 0
+drwxr-xr-x@ 3 cuimingqiang  staff  102 Nov 28 22:01 .
+drwxr-xr-x@ 4 cuimingqiang  staff  816 Nov 28 22:01 ..
+drwxr-xr-x@ 2 cuimingqiang  staff   68 Nov 28 22:01 Raw
+=== A17 终极相机实拍与录像硬解回放复核 ===
+total 624
+drwxr-xr-x@ 3 cuimingqiang  staff     238 Nov 28 22:10 .
+drwxr-xr-x@ 4 cuimingqiang  staff     986 Nov 28 22:13 ..
+-rw-r--r--@ 1 cuimingqiang  staff   57947 Nov 28 22:10 IMG_20261128_220713.jpg
+-rw-r--r--@ 1 cuimingqiang  staff   35566 Nov 28 22:10 IMG_20261128_220728.jpg
+-rw-r--r--@ 1 cuimingqiang  staff   39452 Nov 28 22:10 IMG_20261128_220743.jpg
+drwxr-xr-x@ 2 cuimingqiang  staff      68 Nov 28 22:10 Raw
+-rw-r--r--@ 1 cuimingqiang  staff  179882 Nov 28 22:10 VID_20261128_221041.mp4
+codec_name=hevc
+codec_type=video
+width=1920
+height=1080
+codec_name=aac
+codec_type=audio
+duration=6.061433
+size=179882
+视频播放 c2.v4l2 日志:
+Target image: idx=43 specId=popsicle_16-OS3.0.319.0.WPBCNXM res=1200x2608
+Created spec=popsicle_16-OS3.0.319.0.WPBCNXM idx=1 adb=127.0.0.1:5911 vnc=5912 sku=16GB+1TB
+READY in 205.5s on 127.0.0.1:5911
+=== A16 终极交付盘集蓝牙与相机前后摄实拍录像复核 ===
+  enabled: false
+  state: BLE_TURNING_OFF
+  name: Xiaomi 17 Pro Max
+  time since enabled: 00:00:03.463
+Bluetooth crashed 0 times
+A16 最终 DCIM:
+total 3
+drwxrws--- 2 u0_a273 media_rw 3452 2026-11-28 22:18 Raw
+total 0
+drwxr-xr-x@ 3 cuimingqiang  staff  102 Nov 28 22:20 .
+drwxr-xr-x@ 4 cuimingqiang  staff  986 Nov 28 22:20 ..
+drwxr-xr-x@ 2 cuimingqiang  staff   68 Nov 28 22:20 Raw

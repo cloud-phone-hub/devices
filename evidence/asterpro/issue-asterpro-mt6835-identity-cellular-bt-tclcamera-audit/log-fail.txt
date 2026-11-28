@@ -1,0 +1,233 @@
+=== [PRE-FIX AUDIT] asterpro_15-TP1A.220624.014-20251217 ===
+Enforcing
+Linux localhost 5.15.178-android13-8-00009-g18a89f1307e2-ab13471816 #1 SMP PREEMPT Fri May 9 06:36:19 UTC 2025 aarch64 Toybox
+Module                  Size  Used by
+zram                   45056  0 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         90112  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        77824  0 
+kernelsu              233472  0 
+cdh_redirect          151552  0 
+Filename				Type		Size		Used		Priority
+MemTotal:        7760724 kB
+MemFree:          325272 kB
+MemAvailable:    5396372 kB
+Buffers:            5904 kB
+Cached:          5770592 kB
+SwapCached:            0 kB
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 4969
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4451
+  temperature: 371
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: 22:9A:78:12:34:56
+  name: unknown
+
+Enable log:
+  12-18 01:37:09.567  Enabled  due to APPLICATION_REQUEST by android
+  11-28 09:17:25.739 Disabled  due to APPLICATION_REQUEST by android
+  11-28 09:17:25.772  Enabled  due to APPLICATION_REQUEST by android
+  11-28 09:17:29.322 Disabled  due to APPLICATION_REQUEST by android
+  11-28 09:17:29.578 Disabled  due to CRASH by android
+  11-28 09:17:33.579  Enabled  due to RESTARTED by android
+
+Bluetooth crashed 1 time
+  11-28 09:17:29.578
+
+0 BLE apps registered
+
+BluetoothManagerService:
+  mEnable:false
+  mQuietEnable:false
+  mEnableExternal:false
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[■]: a2dpConcurrentSourceSink                               a2dp_concurrent_source_sink
+	[■]: a2dpOffloadCodecExtensibility                          a2dp_offload_codec_extensibility
+restarting=0
+1
+1
+=== pure cellular pre-fix check ===
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+20: ccmni1: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1400 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2055ms
+
+=== crash & bluetooth/camera check ===
+package:/system/priv-app/tct-telephony-res/tct-telephony-res.apk=com.tct.telephony.resources
+package:/system/priv-app/TReader/TReader.apk=com.tct.book
+package:/system/app/NXTVISION_UI/NXTVISION_UI.apk=com.tct.nxtvision_ui
+package:/system/priv-app/TctSetupWizard/TctSetupWizard.apk=com.tct.setupwizard
+package:/system/priv-app/TclWallpaperPicker/TclWallpaperPicker.apk=com.tcl.android.wallpaper
+package:/system/priv-app/Cota/Cota.apk=com.tct.smart.cota
+package:/system/priv-app/TctTelecom/TctTelecom.apk=com.android.server.telecom
+package:/system/priv-app/TctContactsProvider/TctContactsProvider.apk=com.android.providers.contacts
+package:/system/priv-app/tct-aio-res/tct-aio-res.apk=com.tct.aio.resources
+package:/system/app/Token/Token.apk=com.tcl.token
+package:/vendor/overlay/TctCarrierConfig_rro_product.apk=com.android.carrierconfig.rro_product
+package:/vendor/overlay/TctEuiccGoogle-Overlay.apk=com.google.android.euicc.rro_product
+package:/system/priv-app/TctThemePicker/TctThemePicker.apk=com.android.wallpaper
+package:/system/app/TctBatteryWarning/TctBatteryWarning.apk=com.tct.batterywarning
+package:/system/priv-app/TctSettingsIntelligency/TctSettingsIntelligency.apk=com.android.settings.intelligence
+package:/system/priv-app/AIAbility/AIAbility.apk=com.tcl.ai.ability
+package:/system/priv-app/tct-dsse-res/tct-dsse-res.apk=com.tct.dsse.resources
+package:/vendor/overlay/Launcher-Overlay/Launcher-Overlay.apk=com.tcl.android.launcher.a_overlay
+package:/system/priv-app/TclSyStemUIOpPlugin/TclSyStemUIOpPlugin.apk=com.tcl.systemui.op
+package:/product/app/Photos/Photos.apk=com.google.android.apps.photos
+package:/system/priv-app/TctApn/TctApn.apk=com.tcl.tctapn
+package:/system/priv-app/Launcher/Launcher.apk=com.tcl.android.launcher
+package:/system_ext/priv-app/TctCarrierConfig/TctCarrierConfig.apk=com.android.carrierconfig
+package:/system/priv-app/ApnHotfix/ApnHotfix.apk=com.tcl.apnhotfix
+package:/system_ext/priv-app/TctSarReducer/TctSarReducer.apk=com.tct.reducesar
+package:/system/app/SmartManager/SmartManager.apk=com.tct.onetouchbooster
+package:/system/priv-app/TctWFCManager/TctWFCManager.apk=com.tct.gcs.wfcmanager
+package:/system/priv-app/tcl-camera-framework-res/tcl-camera-framework-res.apk=com.tcl.camera.resources
+package:/system/priv-app/ConfigProvider/ConfigProvider.apk=com.tcl.providers.config
+package:/system/priv-app/tct-heraeye-res/tct-heraeye-res.apk=com.tct.heraeye.resources
+package:/system/priv-app/TclAIRecorderTablet/TclAIRecorderTablet.apk=com.tcl.ai.recorder
+package:/system/priv-app/NPS/NPS.apk=com.tct.smart.nps
+package:/system/priv-app/TclAISubtitles/TclAISubtitles.apk=com.tcl.ai.subtitles
+package:/system/priv-app/TclAITablet/TclAITablet.apk=com.tcl.ai.app
+package:/system_ext/priv-app/SetupWizard/SetupWizard.apk=com.google.android.setupwizard
+package:/vendor/overlay/DisplayRes_rro_product.apk=com.tct.display.resources.rro_product
+package:/system/priv-app/WfcExt/WfcExt.apk=com.tct.wfcsettingsext
+package:/system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk=com.android.cameraextensions
+package:/product/priv-app/GooglePartnerSetup/GooglePartnerSetup.apk=com.google.android.partnersetup
+package:/vendor/overlay/TctStk_rro_common.apk=com.android.stk.rro_common
+package:/apex/com.tcl.frameworks/app/framework-res-ext@AP3A.240905.015.A2/framework-res-ext.apk=com.tcl
+package:/system/priv-app/TctSettings/TctSettings.apk=com.android.settings
+package:/system/priv-app/TctGDPR/TctGDPR.apk=com.tct.gdpr
+package:/system/priv-app/TTVS/TTVS.apk=com.tcl.ttvs
+package:/system/framework/tct-widget-res.apk=com.tct.widget.resources
+package:/vendor/overlay/TctSarReducer_rro_product.apk=com.tct.reducesar.rro_product
+package:/vendor/overlay/TctPhone_rro_product.apk=com.tct.phone.rro_product
+package:/system/priv-app/Aota/Aota.apk=com.tct.smart.aota
+package:/system/priv-app/TctMiracast/TctMiracast.apk=com.tct.smart.miracastcontrol
+package:/vendor/overlay/FrameworkRes_rro_tcl.apk=android.rro_tcl
+package:/system_ext/priv-app/TclMsgProxy/TclMsgProxy.apk=com.tcl.tclmsgproxy
+package:/system/app/TGuard/TGuard.apk=com.tcl.guard
+package:/system/priv-app/TctTeleService/TctTeleService.apk=com.android.phone
+package:/system_ext/priv-app/TctSettingsProvider/TctSettingsProvider.apk=com.android.providers.settings
+package:/vendor/overlay/TctSetupWizard_Overlay/TctSetupWizard_Overlay.apk=com.tct.setupwizard.overlay
+package:/system/priv-app/tct-nxturbo-res/tct-nxturbo-res.apk=com.tct.nxturbo.resources
+package:/system/priv-app/TctSupportCenter/TctSupportCenter.apk=com.tcl.usercare
+package:/system/priv-app/tct-cota-res/tct-cota-res.apk=com.tct.cota.resources
+package:/system/priv-app/tct-tcltheme-res/tct-tcltheme-res.apk=com.tct.tcltheme.resources
+package:/system/priv-app/tct-fullscreen-res/tct-fullscreen-res.apk=com.tct.fullscreen.resources
+package:/system/priv-app/TclSystemUI/TclSystemUI.apk=com.android.systemui
+package:/system/priv-app/TctTelephonyProvider/TctTelephonyProvider.apk=com.android.providers.telephony
+package:/system/priv-app/tct-display-res/tct-display-res.apk=com.tct.display.resources
+package:/system/priv-app/FunctionSys/FunctionSys.apk=com.tct.secretCode
+package:/system/priv-app/TctPhone/TctPhone.apk=com.tct.phone
+package:/vendor/app/TclGoogleNetworkStack_RRO/TclGoogleNetworkStack_RRO.apk=com.tcl.google.networkstack.rro
+package:/system/priv-app/TctServiceEntitlement/TctServiceEntitlement.apk=com.tctApp.serviceEntitlement
+package:/system/priv-app/Fota/Fota.apk=com.tcl.fota.system
+package:/system/priv-app/TclAIInterpret/TclAIInterpret.apk=com.tcl.ai.interpret
+package:/system/priv-app/tct-freeform-res/tct-freeform-res.apk=com.tct.freeform.resources
+package:/system/priv-app/SmartSidebar/SmartSidebar.apk=com.tct.smart.sidebar
+package:/system/priv-app/TctCamera/TctCamera.apk=com.tcl.camera
+package:/system/app/com.tct.aio/com.tct.aio.apk=com.tct.aio
+package:/system/priv-app/TctSystemService/TctSystemService.apk=com.tct.systemservice
+package:/system/priv-app/tct-bootloaderunlock-res/tct-bootloaderunlock-res.apk=com.tct.bootloaderunlock.resources
+package:/system/priv-app/TctStk/TctStk.apk=com.android.stk
+package:/system/priv-app/TctSwitch/TctSwitch.apk=com.tct.smart.switchphone
+package:/system/priv-app/tct-node-res/tct-node-res.apk=com.tct.node.resources
+package:/system/app/FCMHelp/FCMHelp.apk=com.tct.fcm
+package:/vendor/overlay/TclLauncher-Overlay/TclLauncher-Overlay.apk=com.tcl.android.launcher.overlay_vendor
+package:/system/priv-app/TctScreenRecorder/TctScreenRecorder.apk=com.tcl.screenrecorder
+package:/vendor/overlay/TctRSUApp_rro_product.apk=com.tcl.rsuapp.overlay
+package:/system/priv-app/RetailMode/RetailMode.apk=com.tct.retaildemo
+package:/system/priv-app/TctFMRadio/TctFMRadio.apk=com.tcl.fmradio
+package:/product/overlay/GmsConfigOverlayPhotos.apk=com.google.android.overlay.gmsconfig.photos
+package:/vendor/overlay/TctSettings_rro_product.apk=com.android.settings.overlay
+package:/system_ext/priv-app/NXTVISION/NXTVISION.apk=com.tct.iris
+package:/system/app/PlayAutoInstallStub/PlayAutoInstallStub.apk=android.autoinstalls.config.TCL.PAI
+--------- beginning of crash
+01-01 08:00:10.851   726   726 I libimsma_adapt: mtk-brm-commit-id:8783a29bae0ae84a456239f3212f27bdafa94c91
+01-01 08:00:10.851   726   726 I libimsma_adapt: mtk-brm-change-id:Iee598bb542f5de895a4b71649fbc79b2d93bc3de
+01-01 08:00:10.851   726   726 I libimsma_adapt: mtk-brm-merge-id:none
+01-01 08:00:10.994   751   751 I emdlogger: mtk-brm-commit-id:ed77b4169a658d6792b6b2171e763c29030f8b5d
+01-01 08:00:11.003   751   751 I emdlogger: mtk-brm-change-id:If98466acde12144859f893a2a057c19be3ed05ed
+01-01 08:00:11.003   751   751 I emdlogger: mtk-brm-merge-id:none
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: FATAL EXCEPTION: main
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: Process: com.android.chrome, PID: 6693
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: java.lang.RuntimeException: Unable to create service org.chromium.chrome.browser.usage_stats.UsageStatsBrowserServiceProvider: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5121)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleCreateService(Unknown Source:0)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2537)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:254)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:350)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8852)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:617)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1002)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: Caused by: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at Xz5.onResult(chromium-TrichromeChromeGoogle.aab-stable-715111531:47)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at org.chromium.base.library_loader.b.f(chromium-TrichromeChromeGoogle.aab-stable-715111531:175)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at org.chromium.base.library_loader.b.b(chromium-TrichromeChromeGoogle.aab-stable-715111531:10)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at org.chromium.base.library_loader.b.a(chromium-TrichromeChromeGoogle.aab-stable-715111531:8)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at Rg0.a(chromium-TrichromeChromeGoogle.aab-stable-715111531:212)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at Rg0.c(chromium-TrichromeChromeGoogle.aab-stable-715111531:13)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at Yy6.b(chromium-TrichromeChromeGoogle.aab-stable-715111531:4)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at uA5.onCreate(chromium-TrichromeChromeGoogle.aab-stable-715111531:6)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5108)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	... 9 more
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: Caused by: java.lang.UnsatisfiedLinkError: Failed at System.loadLibrary()
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at org.chromium.base.library_loader.d.b(chromium-TrichromeChromeGoogle.aab-stable-715111531:129)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at org.chromium.base.library_loader.b.h(chromium-TrichromeChromeGoogle.aab-stable-715111531:67)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at org.chromium.base.library_loader.b.f(chromium-TrichromeChromeGoogle.aab-stable-715111531:39)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	... 16 more
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: Caused by: java.lang.UnsatisfiedLinkError: dlopen failed: library "libmonochrome.so" not found
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1090)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1765)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	at org.chromium.base.library_loader.d.b(chromium-TrichromeChromeGoogle.aab-stable-715111531:94)
+11-28 09:16:50.261  6693  6693 E AndroidRuntime: 	... 18 more
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: FATAL EXCEPTION: main
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: Process: com.android.chrome, PID: 6881
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: java.lang.RuntimeException: Unable to create service org.chromium.chrome.browser.usage_stats.UsageStatsBrowserServiceProvider: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at android.app.ActivityThread.handleCreateService(ActivityThread.java:5121)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at android.app.ActivityThread.-$$Nest$mhandleCreateService(Unknown Source:0)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2537)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:254)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:350)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8852)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:617)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1002)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: Caused by: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at Xz5.onResult(chromium-TrichromeChromeGoogle.aab-stable-715111531:47)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at org.chromium.base.library_loader.b.f(chromium-TrichromeChromeGoogle.aab-stable-715111531:175)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at org.chromium.base.library_loader.b.b(chromium-TrichromeChromeGoogle.aab-stable-715111531:10)
+11-28 09:16:51.755  6881  6881 E AndroidRuntime: 	at org.chromium.base.library_loader.b.a(chromium-TrichromeChromeGoogle.aab-stable-715111531:8)

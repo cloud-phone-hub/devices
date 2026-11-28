@@ -1,0 +1,9 @@
+# asterpro：TCL 60 SE NXTPAPER 5G / T614SP（`tcl/asterpro` / MediaTek Dimensity 6300 `MT6835` / GRF vendor=13，system=15，kernel 5.15）
+
+1 条机型条目：#365 记录 `tcl/asterpro`（`15-TP1A.220624.014-20251217`，`lineage-20.0` + `kernel 5.15`）通过 Linux `CONFIG_BOOT_CONFIG`（`vendor_boot` `bootconfig` + rEFInd `#BOOTCONFIG\n` trailer）根治 TCL `tct_property_service.cpp` 将全系 `ro.product.*` 与 `ro.build.fingerprint` 锁死为 `unknown` 的缺陷，移除 `kernelsu.ko`，打通 Android 13 MTK 纯蜂窝 `ccmni1` 外网、蓝牙 `ON`、`5200000 µAh` 未插电电池、6 GiB ZRAM 以及 `cdh_redirect` `CDH_CARRIER_TCT_CAMERA_ALGO_64` 放行 `TctCamera` 加载自编 `libtctcameraalgo.so` 真彩色拍照录像与 `V4L2Decoder` 硬解回放。
+
+## 条目
+
+| # | 问题标识 | 说明 | 状态 |
+| :--- | :--- | :--- | :--- |
+| 365 | [issue-asterpro-mt6835-identity-cellular-bt-tclcamera-audit](issue-asterpro-mt6835-identity-cellular-bt-tclcamera-audit/solution.md) | `TCL T614SP #1` 存量镜像 `ro.product.*` 与 `ro.build.fingerprint` 全为 `unknown`、残留 `kernelsu.ko`、缺 6GiB `zram0`、电池 `ac=1/100%/4969`、蓝牙开启 `SIGABRT`、纯蜂窝 `ccmni1` `100%` 丢包且普通 App `TctCamera` 无法加载 `libtctcameraalgo.so`。**改动**：`06_build_vendor_boot` 与 `13_pack_vda`（rEFInd）新增 `bootconfig` / `#BOOTCONFIG\n` trailer 支持注入含空格真机身份参数，`09_build_vendor` `system-build-prop-patch` 新增 `append-missing`；`cdh_redirect` 新增 `CDH_CARRIER_TCT_CAMERA_ALGO_64` 放行 64 位进程加载载体 `libtctcameraalgo.so`；同步最新 A13 MTK `radio-service` 与真彩色 `allocator`、清理蓝牙音频假占位、配置 `5200000 µAh` 未插电电池与 6GiB ZRAM 重建发布盘集（`patch.img` `2a0b45817b82`，`vda.img` `a1040dd38b55`） | **已闭环**（2026-11-28，实例 1，`8GB+256GB`，`SELinux=Enforcing`）：`56.6s` 冷启直达桌面，无 `kernelsu`、`restarting=0`、`ZERO_UNKNOWN_VERIFIED`（`TCL T614SP` / `TCL 60 SE NXTPAPER 5G`）、6GiB ZRAM、84% 未插电电池、静置 `744%idle`；BT `state: ON` 0 崩溃、Wi-Fi 与纯蜂窝 `ccmni1` `ping 223.5.5.5` 均 `0%` 丢包、无 NFC 零报错；`TctCamera` 前后摄真彩色预览实拍 `.jpg` + `.mp4` 录像 + `V4L2Decoder` 硬解回放 + `CDCM_PAUSE` `framesSent` 冻结全通 |

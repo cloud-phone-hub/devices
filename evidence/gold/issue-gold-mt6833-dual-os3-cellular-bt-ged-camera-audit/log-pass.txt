@@ -1,0 +1,300 @@
+============================================================
+=== [FINAL PASS AUDIT] gold_15-OS3.0.10.0.VNQCNXM (127.0.0.1:5927) ===
+============================================================
+getenforce: Enforcing
+incremental: OS3.0.10.0.VNQCNXM
+model: Redmi Note 13 5G
+adbinput: 1
+--- restarting services ---
+restarting=0
+--- lsmod ---
+Module                  Size  Used by
+zram                   49152  2 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        81920  1 
+cdh_redirect          159744  0 
+--- GED error count ---
+ged_errors=0
+--- IATMs & openCamera latency ---
+Service vendor.mediatek.hardware.camera.atms.IATMs/default: found
+--- Memory & 6GiB ZRAM ---
+MemTotal:        7760724 kB
+MemAvailable:    5011168 kB
+SwapTotal:       6291452 kB
+SwapFree:        6031364 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		260088		-2
+--- Battery (5000mAh unplugged) ---
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 4145533
+  status: 3
+  health: 2
+  present: true
+  level: 83
+  scale: 100
+  voltage: 4385
+  temperature: 298
+  technology: Li-poly
+--- NFC check (CN model has NO physical NFC) ---
+no_nfc_feature
+Service nfc: not found
+--- Bluetooth ---
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: 00:00:00:DE:00:00
+  isSupportBluetoothHalfOn: true
+  BluetoothHalfOnState: false
+  name: Redmi Note 13 5G
+  time since enabled: 00:17:56.681
+
+Enable log:
+  07-15 21:04:29.739  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:04:44.062  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:04:46.487  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:04:48.695  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:04:51.008 Disabled  due to APPLICATION_REQUEST by android
+  11-27 21:12:03.677  Enabled  due to APPLICATION_REQUEST by android
+
+Bluetooth crashed 0 times
+Failed to write while dumping service bluetooth_manager: Broken pipe
+--- Wi-Fi & WLAN ping ---
+Wifi is enabled
+Wifi scanning is always available
+==== Primary ClientModeManager instance ====
+Wifi is connected to "Tenda_292CD2_5G"
+WifiInfo: SSID: "Tenda_292CD2_5G", BSSID: c8:3a:35:29:2c:d3, MAC: <none>, IP: /192.168.0.100, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -48, Link speed: 433Mbps, Tx Link speed: 433Mbps, Max Supported Tx Link speed: 433Mbps, Rx Link speed: 433Mbps, Max Supported Rx Link speed: 433Mbps, Frequency: 5180MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"Tenda_292CD2_5G"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+successfulTxPackets: 9806
+successfulTxPacketsPerSecond: 0.1430779491090629
+retriedTxPackets: 0
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=3.54 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.375 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.602 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2029ms
+rtt min/avg/max/mdev = 0.375/1.507/3.544/1.443 ms
+--- Pure Cellular (Wi-Fi OFF -> ccmni1 -> ping 223.5.5.5) ---
+Wifi is disabled
+Wifi scanning is always available
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.589 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.217 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.209 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.246 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3055ms
+rtt min/avg/max/mdev = 0.209/0.315/0.589/0.159 ms
+--- Idle CPU top ---
+Tasks: 417 total,   3 running, 414 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7645836K used,   114888K free,     6512K buffers
+ Swap:  6291452K total,   260088K used,  6031364K free,  5371152K cached
+800%cpu  10%user   3%nice  21%sys 752%idle   0%iow  14%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+16937 shell        20   0  10G 5.2M 4.3M R 10.3   0.0   0:00.04 top -b -n 1
+ 3096 system       20   0  17G 488M 265M S  6.8   6.4   0:32.13 com.android.systemui
+  704 system       -3  -8  11G  47M  27M S  6.8   0.6   0:52.58 surfaceflinger
+12714 root         20   0    0    0    0 I  3.4   0.0   0:05.24 [kworker/u16:3-events_unbound]
+  746 system       18  -2  22G 700M 508M S  3.4   9.2   2:54.14 system_server
+  615 system       20   0  10G  10M 7.9M S  3.4   0.1   0:28.65 android.hardware.camera-service
+  267 root         20   0    0    0    0 R  3.4   0.0   0:06.84 [khvcd]
+16938 shell        20   0  10G 4.6M 4.1M S  0.0   0.0   0:00.00 head -n 15
+16935 shell        20   0  10G 3.3M 2.9M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -n 15
+16934 root         20   0  10G 4.7M 4.3M S  0.0   0.0   0:00.00 sleep 2
+--- CDCM_PAUSE freeze check ---
+t0={"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":2353,"framesDropped":0}
+t3={"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":2377,"framesDropped":0}
+--- C2 V4L2 encoder/decoder metrics ---
+  404: {codec, (11-27 21:21:24.141), (media, 0, 1013), (Mi-MsgType=destruct, Mi-Pid-mId=11331-3, Mi-clientname=com.android.camera, android.media.loopTid=13075, android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=0, android.media.mediacodec.bitrate=15400000, android.media.mediacodec.bitrate_mode=VBR, android.media.mediacodec.codec=c2.v4l2.avc.encoder, android.media.mediacodec.codec-max-input-size=0, android.media.mediacodec.color-format=2130708361, android.media.mediacodec.component-color-format=2130708361, android.media.mediacodec.config-color-range=0, android.media.mediacodec.config-color-standard=0, android.media.mediacodec.config-color-transfer=0, android.media.mediacodec.encoder=1, android.media.mediacodec.flush-count=0, android.media.mediacodec.hdr-format=0, android.media.mediacodec.hdr-static-info=0, android.media.mediacodec.hdr10-plus-info=0, android.media.mediacodec.height=1080, android.media.mediacodec.id=-1606491525900926973, android.media.mediacodec.level=4096, android.media.mediacodec.lifetimeMs=4816, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=video/avc, android.media.mediacodec.mode=video, android.media.mediacodec.operating-rate=3.000000e+01, android.media.mediacodec.operation-mode=1, android.media.mediacodec.original.bitrate=15400000, android.media.mediacodec.output-surface=1, android.media.mediacodec.parsed-color-range=1, android.media.mediacodec.parsed-color-standard=1, android.media.mediacodec.parsed-color-transfer=2, android.media.mediacodec.pixel-format=1, android.media.mediacodec.priority=0, android.media.mediacodec.profile=1, android.media.mediacodec.resolution-change-count=1, android.media.mediacodec.rotation-degrees=0, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.shaped=1, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=0, android.media.mediacodec.vencode.bytes=133841, android.media.mediacodec.vencode.durationUs=4311574, android.media.mediacodec.vencode.frames=107, android.media.mediacodec.video.input.bytes=0, android.media.mediacodec.video.input.frames=0, android.media.mediacodec.width=1920, inputHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0, playbackMs=0, renderExceptionPair=, renderFrameCount=0, renderHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0)}
+  432: {codec, (11-27 21:21:24.630), (media, 0, 1013), (Mi-MsgType=configure, Mi-Pid-mId=11331-5, Mi-clientname=com.android.camera, android.media.loopTid=13115, android.media.mediacodec.codec=c2.v4l2.avc.decoder, android.media.mediacodec.frame-rate=25, android.media.mediacodec.height=1080, android.media.mediacodec.mode=video, android.media.mediacodec.width=1920)}
+  482: {codec, (11-27 21:21:24.839), (media, 0, 1013), (Mi-MsgType=destruct, Mi-Pid-mId=11331-5, Mi-clientname=com.android.camera, android.media.loopTid=13115, android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=0, android.media.mediacodec.codec=c2.v4l2.avc.decoder, android.media.mediacodec.codec-max-input-size=2097152, android.media.mediacodec.color-format=2135033992, android.media.mediacodec.config-color-range=2, android.media.mediacodec.config-color-standard=1, android.media.mediacodec.config-color-transfer=2, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.hdr-format=0, android.media.mediacodec.hdr-static-info=0, android.media.mediacodec.hdr10-plus-info=0, android.media.mediacodec.height=1080, android.media.mediacodec.id=-1606491525900926971, android.media.mediacodec.level=2048, android.media.mediacodec.lifetimeMs=208, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=video/avc, android.media.mediacodec.mode=video, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.parsed-color-range=2, android.media.mediacodec.parsed-color-standard=1, android.media.mediacodec.parsed-color-transfer=2, android.media.mediacodec.pixel-format=842094169, android.media.mediacodec.profile=1, android.media.mediacodec.resolution-change-count=1, android.media.mediacodec.rotation-degrees=90, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=7954, android.media.mediacodec.width=1920, android.media.thumbnailMode=1, inputHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0, playbackMs=0, renderExceptionPair=, renderFrameCount=0, renderHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0)}
+  489: {codec, (11-27 21:25:59.500), (media, 0, 1013), (Mi-MsgType=configure, Mi-Pid-mId=11331-6, Mi-clientname=com.android.camera, android.media.loopTid=14256, android.media.mediacodec.codec=c2.v4l2.avc.encoder, android.media.mediacodec.frame-rate=30, android.media.mediacodec.height=1080, android.media.mediacodec.mode=video, android.media.mediacodec.operating-rate=3.000000e+01, android.media.mediacodec.width=1920)}
+  495: {codec, (11-27 21:26:00.596), (media, 0, 1013), (Mi-MsgType=destruct, Mi-Pid-mId=11331-6, Mi-clientname=com.android.camera, android.media.loopTid=14256, android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=0, android.media.mediacodec.bitrate=15400000, android.media.mediacodec.bitrate_mode=VBR, android.media.mediacodec.codec=c2.v4l2.avc.encoder, android.media.mediacodec.codec-max-input-size=0, android.media.mediacodec.color-format=2130708361, android.media.mediacodec.component-color-format=2130708361, android.media.mediacodec.config-color-range=0, android.media.mediacodec.config-color-standard=0, android.media.mediacodec.config-color-transfer=0, android.media.mediacodec.encoder=1, android.media.mediacodec.flush-count=0, android.media.mediacodec.hdr-format=0, android.media.mediacodec.hdr-static-info=0, android.media.mediacodec.hdr10-plus-info=0, android.media.mediacodec.height=1080, android.media.mediacodec.id=-1606491525900926970, android.media.mediacodec.level=4096, android.media.mediacodec.lifetimeMs=1100, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=video/avc, android.media.mediacodec.mode=video, android.media.mediacodec.operating-rate=3.000000e+01, android.media.mediacodec.operation-mode=1, android.media.mediacodec.original.bitrate=15400000, android.media.mediacodec.output-surface=1, android.media.mediacodec.priority=0, android.media.mediacodec.profile=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.rotation-degrees=0, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.shaped=1, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=0, android.media.mediacodec.width=1920, inputHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0, playbackMs=0, renderExceptionPair=, renderFrameCount=0, renderHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0)}
+  11-27 21:26:00.596 result:224 { mediametrics_codec_reported:195 timestamp_nanos:1795785961000000000 package_name: package_version_code:0 media_apex_version:0 codec:c2.v4l2.avc.encoder mime:video/avc mode:video encoder:1 secure:-1 width:1920 height:1080 rotation:0 crypto:-1 profile:1 level:4096 max_width:-1 max_height:-1 error_code:-1 error_state: latency_max:-1 latency_min:-1 latency_avg:-1 latency_count:-1 latency_unknown:-1 queue_input_buffer_error:-1 queue_secure_input_buffer_error:-1 bitrate_mode:VBR bitrate:15400000 original_bitrate:15400000 lifetime_millis:2000 playback_duration_seconds:-1 log_session_id: channel_count:-1 sample_rate:-1 encode_bytes:-1 encode_frames:-1 encode_duration_us:-1 color_format:2130708361 frame_rate:-1 capture_rate:-1 operating_rate:30 priority:0 shaping_enhanced:1 qp_i_min:-1 qp_i_max:-1 qp_p_min:-1 qp_p_max:-1 qp_b_min:-1 qp_b_max:-1 original_qp_i_min:-1 original_qp_i_max:-1 original_qp_p_min:-1 original_qp_p_max:-1 original_qp_b_min:-1 original_qp_b_max:-1 app_uid:1013 }
+============================================================
+=== [FINAL PASS AUDIT] gold_15-OS3.0.11.0.VNQCNXM (127.0.0.1:5935) ===
+============================================================
+getenforce: Enforcing
+incremental: OS3.0.11.0.VNQCNXM
+model: Redmi Note 13 5G
+adbinput: 1
+--- restarting services ---
+restarting=0
+--- lsmod ---
+Module                  Size  Used by
+zram                   49152  2 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        81920  1 
+cdh_redirect          159744  0 
+--- GED error count ---
+ged_errors=0
+--- IATMs & openCamera latency ---
+Service vendor.mediatek.hardware.camera.atms.IATMs/default: found
+--- Memory & 6GiB ZRAM ---
+MemTotal:       11661124 kB
+MemAvailable:    8711100 kB
+SwapTotal:       6291452 kB
+SwapFree:        6106780 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	8388604		184672		-2
+--- Battery (5000mAh unplugged) ---
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 4148900
+  status: 3
+  health: 2
+  present: true
+  level: 83
+  scale: 100
+  voltage: 4383
+  temperature: 298
+  technology: Li-poly
+--- NFC check (CN model has NO physical NFC) ---
+no_nfc_feature
+Service nfc: not found
+--- Bluetooth ---
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: 00:00:00:DE:00:00
+  isSupportBluetoothHalfOn: true
+  BluetoothHalfOnState: false
+  name: Redmi Note 13 5G
+  time since enabled: 00:18:17.955
+
+Enable log:
+  09-24 10:43:55.839  Enabled  due to APPLICATION_REQUEST by android
+  09-24 10:43:57.186  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:07:51.993  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:07:54.392  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:07:58.355 Disabled  due to APPLICATION_REQUEST by android
+  11-27 21:12:03.784  Enabled  due to APPLICATION_REQUEST by android
+
+Bluetooth crashed 0 times
+Failed to write while dumping service bluetooth_manager: Broken pipe
+--- Wi-Fi & WLAN ping ---
+Wifi is enabled
+Wifi scanning is always available
+==== Primary ClientModeManager instance ====
+Wifi is connected to "WandaPlaza-Guest-6389"
+WifiInfo: SSID: "WandaPlaza-Guest-6389", BSSID: 78:8a:20:21:4e:42, MAC: <none>, IP: /192.168.20.100, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -41, Link speed: 433Mbps, Tx Link speed: 433Mbps, Max Supported Tx Link speed: 433Mbps, Rx Link speed: 433Mbps, Max Supported Rx Link speed: 433Mbps, Frequency: 5200MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"WandaPlaza-Guest-6389"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+successfulTxPackets: 9826
+successfulTxPacketsPerSecond: 0.0773603453349351
+retriedTxPackets: 0
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.808 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.419 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=1.42 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2031ms
+rtt min/avg/max/mdev = 0.419/0.882/1.420/0.412 ms
+--- Pure Cellular (Wi-Fi OFF -> ccmni1 -> ping 223.5.5.5) ---
+Wifi is disabled
+Wifi scanning is always available
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.770 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.255 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.167 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.261 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3078ms
+rtt min/avg/max/mdev = 0.167/0.363/0.770/0.238 ms
+--- Idle CPU top ---
+Tasks: 420 total,   4 running, 416 sleeping,   0 stopped,   0 zombie
+  Mem:    11387M total,    11175M used,      212M free,        7M buffers
+ Swap:     6143M total,      180M used,     5963M free,     8807M cached
+800%cpu  88%user   3%nice 139%sys 467%idle   0%iow  67%irq  36%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+11978 u0_a131      20   0  17G 323M 201M S 72.7   2.8   0:13.57 com.android.camera
+  747 system       18  -2  22G 751M 529M S 60.6   6.5   3:01.16 system_server
+  206 logd         18  -2  10G 8.4M 5.0M S 45.4   0.0   0:35.39 logd
+ 3201 system       20   0  17G 499M 274M S 36.3   4.3   0:30.12 com.android.systemui
+  208 system       20   0  10G 5.6M 4.3M S 36.3   0.0   0:33.21 servicemanager
+13959 root         20   0    0    0    0 I 18.1   0.0   0:02.45 [kworker/u16:4-phy0]
+  616 system       20   0  10G  10M 8.0M S 15.1   0.0   2:03.40 android.hardware.camera-service
+   12 root         20   0    0    0    0 I 15.1   0.0   0:09.53 [kworker/u16:1-events_unbound]
+15579 shell        20   0  10G 5.1M 4.3M R 12.1   0.0   0:00.08 top -b -n 1
+   38 root         20   0    0    0    0 S 12.1   0.0   0:00.14 [ksoftirqd/3]
+--- CDCM_PAUSE freeze check ---
+t0={"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":3598,"framesDropped":0}
+t3={"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":3622,"framesDropped":0}
+--- C2 V4L2 encoder/decoder metrics ---
+  402: {codec, (11-27 21:15:49.919), (media, 0, 1013), (Mi-MsgType=destruct, Mi-Pid-mId=11978-3, Mi-clientname=com.android.camera, android.media.loopTid=12330, android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=0, android.media.mediacodec.bitrate=15400000, android.media.mediacodec.bitrate_mode=VBR, android.media.mediacodec.codec=c2.v4l2.avc.encoder, android.media.mediacodec.codec-max-input-size=0, android.media.mediacodec.color-format=2130708361, android.media.mediacodec.component-color-format=2130708361, android.media.mediacodec.config-color-range=0, android.media.mediacodec.config-color-standard=0, android.media.mediacodec.config-color-transfer=0, android.media.mediacodec.encoder=1, android.media.mediacodec.flush-count=0, android.media.mediacodec.hdr-format=0, android.media.mediacodec.hdr-static-info=0, android.media.mediacodec.hdr10-plus-info=0, android.media.mediacodec.height=1080, android.media.mediacodec.id=8240777725342646275, android.media.mediacodec.level=4096, android.media.mediacodec.lifetimeMs=4736, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=video/avc, android.media.mediacodec.mode=video, android.media.mediacodec.operating-rate=3.000000e+01, android.media.mediacodec.operation-mode=1, android.media.mediacodec.original.bitrate=15400000, android.media.mediacodec.output-surface=1, android.media.mediacodec.parsed-color-range=1, android.media.mediacodec.parsed-color-standard=1, android.media.mediacodec.parsed-color-transfer=2, android.media.mediacodec.pixel-format=1, android.media.mediacodec.priority=0, android.media.mediacodec.profile=1, android.media.mediacodec.resolution-change-count=1, android.media.mediacodec.rotation-degrees=0, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.shaped=1, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=0, android.media.mediacodec.vencode.bytes=132437, android.media.mediacodec.vencode.durationUs=4212494, android.media.mediacodec.vencode.frames=107, android.media.mediacodec.video.input.bytes=0, android.media.mediacodec.video.input.frames=0, android.media.mediacodec.width=1920, inputHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0, playbackMs=0, renderExceptionPair=, renderFrameCount=0, renderHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0)}
+  426: {codec, (11-27 21:15:50.367), (media, 0, 1013), (Mi-MsgType=configure, Mi-Pid-mId=11978-5, Mi-clientname=com.android.camera, android.media.loopTid=12369, android.media.mediacodec.codec=c2.v4l2.avc.decoder, android.media.mediacodec.frame-rate=25, android.media.mediacodec.height=1080, android.media.mediacodec.mode=video, android.media.mediacodec.width=1920)}
+  480: {codec, (11-27 21:15:50.572), (media, 0, 1013), (Mi-MsgType=destruct, Mi-Pid-mId=11978-5, Mi-clientname=com.android.camera, android.media.loopTid=12369, android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=0, android.media.mediacodec.codec=c2.v4l2.avc.decoder, android.media.mediacodec.codec-max-input-size=2097152, android.media.mediacodec.color-format=2135033992, android.media.mediacodec.config-color-range=2, android.media.mediacodec.config-color-standard=1, android.media.mediacodec.config-color-transfer=2, android.media.mediacodec.encoder=0, android.media.mediacodec.flush-count=0, android.media.mediacodec.hdr-format=0, android.media.mediacodec.hdr-static-info=0, android.media.mediacodec.hdr10-plus-info=0, android.media.mediacodec.height=1080, android.media.mediacodec.id=8240777725342646277, android.media.mediacodec.level=2048, android.media.mediacodec.lifetimeMs=204, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=video/avc, android.media.mediacodec.mode=video, android.media.mediacodec.operation-mode=1, android.media.mediacodec.output-surface=1, android.media.mediacodec.parsed-color-range=2, android.media.mediacodec.parsed-color-standard=1, android.media.mediacodec.parsed-color-transfer=2, android.media.mediacodec.pixel-format=842094169, android.media.mediacodec.profile=1, android.media.mediacodec.resolution-change-count=1, android.media.mediacodec.rotation-degrees=90, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=8809, android.media.mediacodec.width=1920, android.media.thumbnailMode=1, inputHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0, playbackMs=0, renderExceptionPair=, renderFrameCount=0, renderHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0)}
+  489: {codec, (11-27 21:26:47.343), (media, 0, 1013), (Mi-MsgType=configure, Mi-Pid-mId=11978-6, Mi-clientname=com.android.camera, android.media.loopTid=14345, android.media.mediacodec.codec=c2.v4l2.avc.encoder, android.media.mediacodec.frame-rate=30, android.media.mediacodec.height=1080, android.media.mediacodec.mode=video, android.media.mediacodec.operating-rate=3.000000e+01, android.media.mediacodec.width=1920)}
+  495: {codec, (11-27 21:26:48.474), (media, 0, 1013), (Mi-MsgType=destruct, Mi-Pid-mId=11978-6, Mi-clientname=com.android.camera, android.media.loopTid=14345, android.media.mediacodec.app-max-input-size=0, android.media.mediacodec.array-mode=0, android.media.mediacodec.bitrate=15400000, android.media.mediacodec.bitrate_mode=VBR, android.media.mediacodec.codec=c2.v4l2.avc.encoder, android.media.mediacodec.codec-max-input-size=0, android.media.mediacodec.color-format=2130708361, android.media.mediacodec.component-color-format=2130708361, android.media.mediacodec.config-color-range=0, android.media.mediacodec.config-color-standard=0, android.media.mediacodec.config-color-transfer=0, android.media.mediacodec.encoder=1, android.media.mediacodec.flush-count=0, android.media.mediacodec.hdr-format=0, android.media.mediacodec.hdr-static-info=0, android.media.mediacodec.hdr10-plus-info=0, android.media.mediacodec.height=1080, android.media.mediacodec.id=8240777725342646278, android.media.mediacodec.level=4096, android.media.mediacodec.lifetimeMs=1121, android.media.mediacodec.low-latency.first-frame=-1, android.media.mediacodec.low-latency.off=0, android.media.mediacodec.low-latency.on=0, android.media.mediacodec.mime=video/avc, android.media.mediacodec.mode=video, android.media.mediacodec.operating-rate=3.000000e+01, android.media.mediacodec.operation-mode=1, android.media.mediacodec.original.bitrate=15400000, android.media.mediacodec.output-surface=1, android.media.mediacodec.priority=0, android.media.mediacodec.profile=1, android.media.mediacodec.resolution-change-count=0, android.media.mediacodec.rotation-degrees=0, android.media.mediacodec.set-surface-count=0, android.media.mediacodec.shaped=1, android.media.mediacodec.tunneled=0, android.media.mediacodec.used-max-input-size=0, android.media.mediacodec.width=1920, inputHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0, playbackMs=0, renderExceptionPair=, renderFrameCount=0, renderHist=2,5,0{0,0,0,0,0,0,0,0,0,0,0,0}0)}
+  11-27 21:26:48.474 result:223 { mediametrics_codec_reported:195 timestamp_nanos:1795786008000000000 package_name: package_version_code:0 media_apex_version:0 codec:c2.v4l2.avc.encoder mime:video/avc mode:video encoder:1 secure:-1 width:1920 height:1080 rotation:0 crypto:-1 profile:1 level:4096 max_width:-1 max_height:-1 error_code:-1 error_state: latency_max:-1 latency_min:-1 latency_avg:-1 latency_count:-1 latency_unknown:-1 queue_input_buffer_error:-1 queue_secure_input_buffer_error:-1 bitrate_mode:VBR bitrate:15400000 original_bitrate:15400000 lifetime_millis:2000 playback_duration_seconds:-1 log_session_id: channel_count:-1 sample_rate:-1 encode_bytes:-1 encode_frames:-1 encode_duration_us:-1 color_format:2130708361 frame_rate:-1 capture_rate:-1 operating_rate:30 priority:0 shaping_enhanced:1 qp_i_min:-1 qp_i_max:-1 qp_p_min:-1 qp_p_max:-1 qp_b_min:-1 qp_b_max:-1 original_qp_i_min:-1 original_qp_i_max:-1 original_qp_p_min:-1 original_qp_p_max:-1 original_qp_b_min:-1 original_qp_b_max:-1 app_uid:1013 }
+=== DIST ARTIFACTS SHA256 ===
+b39c84cbee9414993cc0a27d03ef90521cae4f67ae9886f03a4bf1373b9edc72  /Volumes/work/cloud-phone-hub/out/devices/dist/redmi/gold/15-OS3.0.10.0.VNQCNXM/patch.img
+8df91094c2fe26f82cdeaef9fb953c7347973717276913809bec098220641e5b  /Volumes/work/cloud-phone-hub/out/devices/dist/redmi/gold/15-OS3.0.10.0.VNQCNXM/vda.img
+eb4ea45e246680917e63e2bd4aed7a40479bfe163ebf0a1cf8c18781adb56c76  /Volumes/work/cloud-phone-hub/out/devices/dist/redmi/gold/15-OS3.0.10.0.VNQCNXM/device.json
+a5a949966afb0f0fc823ed942d8c1b3abeba240c1c6568efc7dae8cc9581b359  /Volumes/work/cloud-phone-hub/out/devices/dist/redmi/gold/15-OS3.0.11.0.VNQCNXM/patch.img
+1147739075831bb3458830efb461710333daa2f3fcd5e631a45302a4802b12c3  /Volumes/work/cloud-phone-hub/out/devices/dist/redmi/gold/15-OS3.0.11.0.VNQCNXM/vda.img
+79a9c86a962c70c0a278e81ce14025b05cf9bfeffde31044a7eaaf1b3404f490  /Volumes/work/cloud-phone-hub/out/devices/dist/redmi/gold/15-OS3.0.11.0.VNQCNXM/device.json
+=== [ZERO-TOUCH COLD BOOT BLUETOOTH VERIFY] ===
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: 00:00:00:DE:00:00
+  isSupportBluetoothHalfOn: true
+  BluetoothHalfOnState: false
+  name: Redmi Note 13 5G
+  time since enabled: 00:00:03.688
+
+Enable log:
+  07-15 21:03:55.399  Enabled  due to APPLICATION_REQUEST by android
+  07-15 21:03:58.359  Enabled  due to APPLICATION_REQUEST by android
+  07-15 21:04:01.212 Disabled  due to APPLICATION_REQUEST by android
+  07-15 21:04:03.432  Enabled  due to APPLICATION_REQUEST by android
+  07-15 21:04:05.468  Enabled  due to APPLICATION_REQUEST by android
+  11-27 21:34:17.126  Enabled  due to APPLICATION_REQUEST by android
+
+=== [STEADY-STATE CDCM_PAUSE & OPEN_CAMERA LATENCY RECORD] ===
+openCamera latency (with IATMs placeholder):
+  OS3.0.10: Action: 2:[HAL]openCamera@0_000_0 takes 227 ms
+  OS3.0.11: Action: 2:[HAL]openCamera@0_000_0 takes 19 ms (first open 213 ms)
+CDCM_PAUSE steady-state (>5s after HOME):
+  gold_15-OS3.0.10.0.VNQCNXM: framesSent 48 -> 48 (0 frames in 3s)
+  gold_15-OS3.0.11.0.VNQCNXM: framesSent 1687 -> 1687 (0 frames in 3s)

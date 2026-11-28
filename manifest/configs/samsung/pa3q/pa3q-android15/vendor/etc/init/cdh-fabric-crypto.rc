@@ -6,5 +6,7 @@
 # （logcat: "Not found Fkeymaster service"）。
 # class main 由 init.rc 的 `on nonencrypted` 拉起；本文件在系统 rc 之后解析，
 # 同触发器里的 stop 紧跟在 class_start main 之后执行，把这条循环停掉。
+# 同时停掉无物理 /dev/smd* 的三星串口守护进程 SMD-daemon（/system/bin/smdexe），避免 5s restarting 循环。
 on nonencrypted
     stop fabric_crypto
+    stop SMD-daemon

@@ -1,8 +1,12 @@
 {
   "build-prop-sets": {
+    "debug.vendor.camera.ns": "sphal",
     "gsm.version.baseband": "MOLY.NR17.R1.MP5.RC.MP.V1.7.P56",
     "ro.bionic.2nd_arch": "",
     "ro.bionic.2nd_cpu_variant": "",
+    "ro.bluetooth.a2dp_offload.supported": "false",
+    "ro.board.platform.cpu.type": "MediaTek Dimensity 6300",
+    "ro.camera.enableLazyHal": "false",
     "ro.hardware.egl": "mesa",
     "ro.hardware.gatekeeper": "trustonic",
     "ro.hardware.gralloc": "minigbm",
@@ -10,6 +14,11 @@
     "ro.hardware.vulkan": "mali",
     "ro.hw_timeout_multiplier": "10",
     "ro.hwui.use_vulkan": "false",
+    "ro.product.vendor.brand": "TCL",
+    "ro.product.vendor.device": "Aster_Pro",
+    "ro.product.vendor.manufacturer": "TCL",
+    "ro.product.vendor.model": "TCL T614SP",
+    "ro.product.vendor.name": "Aster_Pro",
     "ro.soc.manufacturer": "Mediatek",
     "ro.soc.model": "MT6835V/ZA",
     "ro.vendor.boot_security_patch": "2025-11-05",
@@ -163,9 +172,33 @@
   ],
   "lib64-backfills": [],
   "selinux-labels": {
+    "bin/cph_asterpro_setup.sh": "u:object_r:vendor_file:s0",
     "lib64/egl/libEGL_mesa.so": "u:object_r:same_process_hal_file:s0",
     "lib64/egl/libGLESv1_CM_mesa.so": "u:object_r:same_process_hal_file:s0",
     "lib64/egl/libGLESv2_mesa.so": "u:object_r:same_process_hal_file:s0"
+  },
+  "system-build-prop-patch": {
+    "append-missing": true,
+    "comment-prefixes": [
+      "ro.build.fingerprint="
+    ],
+    "sets": {
+      "net.bt.name": "TCL 60 SE NXTPAPER 5G",
+      "ro.build.product": "Aster_Pro",
+      "ro.product.brand": "TCL",
+      "ro.product.device": "Aster_Pro",
+      "ro.product.manufacturer": "TCL",
+      "ro.product.model": "TCL T614SP",
+      "ro.product.name": "Aster_Pro",
+      "ro.product.publicname": "TCL 60 SE NXTPAPER 5G",
+      "ro.product.system.brand": "TCL",
+      "ro.product.system.device": "Aster_Pro",
+      "ro.product.system.manufacturer": "TCL",
+      "ro.product.system.model": "TCL T614SP",
+      "ro.product.system.name": "Aster_Pro",
+      "ro.product.ui_style": "TCL"
+    },
+    "target": "etc/cdh_system_build.prop"
   },
   "vintf-version": "7.0"
 }

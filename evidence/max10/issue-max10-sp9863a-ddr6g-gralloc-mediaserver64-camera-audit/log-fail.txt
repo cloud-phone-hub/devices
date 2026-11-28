@@ -1,0 +1,31 @@
+=== [PRE-FIX AUDIT] MAX_10_14-TP1A.220624.014-20250212 ===
+Enforcing
+Linux localhost 5.15.149-android13-8-00008-gbe074b05e5af-ab12096863 #1 SMP PREEMPT Tue Jul 16 15:36:08 UTC 2024 aarch64 Toybox
+Module                  Size  Used by
+zram                   45056  0 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         90112  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        77824  0 
+kernelsu              233472  0 
+cdh_redirect          151552  0 
+Filename				Type		Size		Used		Priority
+MemTotal:        7760724 kB
+MemFree:         5025316 kB
+MemAvailable:    5228192 kB
+Buffers:            7284 kB
+Cached:           595448 kB
+SwapCached:            0 kB
+
+[init.svc.surfaceflinger]: [restarting]
+=== logcat crash & fatal ===
+01-01 06:00:09.220   465   494 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 494 (RenderEngine), pid 465 (surfaceflinger)
+01-01 06:00:14.084   705   709 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 709 (RenderEngine), pid 705 (surfaceflinger)
+01-01 06:00:19.131   859   862 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 862 (RenderEngine), pid 859 (surfaceflinger)
+01-01 06:00:24.165  1009  1013 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1013 (RenderEngine), pid 1009 (surfaceflinger)
+01-01 06:00:29.185  1184  1187 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1187 (RenderEngine), pid 1184 (surfaceflinger)

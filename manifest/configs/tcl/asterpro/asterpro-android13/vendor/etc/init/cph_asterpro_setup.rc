@@ -1,0 +1,22 @@
+# CDH setup for TCL T614SP (tcl/asterpro): 6 GiB ZRAM + OOBE skip
+service cph_asterpro_zram /system/bin/sh /vendor/bin/cph_asterpro_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_asterpro_oobe /system/bin/sh /vendor/bin/cph_asterpro_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    start cph_asterpro_zram
+
+on property:sys.user.0.ce_available=true
+    start cph_asterpro_oobe

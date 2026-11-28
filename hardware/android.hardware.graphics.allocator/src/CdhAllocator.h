@@ -67,7 +67,8 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
         return st1;
       }
     }
-    if ((origUsage & ~0x33ULL) != 0) {
+    const int32_t fmt = static_cast<int32_t>(descV4.format);
+    if ((origUsage & ~0x33ULL) != 0 && AllowCpuOnlyFallback(fmt, origUsage)) {
       auto cpuOnly = descV4;
       cpuOnly.usage = 0x33ULL;
       auto st2 = tryAllocateV4(cpuOnly);
@@ -75,7 +76,6 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
         return st2;
       }
     }
-    const int32_t fmt = static_cast<int32_t>(descV4.format);
     if (fmt == 37 || fmt == 36 || fmt == 38) {
       auto asRaw16 = descV4;
       asRaw16.format = static_cast<decltype(asRaw16.format)>(32);
@@ -88,8 +88,8 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
     }
     if (fmt == 17) {
       const uint64_t nv21Usages[] = {
-          origUsage,
-          (origUsage & ~kStripPass1) != 0 ? (origUsage & ~kStripPass1) : 0x133ULL,
+          (origUsage & ~kStripPass1) | 0x33ULL,
+          origUsage | 0x33ULL,
           0x133ULL,
           0x33ULL,
       };
@@ -137,9 +137,12 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
         return st1;
       }
     }
-    // 第二级兜底：部分格式附带 GPU_TEXTURE(0x100) 等非 CPU 标志时 VirGL minigbm 无对应组合，
-    // 降级为纯 CPU 读写（0x33）重试。
-    if ((origUsage & ~0x33ULL) != 0) {
+    // 第二级兜底：部分 YUV/BLOB/RAW 格式附带 GPU_TEXTURE(0x100) 等非 CPU 标志时 VirGL minigbm
+    // 无对应组合，降级为纯 CPU 读写（0x33）重试。注意：凡包含 GPU_RENDER_TARGET(0x200)
+    // 或对 RGB 格式包含 GPU_SAMPLED_IMAGE(0x100) 的请求（如 SurfaceFlinger 探测 RGB_888 FBO 截图）
+    // 严禁伪造 0x33 纯 CPU 缓冲，否则 GaneshBackendTexture 导入 GL 纹理/FBO 必断言崩溃。
+    const int32_t fmt = static_cast<int32_t>(descriptor.format);
+    if ((origUsage & ~0x33ULL) != 0 && AllowCpuOnlyFallback(fmt, origUsage)) {
       auto cpuOnly = descriptor;
       cpuOnly.usage =
           static_cast<::aidl::android::hardware::graphics::common::BufferUsage>(
@@ -155,7 +158,6 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
     // 未映射 RAW10(37) / RAW_OPAQUE(36) / RAW12(38)。用 RAW16(DRM_FORMAT_R16，每像素 2B >= RAW10 1.25B)
     // 分配底层 BO，并将返回 cros_gralloc_handle 中的 droid_format 回写为调用方原始格式，
     // 保证跨进程 GraphicBufferMapper::validateBufferSize / PIXEL_FORMAT_REQUESTED 校验一致。
-    const int32_t fmt = static_cast<int32_t>(descriptor.format);
     if (fmt == 37 || fmt == 36 || fmt == 38) {
       auto asRaw16 = descriptor;
       asRaw16.format =
@@ -176,8 +178,8 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
     // 分配 2-plane DRM_FORMAT_NV12 并回写 droid_format=17。
     if (fmt == 17) {
       const uint64_t nv21Usages[] = {
-          origUsage,
-          (origUsage & ~kStripPass1) != 0 ? (origUsage & ~kStripPass1) : 0x133ULL,
+          (origUsage & ~kStripPass1) | 0x33ULL,
+          origUsage | 0x33ULL,
           0x133ULL,  // GPU_SAMPLED_IMAGE | CPU_READ_OFTEN | CPU_WRITE_OFTEN
           0x33ULL,   // CPU_READ_OFTEN | CPU_WRITE_OFTEN
       };
@@ -222,7 +224,8 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
         return st1;
       }
     }
-    if ((origUsage & ~0x33ULL) != 0) {
+    const int32_t fmt = static_cast<int32_t>(descriptor.format);
+    if ((origUsage & ~0x33ULL) != 0 && AllowCpuOnlyFallback(fmt, origUsage)) {
       auto cpuOnly = descriptor;
       cpuOnly.usage =
           static_cast<::aidl::android::hardware::graphics::common::BufferUsage>(
@@ -233,7 +236,6 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
         return st2;
       }
     }
-    const int32_t fmt = static_cast<int32_t>(descriptor.format);
     if (fmt == 37 || fmt == 36 || fmt == 38) {
       auto asRaw16 = descriptor;
       asRaw16.format =
@@ -268,6 +270,29 @@ class CdhAllocator : public aidl::android::hardware::graphics::allocator::impl::
 #endif
 
  private:
+  static constexpr uint64_t kGpuSampledImage = (1ULL << 8);   // 0x100 GPU_SAMPLED_IMAGE
+  static constexpr uint64_t kGpuRenderTarget = (1ULL << 9);   // 0x200 GPU_RENDER_TARGET
+  static constexpr uint64_t kCompositorClient = (1ULL << 11); // 0x800 COMPOSER_OVERLAY
+
+  static bool IsRgbColorFormat(int32_t fmt) {
+    // RGBA_8888(1), RGBX_8888(2), RGB_888(3), RGB_565(4), BGRA_8888(5),
+    // RGBA_FP16(22), RGBA_1010102(43), R_8(56)
+    return (fmt >= 1 && fmt <= 5) || fmt == 22 || fmt == 43 || fmt == 56;
+  }
+
+  static bool AllowCpuOnlyFallback(int32_t fmt, uint64_t usage) {
+    // GPU_RENDER_TARGET (FBO 渲染目标) 必须具备真实 VirGL 3D 资源，绝不可退化为 0x33 CPU 缓冲。
+    if ((usage & kGpuRenderTarget) != 0) {
+      return false;
+    }
+    // RGB 颜色格式若带 GPU 采样或 HWC 合成标志而 VirGL 不支持（如 24-bit RGB_888），
+    // 也不可伪造纯 CPU 缓冲欺骗 isSupported / allocate，应交由框架回退 RGBA_8888。
+    if (IsRgbColorFormat(fmt) && (usage & (kGpuSampledImage | kCompositorClient)) != 0) {
+      return false;
+    }
+    return true;
+  }
+
   static constexpr uint64_t kStripPass1 =
       (1ULL << 16) |  // VIDEO_ENCODER
       (1ULL << 17) |  // CAMERA_OUTPUT

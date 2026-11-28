@@ -18,16 +18,15 @@
 <battery>
   <!-- 身份与电量：level=100、health=GOOD、capacity_level=FULL、
        charging_state=INVALID、present=1 -->
-  <identity technology="Li-poly" cycle_count="0" level="100" health="GOOD"
-            capacity_level="FULL" charging_state="INVALID" present="1"/>
+  <identity technology="Li-poly" cycle_count="0" level="85" health="GOOD"
+            capacity_level="NORMAL" charging_state="NORMAL" present="1"/>
 
-  <!-- 充电器状态：S25 Ultra 标配 45 W 有线快充，AC 优先；无线/座充不报，
-       充电上限 0（不限制） -->
-  <charger ac="1" usb="0" wireless="0" dock="0"
+  <!-- 充电器状态：默认未插电自然放电口径（ac=0 / usb=0 / wireless=0） -->
+  <charger ac="0" usb="0" wireless="0" dock="0"
            max_current_ua="0" max_voltage_uv="0"/>
 
-  <!-- 容量：5000 mAh 典型值；charge_counter 落在满电静置～补电区间（49xx mAh） -->
-  <capacity full_uah="5000000" counter_min="4945000" counter_max="4972000"/>
+  <!-- 容量：5000 mAh 典型值（5000000 µAh）；charge_counter 与 85% 电量匹配 -->
+  <capacity full_uah="5000000" counter_min="4240000" counter_max="4260000"/>
 
   <!-- 动态模拟区间：静置 4380 mV / 30.0°C，补电 4450 mV / 38.0°C，周期 600 s -->
   <cycle full_mv="4380" charge_mv="4450" temperature_full_decic="300"

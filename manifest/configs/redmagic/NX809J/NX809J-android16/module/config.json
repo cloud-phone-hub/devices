@@ -3,7 +3,6 @@
     "cdh_redirect",
     "device_info",
     "input_identity",
-    "kernelsu",
     "virtio_media"
   ],
   "input_identity": {
@@ -139,6 +138,16 @@
     {
       "from": "/system/bin/update_verifier",
       "to": "/mnt/vendorpatch/system/bin/update_verifier",
+      "type": "file"
+    },
+    {
+      "from": "/system_ext/bin/ssdaemon",
+      "to": "/mnt/vendorpatch/system_ext/bin/ssdaemon",
+      "type": "file"
+    },
+    {
+      "from": "/system_ext/bin/vendorcfgdeamon",
+      "to": "/mnt/vendorpatch/system_ext/bin/vendorcfgdeamon",
       "type": "file"
     },
     {

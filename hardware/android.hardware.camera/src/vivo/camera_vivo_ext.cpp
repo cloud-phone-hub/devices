@@ -71,6 +71,10 @@ static const Note13VendorTagDesc kVivoVendorTagDescs[] = {
     {kVivoSensorNotSetStreamPhysIdTag, "vivo.control", "sensorNotSetStreamPhysicalId", TYPE_BYTE},
 };
 
+static const Note13VendorTagDesc kVivoExtraVendorTagDescs[] = {
+#include "camera_vivo_extra_tags.inc"
+};
+
 constexpr const char *kVivoCameraProviderDesc =
     "vendor.vivo.hardware.vivocameraprovider.IVivoCameraProvider";
 constexpr const char *kVivoCameraProviderInstance =
@@ -241,6 +245,9 @@ binder_status_t onVivoCameraProviderTransact(AIBinder *,
 
 void AppendVendorTagDescs(std::vector<Note13VendorTagDesc> *out) {
   for (const auto &d : kVivoVendorTagDescs) {
+    out->push_back(d);
+  }
+  for (const auto &d : kVivoExtraVendorTagDescs) {
     out->push_back(d);
   }
 }

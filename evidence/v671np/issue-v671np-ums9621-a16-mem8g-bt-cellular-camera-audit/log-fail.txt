@@ -1,0 +1,140 @@
+=== [PRE-FIX AUDIT] VILLAON-V671NP_16-TP1A.220624.014-20260713 (8GB+256GB) ===
+Enforcing
+Linux localhost 5.15.189-android13-8-00012-g742fd6fce289-ab14327796 #1 SMP PREEMPT Fri Oct 24 02:22:42 UTC 2025 aarch64 Toybox
+Module                  Size  Used by
+zram                   45056  0 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         90112  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        77824  0 
+kernelsu              233472  0 
+cdh_redirect          151552  0 
+Filename				Type		Size		Used		Priority
+MemTotal:        7760724 kB
+MemFree:         2492580 kB
+MemAvailable:    5690048 kB
+Buffers:           50572 kB
+Cached:          3744080 kB
+SwapCached:            0 kB
+/dev/block/dm-44 237G  82M  234G   1% /data/user/0
+/sys/devices/system/cpu/cpufreq/policy0
+/sys/devices/system/cpu/cpufreq/policy6
+/sys/devices/system/cpu/cpufreq/policy0: 1586000
+/sys/devices/system/cpu/cpufreq/policy6: 2301000
+[gsm.version.baseband]: [5G_MODEM_V2_23B_W26.04.3_P5,5G_MODEM_V2_23B_W26.04.3_P5]
+[ro.baseband]: [unknown]
+[ro.product.brand]: [VILLAON]
+[ro.product.device]: [VILLAON-V671NP]
+[ro.product.model]: [VILLAON V671NP]
+[ro.sf.lcd_density]: [480]
+Physical size: 1080x2400
+Physical density: 480
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +23s226ms
+  Max charging voltage: 0
+  Charge counter: 4958
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4408
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +23s226ms
+ The last voltage value sent via the battery changed broadcast: 4408
+  temperature: 314
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: XX:XX:XX:XX:00:00
+  name: VILLAON V671NP
+
+Enable log:
+  07-13 19:41:00.338 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+  07-13 19:41:02.277 	Package [android] requested to [Disable]. 	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+
+BluetoothManagerService:
+  mEnable:false
+  mQuietEnable:false
+  mEnableExternal:false
+Can't find service: nfc
+package:/product/app/GalleryGo/GalleryGo.apk=com.google.android.apps.photosgo
+package:/product/app/CamTa/CamTa.apk=com.sprd.camta
+package:/product/app/DreamCamera2/DreamCamera2.apk=com.android.camera2
+package:/system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk=com.android.cameraextensions
+package:/product/overlay/GmsConfigOverlayGalleryGo.apk=com.google.android.overlay.gmsconfig.gallerygo
+package:/system_ext/app/USCPhotoEdit/USCPhotoEdit.apk=com.android.gallery3d
+package:/system_ext/app/USCPhotosProvider/USCPhotosProvider.apk=com.sprd.providers.photos
+package:/apex/com.android.mediaprovider/priv-app/PhotopickerGoogle@360911480/PhotopickerGoogle.apk=com.google.android.photopicker
+package:/system/priv-app/DeviceAsWebcam/DeviceAsWebcam.apk=com.android.DeviceAsWebcam
+package:/product/app/CameraCalibration/CameraCalibration.apk=com.sprd.cameracalibration
+[init.svc.srmi_proxyd]: [restarting]
+--------- beginning of crash
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: Process: com.android.chrome, PID: 3353
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at o1m.onResult(chromium-TrichromeChromeGoogle.aab-stable-733920731:47)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at vjc.f(chromium-TrichromeChromeGoogle.aab-stable-733920731:175)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at vjc.b(chromium-TrichromeChromeGoogle.aab-stable-733920731:10)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at vjc.a(chromium-TrichromeChromeGoogle.aab-stable-733920731:8)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at vg3.run(chromium-TrichromeChromeGoogle.aab-stable-733920731:3)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1119)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: Caused by: java.lang.UnsatisfiedLinkError: Failed at System.loadLibrary()
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at goc.b(chromium-TrichromeChromeGoogle.aab-stable-733920731:129)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at vjc.g(chromium-TrichromeChromeGoogle.aab-stable-733920731:67)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at vjc.f(chromium-TrichromeChromeGoogle.aab-stable-733920731:39)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	... 4 more
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: Caused by: java.lang.UnsatisfiedLinkError: dlopen failed: library "libmonochrome.so" not found
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1090)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1765)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	at goc.b(chromium-TrichromeChromeGoogle.aab-stable-733920731:94)
+07-13 19:41:06.649  3353  3430 E AndroidRuntime: 	... 6 more
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: Process: com.android.chrome, PID: 3570
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at o1m.onResult(chromium-TrichromeChromeGoogle.aab-stable-733920731:47)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at vjc.f(chromium-TrichromeChromeGoogle.aab-stable-733920731:175)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at vjc.b(chromium-TrichromeChromeGoogle.aab-stable-733920731:10)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at vjc.a(chromium-TrichromeChromeGoogle.aab-stable-733920731:8)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at vg3.run(chromium-TrichromeChromeGoogle.aab-stable-733920731:3)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1119)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: Caused by: java.lang.UnsatisfiedLinkError: Failed at System.loadLibrary()
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at goc.b(chromium-TrichromeChromeGoogle.aab-stable-733920731:129)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at vjc.g(chromium-TrichromeChromeGoogle.aab-stable-733920731:67)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at vjc.f(chromium-TrichromeChromeGoogle.aab-stable-733920731:39)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	... 4 more
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: Caused by: java.lang.UnsatisfiedLinkError: dlopen failed: library "libmonochrome.so" not found
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1090)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at java.lang.Runtime.loadLibrary0(Runtime.java:1012)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at java.lang.System.loadLibrary(System.java:1765)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	at goc.b(chromium-TrichromeChromeGoogle.aab-stable-733920731:94)
+07-13 19:41:07.960  3570  3613 E AndroidRuntime: 	... 6 more
+Tasks: 332 total,   3 running, 329 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  5321000K used,  2439724K free,    51800K buffers
+ Swap:  6291452K total,  6291452K used,        0K free,  3760664K cached
+800%cpu 139%user 103%nice 187%sys 287%idle  45%iow  35%irq   3%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  743 system       18  -2  13G 400M 290M S 80.6   5.2   0:17.82 system_server
+ 4392 u0_a127      20   0 7.6G 177M 110M S 74.1   2.3   0:00.44 com.google.android.apps.messaging
+ 4498 u0_a146      20   0 7.3G 108M  54M D 32.2   1.4   0:00.03 com.google.android.apps.photosgo
+ 1288 u0_a129      20   0 8.6G 240M 164M S 25.8   3.1   0:04.32 com.google.android.gms.persistent
+ 1254 network_stack 20  0 7.6G 136M  75M S 22.5   1.7   0:00.26 com.android.networkstack.process
+ 1193 u0_a178      20   0 8.7G 283M 171M S 22.5   3.7   0:03.66 com.android.systemui
+ 1174 radio        20   0 8.4G 175M 105M S 19.3   2.3   0:02.37 com.android.phone
+ 4126 u0_a138      20   0 7.9G 307M 226M S 12.9   4.0   0:00.63 com.google.android.apps.wellbeing
+  554 system       -3  -8 2.7G 128M  29M S 12.9   1.6   0:04.45 surfaceflinger
+ 4195 u0_a145      20   0 8.2G 159M  93M S  9.6   2.1   0:00.23 com.google.android.calendar

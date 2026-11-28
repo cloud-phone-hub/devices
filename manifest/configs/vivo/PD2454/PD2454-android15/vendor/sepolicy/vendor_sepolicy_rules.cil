@@ -1,0 +1,46 @@
+;; vivo X200 Ultra (PD2454) OriginOS 5 SELinux 补齐与高频探测静默规则
+
+;; 1. 放行 Settings (system_app) 读取 /vendor/etc/soc1 处理器频率/型号信息与 cameraserver 读取 /proc/stat
+(allow {{pick:system_app}} {{pick:vendor_configs_file}} (dir (ioctl read getattr lock open search)))
+(allow {{pick:system_app}} {{pick:vendor_configs_file}} (file (ioctl read getattr lock map open)))
+(allow {{pick:cameraserver}} {{pick:proc_stat}} (file (ioctl read getattr lock open)))
+
+;; 2. 静默缺失原厂私域监控/调频服务的周期性探测，消除 auditd 刷屏噪声
+;; @when-declared hal_vcode_service
+(dontaudit {{pick:system_server}} hal_vcode_service (service_manager (find)))
+(dontaudit {{pick:platform_app}} hal_vcode_service (service_manager (find)))
+(dontaudit {{pick:priv_app}} hal_vcode_service (service_manager (find)))
+(dontaudit {{pick:system_app}} hal_vcode_service (service_manager (find)))
+;; @end
+
+;; @when-declared hal_vperf_service
+(dontaudit {{pick:system_server}} hal_vperf_service (service_manager (find)))
+(dontaudit {{pick:platform_app}} hal_vperf_service (service_manager (find)))
+(dontaudit {{pick:priv_app}} hal_vperf_service (service_manager (find)))
+(dontaudit {{pick:system_app}} hal_vperf_service (service_manager (find)))
+;; @end
+
+;; @when-declared hal_vmediametrics_service
+(dontaudit {{pick:system_server}} hal_vmediametrics_service (service_manager (find)))
+(dontaudit {{pick:mediaserver}} hal_vmediametrics_service (service_manager (find)))
+;; @end
+
+;; @when-declared vendor_hal_perf2_service
+(dontaudit {{pick:system_server}} vendor_hal_perf2_service (service_manager (find)))
+;; @when-declared vendor_perfservice
+(dontaudit vendor_perfservice vendor_hal_perf2_service (service_manager (find)))
+;; @end
+;; @end
+
+;; @when-declared sflog_data_file
+(dontaudit {{pick:surfaceflinger}} sflog_data_file (dir (search)))
+;; @end
+
+;; @when-declared vendor_dpmtcm_socket
+(dontaudit {{pick:radio}} vendor_dpmtcm_socket (sock_file (write)))
+;; @end
+
+(dontaudit {{pick:platform_app}} {{pick:sysfs_thermal}} (dir (ioctl read getattr lock open search)))
+(dontaudit {{pick:priv_app}} {{pick:sysfs_thermal}} (dir (ioctl read getattr lock open search)))
+(dontaudit {{pick:system_app}} {{pick:sysfs_thermal}} (dir (ioctl read getattr lock open search)))
+(dontaudit {{pick:untrusted_app_all}} {{pick:sysfs_thermal}} (dir (ioctl read getattr lock open search)))

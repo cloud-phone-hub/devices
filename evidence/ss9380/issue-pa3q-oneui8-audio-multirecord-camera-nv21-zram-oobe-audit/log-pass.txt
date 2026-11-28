@@ -1,0 +1,201 @@
+=== [1] COLD BOOT WINDOW FOCUS & PROVISION STATE ===
+  mCurrentFocus=Window{d18667a u0 com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity}
+  mFocusedApp=ActivityRecord{119299176 u0 com.sec.android.app.launcher/.activities.LauncherActivity t6}
+provisioned=1 setup=1
+=== [2] SELINUX, KERNEL, MODULES, RESTARTING SERVICES ===
+Enforcing
+6.6.98-android15-8-p5a696e2-abogkiS9380ZCSDCZH1-4k
+Module                  Size  Used by
+zram                   49152  2 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        81920  1 
+cdh_redirect          159744  0 
+restarting_count=0
+[init.svc.SMD-daemon]: [stopped]
+[init.svc.cph_pa3q_oobe]: [stopped]
+[init.svc.cph_pa3q_zram]: [stopped]
+[init.svc.fabric_crypto]: [stopped]
+=== [3] MEMORY, 6GIB ZRAM & BATTERY ===
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		1776		10
+MemTotal:       11661120 kB
+MemFree:         1634604 kB
+MemAvailable:    8869500 kB
+Buffers:           15340 kB
+Cached:          7693444 kB
+SwapCached:            0 kB
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: 0
+  Max charging voltage: 0
+  Charge counter: 4257133
+  status: 3
+  health: 2
+  present: true
+  level: 85
+  scale: 100
+  voltage: 4379
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: 0
+ The last voltage value sent via the battery changed broadcast: 4379
+  temperature: 300
+  technology: Li-poly
+  Charging state: 1
+  Charging policy: 0
+  Capacity level: 3
+  batteryMiscEvent: 0
+  batteryCurrentEvent: 0
+  mSecPlugTypeSummary: 0
+  LED Charging: true
+  LED Low Battery: true
+  current now: 0
+  charge counter: 4257133
+  Adaptive Fast Charging Settings: true
+  Super Fast Charging Settings: false
+FEATURE_WIRELESS_FAST_CHARGER_CONTROL: false
+  mWasUsedWirelessFastChargerPreviously: false
+  mWirelessFastChargingSettingsEnable: true
+LLB CAL: 
+LLB MAN: 
+=== [4] IDLE CPU TOP ===
+16024 shell        20   0  10G 5.2M 4.7M S  0.0   0.0   0:00.00 tail -n 13
+16023 shell        20   0  10G 5.3M 4.8M S  0.0   0.0   0:00.00 grep -E ^[0-9]+%cpu|PID -A 10
+16020 shell        20   0  10G 3.6M 3.1M S  0.0   0.0   0:00.00 sh -c top -b -n 2 -d 2 | grep -E "^[0-9]+%cpu|PID" -A 10 | tail -n 13
+15986 root         20   0  10G 5.2M 4.7M S  0.0   0.0   0:00.00 sleep 30
+15863 vendor_samsungcloud 20 0 18G 181M 115M S 0.0 1.5  0:00.24 com.samsung.android.scloud
+15841 u0_a203      20   0  16G 129M  71M S  0.0   1.1   0:00.03 com.samsung.android.sdk.ocr
+13935 wifi         20   0  10G  11M  10M S  0.0   0.0   0:00.04 wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0
+13877 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/7:2-events]
+13767 root         20   0    0    0    0 I  0.0   0.0   0:00.20 [kworker/0:0-events_power_efficient]
+15924 system       20   0  16G 132M  73M S  0.0   1.1   0:00.07 com.samsung.android.provider.filterprovider
+15710 u0_a153      20   0  16G 139M  80M S  0.0   1.2   0:00.14 com.mobiletools.systemhelper
+15426 system       20   0  16G 158M  96M S  0.0   1.3   0:00.20 com.samsung.android.sm_cn
+15407 u0_a128      20   0  16G 154M  90M S  0.0   1.3   0:00.14 com.samsung.android.intellivoiceservice
+=== [5] BLUETOOTH, WIFI, PURE CELLULAR & NFC ===
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: XX:XX:XX:XX:00:00
+  name: Galaxy S25 Ultra
+  time since enabled: 9m 44.555165s
+
+Enable log:
+  11-27 23:45:31.842 	Package [android] requested to [Enable]. 	Reason is SYSTEM_BOOT
+
+Bluetooth crashed 0 times
+
+Ble app registered: {android, com.samsung.android.mcfserver, com.samsung.android.beaconmanager}
+
+BluetoothManagerService:
+  mEnable:true
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+
+16: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    inet 192.168.1.100/24 brd 192.168.1.255 scope global dynamic wlan0
+       valid_lft 3461sec preferred_lft 3461sec
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  28:6c:07:d8:58:10       2412        -76            142.802    Xiaomi_5810                       [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  f0:2f:74:70:d3:de       2462        -62            142.802    ASUS_AX86U_D3                     [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  cc:81:da:76:60:d8       2437        -38            142.802    ChinaNet-7p1d                     [ESS]
+  c8:3a:35:73:bd:49       5180        -62            142.802    Tenda_73BD48_5G                   [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  f0:2f:74:70:d3:df       5240        -75            142.802    ASUS_AX86U_D3_5G                  [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  ec:8a:4c:bf:8e:a4       2412        -49            142.802    ChinaUnicom-8EA4                  [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  8c:a6:df:17:91:ae       2437        -82            142.802    FAST_91AE                         [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  c0:61:18:a0:14:14       5200        -57            142.802    Home_21_902_5G                    [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  c8:3a:35:b5:49:b2       2437        -73            142.802    Tenda_B549B2                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) from 100.64.155.15 ccmni1: 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.997 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.688 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.458 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.427 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3043ms
+rtt min/avg/max/mdev = 0.427/0.642/0.997/0.229 ms
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.221 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.659 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.610 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2028ms
+rtt min/avg/max/mdev = 0.221/0.496/0.659/0.197 ms
+mState=on
+mScreenState=ON_UNLOCKED
+mIsReaderOptionEnabled=true
+listenTech=0x7
+pollTech=0x2f
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":true,"cardUid":"04112233445566","cardPayload":"cloud-phone-hub-nfc-ok","rxCommands":18668,"txResponses":37282,"apduCount":0,"recentCmds":["mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=7","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=17"]}}
+
+=== [6] CAMERA FILES, FFPROBE, MINIGBM BRIDGE, AUDIO & DECODER ===
+total 184
+-rw-rw---- 1 u0_a296 media_rw  16K 2026-11-28 07:49 20261128_074945.jpg
+-rw-rw---- 1 u0_a296 media_rw 8.2K 2026-11-28 07:50 20261128_075034.jpg
+-rw-rw---- 1 u0_a296 media_rw  12K 2026-11-28 07:50 20261128_075040.jpg
+-rw-rw---- 2 u0_a296 media_rw  76K 2026-11-28 07:50 20261128_075048.mp4
+-rw-rw---- 2 u0_a296 media_rw  57K 2026-11-28 07:54 20261128_075430.mp4
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x142704900] st: 0 edit list: 1 Missing key frame while searching for timestamp: 2941
+[mov,mp4,m4a,3gp,3g2,mj2 @ 0x142704900] st: 0 edit list 1 Cannot find an index entry before timestamp: 2941.
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from '/Volumes/work/cloud-phone-hub/out/agent/tmp/pa3q-final4/20261128_075048.mp4':
+  Metadata:
+    major_brand     : mp42
+    minor_version   : 0
+    compatible_brands: isommp42
+    creation_time   : 2026-11-27T23:50:53.000000Z
+    com.android.version: 16
+    com.android.capture.fps: 30.000000
+    com.samsung.android.utc_offset: +0800
+  Duration: 00:00:03.23, start: 0.000000, bitrate: 193 kb/s
+  Stream #0:0[0x1](eng): Video: hevc (Main) (hvc1 / 0x31637668), yuvj420p(pc, bt709/bt709/iec61966-2-1), 1920x1080, 30 kb/s, 19.17 fps, 90k tbr, 90k tbn (default)
+    Metadata:
+      creation_time   : 2026-11-27T23:50:53.000000Z
+      handler_name    : VideoHandle
+    Side data:
+      Display Matrix: rotation of -90.00 degrees
+  Stream #0:1[0x2](eng): Audio: aac (LC) (mp4a / 0x6134706D), 48000 Hz, stereo, fltp, 255 kb/s (default)
+    Metadata:
+      creation_time   : 2026-11-27T23:50:53.000000Z
+      handler_name    : SoundHandle
+Gralloc5_lock_err=0
+NonYUV_err=0
+produceFrameWithYuv420_err=0
+AudioRecord_crash=0
+11-28 07:52:38.418  1144 13980 I libsfextcp: name(c2.v4l2.hevc.decoder) width(4096) height(4096) isSoftware(0)
+11-28 07:52:38.419  1144 13980 I libsfextcp: name(c2.v4l2.hevc.decoder) There is no [block-count-range] key. set [size-range] (4096x4096)
+11-28 07:52:38.419  1144 13980 I libsfextcp: name(c2.v4l2.hevc.decoder) width(4096) height(4096) isSoftware(0)
+11-28 07:54:28.081   759   759 I cdh_audio: openInputStream: primary OK cfgId=16 frames=256 buffer=4096 active=1
+11-28 07:54:28.657   759   759 I cdh_audio: openInputStream: primary OK cfgId=17 frames=256 buffer=4096 active=2
+11-28 07:54:34.073  1144 13995 I libsfextcp: name(c2.v4l2.hevc.decoder) There is no [block-count-range] key. set [size-range] (4096x4096)
+11-28 07:54:34.073  1144 13995 I libsfextcp: name(c2.v4l2.hevc.decoder) width(4096) height(4096) isSoftware(0)
+11-28 07:54:34.115  1144  4650 I libsfextcp: name(c2.v4l2.hevc.decoder) There is no [block-count-range] key. set [size-range] (4096x4096)
+11-28 07:54:34.115  1144  4650 I libsfextcp: name(c2.v4l2.hevc.decoder) width(4096) height(4096) isSoftware(0)
+11-28 07:54:34.129  1144  4650 I libsfextcp: name(c2.v4l2.hevc.decoder) There is no [block-count-range] key. set [size-range] (4096x4096)
+11-28 07:54:34.129  1144  4650 I libsfextcp: name(c2.v4l2.hevc.decoder) width(4096) height(4096) isSoftware(0)
+11-28 07:54:34.161  1144 13995 I libsfextcp: name(c2.v4l2.hevc.decoder) There is no [block-count-range] key. set [size-range] (4096x4096)
+11-28 07:54:34.161  1144 13995 I libsfextcp: name(c2.v4l2.hevc.decoder) width(4096) height(4096) isSoftware(0)
+11-28 07:54:34.164  1144 13995 I libsfextcp: name(c2.v4l2.hevc.decoder) There is no [block-count-range] key. set [size-range] (4096x4096)
+11-28 07:54:34.164  1144 13995 I libsfextcp: name(c2.v4l2.hevc.decoder) width(4096) height(4096) isSoftware(0)
+11-28 07:54:34.733   759   759 I cdh_audio: openInputStream: primary OK cfgId=19 frames=256 buffer=4096 active=2
+=== [7] CDCM_PAUSE HOST CAMERA FRAMES FREEZE ===
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":1501,"framesDropped":0}
+
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":1501,"framesDropped":0}
+
+=== [8] CRASH BUFFER ===
+crash_lines=0

@@ -1,12 +1,19 @@
 {
   "build-prop-sets": {
+    "gsm.version.baseband": "MPSS.DE.7.0-02776-PAKALA_GEN_PACK-1",
     "persist.radio.multisim.config": "dsds",
+    "ro.bionic.2nd_arch": "",
+    "ro.bionic.2nd_cpu_variant": "",
+    "ro.bluetooth.a2dp_offload.supported": "false",
+    "ro.camera.enableLazyHal": "false",
     "ro.hardware.egl": "mesa",
+    "ro.hardware.gralloc": "minigbm",
     "ro.hardware.vulkan": "adreno",
     "ro.hw_timeout_multiplier": "10",
     "ro.hwui.use_vulkan": "false",
     "ro.soc.manufacturer": "Qualcomm",
     "ro.soc.model": "SM8750",
+    "ro.telephony.iwlan_operation_mode": "legacy",
     "ro.vendor.boot_security_patch": "2025-03-01",
     "ro.vendor.build.security_patch": "2025-03-01",
     "ro.vendor.cdh.device.market_name": "vivo X200 Ultra",
@@ -61,7 +68,8 @@
     "ro.vendor.soc.model": "SM8750",
     "ro.vendor.soc.model.external_name": "SM8750-AB",
     "ro.vendor.soc.model.part_name": "SM8750-AB",
-    "ro.vendor.soc.model_ready": "1"
+    "ro.vendor.soc.model_ready": "1",
+    "ro.zygote": "zygote64"
   },
   "build-prop-unsets": [
     "ro.frp.pst",
@@ -170,6 +178,7 @@
   ],
   "lib64-backfills": [],
   "selinux-labels": {
+    "bin/cph_pd2454_setup.sh": "u:object_r:vendor_file:s0",
     "lib64/egl/libEGL_mesa.so": "u:object_r:same_process_hal_file:s0",
     "lib64/egl/libGLESv1_CM_mesa.so": "u:object_r:same_process_hal_file:s0",
     "lib64/egl/libGLESv2_mesa.so": "u:object_r:same_process_hal_file:s0"

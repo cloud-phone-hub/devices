@@ -891,12 +891,19 @@ ndk::ScopedAStatus ModuleImpl::openInputStream(const IModule::OpenInputStreamArg
     // 帧大小由角色决定：primary mono(2B)、r_submix stereo(4B)。
     const int32_t frameSize = (mRole == Role::Primary) ? kInputFrameSizeBytes
                                                        : kOutputFrameSizeBytes;
-    if (mInStream) {
-        if (mInStream->channel() != nullptr) {
-            CDH_LOG("openInputStream: %s REJECTED stream busy", roleName());
-            return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
-        }
-        mInStream.reset();
+    // 清理已关闭的输入流（channel() == nullptr），允许后台语音唤醒（HOTWORD）与
+    // 前台相机录像 / 语音快门多路并发 openInputStream（与 makeMixExt maxOpenStreamCount=0 一致）。
+    mInStreams.erase(
+            std::remove_if(mInStreams.begin(), mInStreams.end(),
+                           [](const std::shared_ptr<VdacStreamIn>& s) {
+                               return !s || s->channel() == nullptr;
+                           }),
+            mInStreams.end());
+    constexpr size_t kMaxConcurrentInputStreams = 16;
+    if (mInStreams.size() >= kMaxConcurrentInputStreams) {
+        CDH_LOG("openInputStream: %s REJECTED too many streams (%zu)",
+                roleName(), mInStreams.size());
+        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
     const size_t bufferBytes = clampBufferBytes(
             static_cast<uint64_t>(args.bufferSizeFrames) * frameSize,
@@ -907,10 +914,10 @@ ndk::ScopedAStatus ModuleImpl::openInputStream(const IModule::OpenInputStreamArg
     if (!stream->init()) {
         return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
-    mInStream = stream;
-    CDH_LOG("openInputStream: %s OK cfgId=%" PRId32 " frames=%" PRId64 " buffer=%zu",
+    mInStreams.push_back(stream);
+    CDH_LOG("openInputStream: %s OK cfgId=%" PRId32 " frames=%" PRId64 " buffer=%zu active=%zu",
             roleName(), args.portConfigId,
-            args.bufferSizeFrames, bufferBytes);
+            args.bufferSizeFrames, bufferBytes, mInStreams.size());
     ret->stream = stream;
     ret->desc = StreamDescriptor{};
     stream->channel()->fillDescriptor(&ret->desc);

@@ -1,0 +1,73 @@
+=== [PRE-FIX AUDIT] G27_14-TP1A.220624.014-20240929 ===
+Enforcing
+Linux localhost 5.15.149-android13-8-00008-gbe074b05e5af-ab12096863 #1 SMP PREEMPT Tue Jul 16 15:36:08 UTC 2024 aarch64 Toybox
+Module                  Size  Used by
+zram                   45056  0 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         90112  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        77824  0 
+kernelsu              233472  0 
+cdh_redirect          151552  0 
+Filename				Type		Size		Used		Priority
+MemTotal:        7760724 kB
+MemFree:         2080164 kB
+MemAvailable:    2452452 kB
+Buffers:            8660 kB
+Cached:           549316 kB
+SwapCached:            0 kB
+[init.svc.audioserver]: [restarting]
+[init.svc.netd]: [restarting]
+[init.svc.surfaceflinger]: [restarting]
+[init.svc.vendor.audio-hal]: [restarting]
+[init.svc.zygote]: [restarting]
+=== logcat crash & fatal ===
+01-01 00:00:22.662   989  1009 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1009 (RenderEngine), pid 989 (surfaceflinger)
+01-01 00:00:27.711  1158  1174 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1174 (RenderEngine), pid 1158 (surfaceflinger)
+01-01 00:00:32.742  1391  1406 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1406 (RenderEngine), pid 1391 (surfaceflinger)
+01-01 00:00:37.841  1531  1534 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1534 (RenderEngine), pid 1531 (surfaceflinger)
+01-01 00:00:42.790  1717  1720 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1720 (RenderEngine), pid 1717 (surfaceflinger)
+01-01 00:00:47.825  1881  1896 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 1896 (RenderEngine), pid 1881 (surfaceflinger)
+01-01 00:00:52.877  2042  2051 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2051 (RenderEngine), pid 2042 (surfaceflinger)
+01-01 00:00:57.879  2224  2227 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2227 (RenderEngine), pid 2224 (surfaceflinger)
+01-01 00:01:02.873  2380  2388 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2388 (RenderEngine), pid 2380 (surfaceflinger)
+01-01 00:01:07.874  2539  2547 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2547 (RenderEngine), pid 2539 (surfaceflinger)
+01-01 00:01:12.876  2690  2699 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2699 (RenderEngine), pid 2690 (surfaceflinger)
+01-01 00:01:17.988  2884  2888 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 2888 (RenderEngine), pid 2884 (surfaceflinger)
+01-01 00:01:23.020  3067  3070 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3070 (RenderEngine), pid 3067 (surfaceflinger)
+01-01 00:01:28.019  3236  3252 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3252 (RenderEngine), pid 3236 (surfaceflinger)
+01-01 00:01:33.095  3420  3429 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3429 (RenderEngine), pid 3420 (surfaceflinger)
+01-01 00:01:33.177  3433  3455 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: android.display
+01-01 00:01:38.144  3592  3595 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3595 (RenderEngine), pid 3592 (surfaceflinger)
+01-01 00:01:43.119  3773  3777 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3777 (RenderEngine), pid 3773 (surfaceflinger)
+01-01 00:01:43.178  3781  3803 E AndroidRuntime: *** FATAL EXCEPTION IN SYSTEM PROCESS: android.display
+01-01 00:01:48.095  3945  3948 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 3948 (RenderEngine), pid 3945 (surfaceflinger)
+01-01 00:01:53.132  4116  4119 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4119 (RenderEngine), pid 4116 (surfaceflinger)
+01-01 00:01:58.181  4291  4294 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4294 (RenderEngine), pid 4291 (surfaceflinger)
+01-01 00:02:03.168  4450  4457 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4457 (RenderEngine), pid 4450 (surfaceflinger)
+01-01 00:02:08.209  4637  4648 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4648 (RenderEngine), pid 4637 (surfaceflinger)
+01-01 00:02:13.220  4804  4820 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4820 (RenderEngine), pid 4804 (surfaceflinger)
+01-01 00:02:18.253  4967  4970 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4970 (RenderEngine), pid 4967 (surfaceflinger)
+01-01 00:02:23.293  5121  5136 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5136 (RenderEngine), pid 5121 (surfaceflinger)
+01-01 00:02:28.326  5296  5299 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5299 (RenderEngine), pid 5296 (surfaceflinger)
+01-01 00:02:33.430  5464  5467 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5467 (RenderEngine), pid 5464 (surfaceflinger)
+01-01 00:02:38.382  5630  5634 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5634 (RenderEngine), pid 5630 (surfaceflinger)
+01-01 00:02:43.450  5815  5817 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5817 (RenderEngine), pid 5815 (surfaceflinger)
+01-01 00:02:48.501  5980  5996 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 5996 (RenderEngine), pid 5980 (surfaceflinger)
+01-01 00:02:53.486  6169  6172 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6172 (RenderEngine), pid 6169 (surfaceflinger)
+01-01 00:02:58.513  6352  6355 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6355 (RenderEngine), pid 6352 (surfaceflinger)
+01-01 00:03:03.511  6515  6518 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6518 (RenderEngine), pid 6515 (surfaceflinger)
+01-01 00:03:08.572  6708  6711 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6711 (RenderEngine), pid 6708 (surfaceflinger)
+01-01 00:03:13.575  6870  6873 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6873 (RenderEngine), pid 6870 (surfaceflinger)
+01-01 00:03:18.564  7052  7055 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7055 (RenderEngine), pid 7052 (surfaceflinger)
+01-01 00:03:23.585  7235  7238 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7238 (RenderEngine), pid 7235 (surfaceflinger)
+01-01 00:03:28.586  7406  7422 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7422 (RenderEngine), pid 7406 (surfaceflinger)
+01-01 00:03:33.609  7590  7593 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7593 (RenderEngine), pid 7590 (surfaceflinger)
+01-01 00:03:38.597  7744  7760 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7760 (RenderEngine), pid 7744 (surfaceflinger)
+01-01 00:03:43.620  7897  7914 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 7914 (RenderEngine), pid 7897 (surfaceflinger)
+01-01 00:03:48.629  8049  8056 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 8056 (RenderEngine), pid 8049 (surfaceflinger)

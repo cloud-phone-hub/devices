@@ -1,0 +1,33 @@
+# CDH setup for vivo X200 Ultra (vivo/PD2454): 6 GiB ZRAM + OriginOS 5 OOBE skip + Bluetooth/NFC/Data ON
+service cph_pd2454_zram /system/bin/sh /vendor/bin/cph_pd2454_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_pd2454_oobe /system/bin/sh /vendor/bin/cph_pd2454_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_pd2454_bt /system/bin/sh /vendor/bin/cph_pd2454_setup.sh bt
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    exec_start cph_pd2454_zram
+
+on property:sys.user.0.ce_available=true
+    start cph_pd2454_oobe
+
+on property:sys.boot_completed=1
+    start cph_pd2454_bt

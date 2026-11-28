@@ -30,3 +30,9 @@
 (allow {{pick:audio_vendor_parameter_parser}} {{pick:vendor_configs_file}} (file (read getattr map open)))
 (allow {{pick:audio_vendor_parameter_parser}} {{pick:vendor_configs_file}} (lnk_file (read getattr open)))
 ;; @end
+
+;; 收敛 MTK 缺失专有 HIDL 服务查找与 lmkd 读 vendor_default_prop 审计刷屏
+(dontaudit {{pick:radio}} {{pick:default_android_hwservice}} (hwservice_manager (find)))
+(dontaudit {{pick:system_server}} {{pick:default_android_hwservice}} (hwservice_manager (find)))
+(dontaudit appdomain {{pick:default_android_hwservice}} (hwservice_manager (find)))
+(dontaudit {{pick:lmkd}} {{pick:vendor_default_prop}} (file (read getattr map open)))

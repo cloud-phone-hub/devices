@@ -1,0 +1,172 @@
+==================== BEFORE AUDIT: popsicle_16-OS3.0.319.0.WPBCNXM (a16) ====================
+Target image: idx=43 specId=popsicle_16-OS3.0.319.0.WPBCNXM res=1200x2608
+Created spec=popsicle_16-OS3.0.319.0.WPBCNXM idx=1 adb=127.0.0.1:5911 vnc=5912 sku=16GB+1TB
+READY in 172.2s on 127.0.0.1:5911
+getenforce: Enforcing
+sdk/release: 36
+16
+Xiaomi/popsicle/popsicle:16/BP2A.250605.031.A3/OS3.0.319.0.WPBCNXM:user/release-keys
+kernelsu: 0
+cust_mount: /dev/block/vda12 on /cust type erofs (ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround)
+overlay on /product/opcust type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/opcust/:/product/opcust,redirect_dir=on)
+overlay on /product/etc/precust_theme type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/etc/precust_theme:/product/etc/precust_theme,redirect_dir=on)
+overlay on /product/etc/precust_theme type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/etc/precust_theme:product/etc/precust_theme,redirect_dir=on)
+cust_apks: 34
+focus:
+  mCurrentFocus=Window{1fbbdc2 u0 com.android.provision/com.android.provision.activities.DefaultActivity}
+  mFocusedApp=ActivityRecord{224845028 u0 com.android.provision/.activities.DefaultActivity t2}
+mem/zram/df:
+MemTotal:        7760724 kB
+MemAvailable:   12140916 kB
+SwapTotal:       6291452 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	8388604		3840		-2
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-46 982G  16G  966G   2% /data/user/0
+battery:
+  AC powered: true
+  USB powered: false
+  Wireless powered: true
+  Dock powered: false
+  Charge counter: 7474
+  status: 5
+  level: 100
+  Capacity level: 5
+bt/nfc:
+  enabled: false
+  state: BLE_ON
+  name: Xiaomi 17 Pro Max
+GmapServer is enabled: 0
+connection_manager state:
+shim::legacy::bta::dm  current bta_dm_discovery_state:BTA_DM_DISCOVER_IDLE
+Failed to write while dumping service bluetooth_manager: Broken pipe
+mState=on
+net:
+ccmni2           DOWN           
+wlan0            UP             192.168.20.100/24 fe80::5070:22ff:fe1e:7abe/64 
+ccmni0           DOWN           
+ccmni1           DOWN           
+ccmni3           DOWN           
+ccmni4           DOWN           
+ccmni5           DOWN           
+ccmni6           DOWN           
+ccmni7           DOWN           
+ccmni8           DOWN           
+ccmni9           DOWN           
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+ccmni20          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=1.36 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=1.03 ms
+
+--- 223.5.5.5 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1006ms
+rtt min/avg/max/mdev = 1.030/1.195/1.360/0.165 ms
+cpu/crash:
+Tasks: 464 total,   9 running, 455 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7498504K used,   262220K free,     9124K buffers
+ Swap:  6291452K total, 16777216P used,  8384764K free, 12438472K cached
+800%cpu 185%user  31%nice 202%sys 343%idle  10%iow  30%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  741 system       18  -2  24G 732M 511M S  149   9.6   2:02.93 system_server
+   82 root         20   0    0    0    0 S 49.1   0.0   0:05.96 [kcompactd0]
+ 3845 u0_a227      10 -10  17G 571M 386M S 39.3   7.5   0:08.66 com.android.systemui
+ 4416 u0_a147      -2   0  16G 227M 157M S 36.0   3.0   0:01.41 com.miui.home
+12067 u0_a264      20   0  16G 107M  49M S 19.6   1.4   0:00.05 <pre-initialized>
+ 6364 u0_a217      20   0  15G 169M 100M S 19.6   2.2   0:07.79 com.lbe.security.miui
+  236 root         20   0    0    0    0 I 19.6   0.0   0:05.29 [kworker/u32:2-events_unbound]
+  269 root         20   0    0    0    0 R 14.7   0.0   0:10.08 [khvcd]
+  240 logd         30  10  11G  13M 4.9M S 13.1   0.1   0:08.56 logd
+ 3321 u0_a266      20   0  15G 168M  98M S 11.4   2.2   0:04.53 com.android.permissioncontroller
+crash_lines: 2
+restarting: 0
+==================== BEFORE AUDIT: popsicle_17-OS4.0.5.0.XPBCN (a17) ====================
+Target image: idx=44 specId=popsicle_17-OS4.0.5.0.XPBCN res=1200x2608
+Created spec=popsicle_17-OS4.0.5.0.XPBCN idx=1 adb=127.0.0.1:5911 vnc=5912 sku=16GB+1TB
+READY in 190.6s on 127.0.0.1:5911
+getenforce: Enforcing
+sdk/release: 37
+17
+Xiaomi/popsicle/popsicle:17/CP2A.260605.016/OS4.0.5.0.XPBCNXM:user/release-keys
+kernelsu: 0
+cust_mount: /dev/block/vda12 on /cust type erofs (ro,seclabel,relatime,user_xattr,acl,cache_strategy=readaround)
+overlay on /product/opcust type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/opcust/:/product/opcust,redirect_dir=on)
+overlay on /product/etc/precust_theme type overlay (ro,seclabel,relatime,lowerdir=/mnt/vendor/mi_ext/product/etc/precust_theme:/product/etc/precust_theme,redirect_dir=on)
+cust_apks: 33
+focus:
+  mCurrentFocus=Window{c07eae8 u0 com.miui.home/com.miui.home.launcher.Launcher}
+  mFocusedApp=ActivityRecord{10143537 u0 com.miui.home/.launcher.Launcher t10}
+mem/zram/df:
+MemTotal:        7760724 kB
+MemAvailable:   11961568 kB
+SwapTotal:       6291452 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	8388604		3328		-2
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-52 982G  16G  966G   2% /data/user/0
+battery:
+  AC powered: true
+  USB powered: false
+  Wireless powered: true
+  Dock powered: false
+  Charge counter: 7471
+  status: 5
+  level: 100
+  Capacity level: 5
+bt/nfc:
+Can't find service: nfc
+net:
+ccmni2           DOWN           
+wlan0            DOWN           
+ccmni0           DOWN           
+ccmni1           UNKNOWN        100.64.155.15/24 fe80::9800:7cff:fe58:b818/64 
+ccmni3           DOWN           
+ccmni4           DOWN           
+ccmni5           DOWN           
+ccmni6           DOWN           
+ccmni7           DOWN           
+ccmni8           DOWN           
+ccmni9           DOWN           
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+ccmni20          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+
+--- 223.5.5.5 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1003ms
+
+cpu/crash:
+Tasks: 453 total,   1 running, 452 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7456868K used,   303856K free,    10028K buffers
+ Swap:  6291452K total, 16777216P used,  8385276K free, 12212804K cached
+800%cpu   6%user   6%nice  13%sys 772%idle   0%iow   3%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+11879 shell        20   0  10G 5.9M 5.0M R  3.1   0.0   0:00.08 top -b -n 1
+11796 system       20   0  15G 191M 129M S  3.1   2.5   0:00.11 com.android.settings:remote
+  697 system       20   0  10G 7.2M 5.5M S  3.1   0.0   0:18.29 android.hardware.camera-service
+  506 root         20   0    0    0    0 I  3.1   0.0   0:05.93 [kworker/u32:4-events_unbound]
+  259 system       -2   0  10G 7.7M 5.7M S  3.1   0.1   0:18.92 servicemanager
+11880 shell        20   0  10G 5.5M 4.9M S  0.0   0.0   0:00.01 head -n 15
+11877 shell        20   0  10G 3.9M 3.3M S  0.0   0.0   0:00.01 sh -c top -b -n 1 | head -n 15
+11871 root         20   0  10G 5.4M 4.9M S  0.0   0.0   0:00.00 sleep 2
+11869 root         20   0  10G 5.2M 4.7M S  0.0   0.0   0:00.00 sleep 2
+11752 system       30  10  15G 148M  91M S  0.0   1.9   0:00.07 com.miui.wmsvc
+crash_lines: 49
+restarting: 0

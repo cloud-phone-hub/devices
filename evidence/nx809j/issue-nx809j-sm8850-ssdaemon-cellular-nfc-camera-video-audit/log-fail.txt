@@ -1,0 +1,463 @@
+=== [1] BASIC & SECURITY ===
+Linux localhost 6.12.23-android16-5-ga82fc641d6d2-ab14804636-4k #1 SMP PREEMPT Wed Jan  7 14:55:52 UTC 2026 aarch64 Toybox
+Enforcing
+1
+vendorcfgd
+--- lsmod ---
+Module                  Size  Used by
+zram                   73728  0 
+zsmalloc               40960  1 zram
+virtio_console         45056  0 
+mac80211_hwsim        110592  0 
+mac80211             1056768  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1093632  2 mac80211_hwsim,mac80211
+rfkill                 40960  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     32768  0 
+cdh_device_info        77824  1 
+kernelsu              204800  0 
+cdh_redirect          155648  0 
+--- restarting / stopped hal services ---
+[init.svc.adbd]: [stopped]
+[init.svc.art_boot]: [stopped]
+[init.svc.boot-at]: [stopped]
+[init.svc.boot-su]: [stopped]
+[init.svc.boot_reason_stats_store]: [stopped]
+[init.svc.btchip]: [stopped]
+[init.svc.cppreopts]: [stopped]
+[init.svc.criticallog]: [stopped]
+[init.svc.derive_classpath]: [stopped]
+[init.svc.derive_sdk]: [stopped]
+[init.svc.getlog]: [stopped]
+[init.svc.heapprofd]: [stopped]
+[init.svc.hidl_memory]: [stopped]
+[init.svc.hwservicemanager]: [stopped]
+[init.svc.idmap2d]: [stopped]
+[init.svc.iotop]: [stopped]
+[init.svc.logcontrol]: [stopped]
+[init.svc.logd-auditctl]: [stopped]
+[init.svc.logd-reinit]: [stopped]
+[init.svc.mainline_aconfigd_init]: [stopped]
+[init.svc.mainline_aconfigd_socket_service]: [stopped]
+[init.svc.misctrl]: [stopped]
+[init.svc.qccsyshal@1.2-service]: [stopped]
+[init.svc.system_aconfigd_mainline_init]: [stopped]
+[init.svc.system_aconfigd_platform_init]: [stopped]
+[init.svc.system_aconfigd_socket_service]: [stopped]
+[init.svc.traced_perf]: [stopped]
+[init.svc.traced_relay]: [stopped]
+[init.svc.triggerlogtag]: [stopped]
+[init.svc.vendor.auto_provision]: [stopped]
+[init.svc.vendor.cdh_system_props]: [stopped]
+[init.svc.vendor.cph_storage_align]: [stopped]
+[init.svc.vendor.cph_wifi_bootstrap]: [stopped]
+[init.svc.vendor.dlkm_loader_mainline]: [stopped]
+[init.svc.vendor.grub-editenv-set-android_theme]: [stopped]
+[init.svc.vendor.netmgr_configure]: [stopped]
+[init.svc.vendor.netmgr_fingerprint]: [stopped]
+[init.svc.vendor.sxrauxd]: [stopped]
+[init.svc.vendor.tablet2multitouch]: [stopped]
+[init.svc.vendorcfgd]: [restarting]
+[init.svc.virtualizationservice]: [stopped]
+[init.svc.wlan_prop]: [stopped]
+--- meminfo & swaps & df ---
+MemTotal:        7760724 kB
+MemFree:          732328 kB
+MemAvailable:    7903428 kB
+SwapTotal:       6291452 kB
+SwapFree:              0 kB
+Filename				Type		Size		Used		Priority
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-45 214G 3.6G  210G   2% /data/user/0
+--- top idle check ---
+--
+ 9711 shell        20   0  10G 5.1M 4.5M S  0.0   0.0   0:00.00 grep -E 800%cpu|Tasks: -A 12
+ 9708 shell        20   0  10G 3.5M 3.0M S  0.0   0.0   0:00.00 sh -c top -b -n 2 -d 3 | grep -E '800%cpu|Tasks:' -A 12 | tail -n 15
+ 9567 root         20   0  10G 5.0M 4.5M S  0.0   0.0   0:00.06 sleep 30
+ 9515 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/7:2]
+ 9407 u0_a399      20   0  17G 180M 114M S  0.0   2.3   0:00.38 com.android.vending:quick_launch
+ 9096 u0_a311      20   0  17G 154M  94M S  0.0   2.0   0:00.17 com.android.camera
+ 8970 u0_a477      20   0  16G 124M  67M S  0.0   1.6   0:00.06 com.google.android.ext.services
+ 8933 u0_a410      20   0  40G 155M  94M S  0.0   2.0   0:00.13 com.android.chrome
+ 8907 system       20   0  16G 127M  70M S  0.0   1.6   0:00.04 com.zte.distservice.servicemanager
+ 8881 u0_a446      20   0  16G 140M  81M S  0.0   1.8   0:00.08 com.zte.cn.doubleapp
+ 8864 u0_a294      20   0  16G 123M  65M S  0.0   1.6   0:00.05 com.zte.beautifyadapter
+ 8561 u0_a307      20   0  18G 173M 108M S  0.0   2.2   0:00.39 com.nubia.apphub
+ 8487 u0_a434      20   0  19G 277M 198M S  0.0   3.6   0:00.97 com.google.android.youtube
+ 8429 u0_a425      20   0  18G 177M 109M S  0.0   2.3   0:00.54 com.google.android.videos
+=== [2] DISPLAY & BATTERY ===
+Physical size: 1216x2688
+Physical density: 520
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: true
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +27s181ms
+  Max charging voltage: 0
+  Charge counter: 7462
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 8969
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +1m45s427ms
+ The last voltage value sent via the battery changed broadcast: 8969
+  temperature: 359
+  technology: Li-poly
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: 5
+=== [3] CRASHES, ANRS, AVC & LOG STORM ===
+--- FATAL / tombstones ---
+total 11
+drwxrwxr-x  2 system system 3452 1970-01-01 08:00 .
+drwxrwx--x 57 system system 4096 2026-05-27 20:57 ..
+--- Top Error Tags ---
+     65 E/init    
+     18 E/keystore2
+     18 E/ANDR-PERF-CLIENT-SYS
+     12 E/SELinux 
+     11 E/bootrescue
+      8 E/vold    
+      6 E/selinux 
+      4 E/libprocessgroup
+      4 E/HwcComposer
+      3 E/adbd    
+      3 E/HWComposer
+      2 E/bootstat
+      2 E/HidlServiceManagement
+      2 E/9pnet_virtio
+      1 F/KernelSU
+      1 E/qccsyshal@1.2-service
+      1 E/logd    
+      1 E/gunyah  
+      1 E/drmhwc  
+      1 E/dlkm_loader_mainline
+      1 E/cutils-trace
+      1 E/QCC:qccsyshal_aidl
+      1 E/Netd    
+      1 E/KernelSU
+      1 E/FeatureFlagsImplExport
+--- AVC Denied Summary ---
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:257): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:258): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:259): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:260): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:261): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:262): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:263): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:264): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:265): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:266): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:267): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:268): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:269): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:270): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:271): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.101   246   246 E SELinux : avc:  denied  { add } for pid=616 uid=1000 name=vendor.qti.hardware.qasr.IQasr/default scontext=u:r:hal_neuralnetworks_default:s0 tcontext=u:object_r:hal_audio_service:s0 tclass=service_manager permissive=0
+01-01 08:00:16.076   578   578 W main    : type=1400 audit(0.0:272): avc:  denied  { read } for  name="SysFont.ttf.link" dev="dm-45" ino=116 scontext=u:r:zygote:s0 tcontext=u:object_r:system_data_file:s0 tclass=lnk_file permissive=0
+01-01 08:00:16.185   246   246 E SELinux : avc:  denied  { find } for pid=616 uid=1000 name=vendor.qti.hardware.wifi.supplicant.ISupplicantVendor/default scontext=u:r:hal_neuralnetworks_default:s0 tcontext=u:object_r:hal_wifi_supplicant_service:s0 tclass=service_manager permissive=0
+01-01 08:00:16.189   246   246 E SELinux : avc:  denied  { add } for pid=616 uid=1000 name=vendor.qti.hardware.wifi.supplicant.ISupplicantVendor/default scontext=u:r:hal_neuralnetworks_default:s0 tcontext=u:object_r:hal_wifi_supplicant_service:s0 tclass=service_manager permissive=0
+01-01 08:00:16.184     1     1 W init    : type=1400 audit(0.0:273): avc:  denied  { create } for  name="dpmwrapper" scontext=u:r:init:s0 tcontext=u:object_r:socket_device:s0 tclass=sock_file permissive=0
+=== [4] BLUETOOTH ===
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: XX:XX:XX:XX:00:00
+  name: NX809J
+
+Enable log:
+  05-27 20:57:16.841 	Package [android] requested to [Enable]. 	Reason is APPLICATION_REQUEST
+  05-27 20:57:18.816 	Package [android] requested to [Disable]. 	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+
+BluetoothManagerService:
+  mEnable:false
+  mQuietEnable:false
+  mEnableExternal:false
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[■]: a2dp_cleanup_on_remove_device
+	[ ]: a2dp_ignore_started_when_responder
+	[ ]: a2dp_lhdc_api
+	[■]: a2dp_sm_ignore_connect_events_in_connecting_state
+	[ ]: a2dp_variable_aac_capability
+	[ ]: a2dp_version14
+	[ ]: abs_volume_sdp_conflict
+	[ ]: adapter_suspend_mgmt
+	[ ]: adm_remove_handling_wired
+	[■]: advertise_thread
+	[■]: aics_api
+	[■]: allow_free_last_scn
+	[■]: allow_gatt_connect_from_the_apps_without_making_leaudio_device_active
+	[■]: allow_switching_hid_and_hogp
+Failed to write while dumping service bluetooth_manager: Broken pipe
+=== [5] NFC ===
+package:com.android.nfc.st_rro
+package:com.android.nfc
+package:com.google.android.apps.walletnfcrel
+package:com.android.nfc.resources.overlay.common
+nfc            619     1   10882528   5560 0                   0 S android.hardware.nfc-service
+u0_a364       7634   578   17914352 214944 0                   0 S com.google.android.apps.walletnfcrel
+58	android.hardware.nfc.INfc/default: [android.hardware.nfc.INfc]
+Can't find service: nfc
+{"error":"非法的设备 ID 或序号:\"\"/\"\""}
+
+=== [6] WIFI & CELLULAR ===
+Wifi is enabled
+Wifi scanning is only available when wifi is enabled
+==== Primary ClientModeManager instance ====
+Wifi is connected to "ASUS_8FD6_2G"
+WifiInfo: SSID: "ASUS_8FD6_2G", BSSID: 24:4b:fe:18:8f:d6, MAC: <none>, IP: /192.168.50.100, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -39, Link speed: 18Mbps, Tx Link speed: 18Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: -1Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 2437MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"ASUS_8FD6_2G"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+successfulTxPackets: 10302
+successfulTxPacketsPerSecond: 126.98346020910957
+retriedTxPackets: 0
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+lostTxPacketsPerSecond: 0.0
+successfulRxPackets: 9320
+successfulRxPacketsPerSecond: 115.77384775266984
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=1.15 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.371 ms
+
+--- 223.5.5.5 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.371/0.764/1.157/0.393 ms
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host \       valid_lft forever preferred_lft forever
+2: dummy0    inet6 fe80::74d9:9aff:feb8:8bc7/64 scope link \       valid_lft forever preferred_lft forever
+16: wlan0    inet 192.168.50.100/24 brd 192.168.50.255 scope global wlan0\       valid_lft forever preferred_lft forever
+16: wlan0    inet6 fe80::60ac:74ff:fe2f:682d/64 scope link \       valid_lft forever preferred_lft forever
+20: ccmni1    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1\       valid_lft forever preferred_lft forever
+20: ccmni1    inet6 fe80::a0f4:a8ff:fe99:5c91/64 scope link \       valid_lft forever preferred_lft forever
+    mServiceState={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), mChannelNumber=1650, duplexMode()=1, mCellBandwidths=[20000], mOperatorAlphaLong=中国联通, mOperatorAlphaShort=中国联通, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=14(LTE), getRilDataRadioTechnology=14(LTE), mCssIndicator=unsupported, mNetworkId=-1, mSystemId=-1, mCdmaRoamingIndicator=-1, mCdmaDefaultRoamingIndicator=-1, mIsEmergencyOnly=false, isUsingCarrierAggregation=false, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=UNKNOWN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=LTE rejectCause=0 emergencyEnabled=false availableServices=[VOICE,SMS,VIDEO] cellIdentity=CellIdentityLte:{ mCi=22369792 mPci=100 mTac=1000 mEarfcn=1650 mBands=[] mBandwidth=20000 mMcc=460 mMnc=01 mAlphaLong=中国联通 mAlphaShort=中国联通 mAdditionalPlmns={} mCsgInfo=null} voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn=46001 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=HOME networkRegistrationState=HOME roamingType=NOT_ROAMING accessNetworkTechnology=LTE rejectCause=0 emergencyEnabled=false availableServices=[DATA,MMS] cellIdentity=CellIdentityLte:{ mCi=22369792 mPci=100 mTac=1000 mEarfcn=1650 mBands=[] mBandwidth=20000 mMcc=460 mMnc=01 mAlphaLong=中国联通 mAlphaShort=中国联通 mAdditionalPlmns={} mCsgInfo=null} voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 null } nrState=**** rRplmn=46001 isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=中国联通, mOperatorAlphaShortRaw=中国联通, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false}
+    mDataConnectionState=0
+    mServiceState={mVoiceRegState=1(OUT_OF_SERVICE), mDataRegState=1(OUT_OF_SERVICE), mChannelNumber=1650, duplexMode()=0, mCellBandwidths=[20000], mOperatorAlphaLong=, mOperatorAlphaShort=, isManualNetworkSelection=false(automatic), getRilVoiceRadioTechnology=0(Unknown), getRilDataRadioTechnology=0(Unknown), mCssIndicator=unsupported, mNetworkId=-1, mSystemId=-1, mCdmaRoamingIndicator=-1, mCdmaDefaultRoamingIndicator=-1, mIsEmergencyOnly=false, isUsingCarrierAggregation=false, mArfcnRsrpBoost=0, mNetworkRegistrationInfos=[NetworkRegistrationInfo{ domain=PS transportType=WLAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=UNKNOWN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=null voiceSpecificInfo=null dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL}, NetworkRegistrationInfo{ domain=CS transportType=WWAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=UNKNOWN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=CellIdentityLte:{ mCi=22369792 mPci=100 mTac=1000 mEarfcn=1650 mBands=[] mBandwidth=20000 mMcc=null mMnc=null mAlphaLong= mAlphaShort= mAdditionalPlmns={} mCsgInfo=null} voiceSpecificInfo=VoiceSpecificRegistrationInfo { mCssSupported=false mRoamingIndicator=0 mSystemIsInPrl=0 mDefaultRoamingIndicator=0} dataSpecificInfo=null nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL}, NetworkRegistrationInfo{ domain=PS transportType=WWAN registrationState=UNKNOWN networkRegistrationState=UNKNOWN roamingType=NOT_ROAMING accessNetworkTechnology=UNKNOWN rejectCause=0 emergencyEnabled=false availableServices=[] cellIdentity=CellIdentityLte:{ mCi=22369792 mPci=100 mTac=1000 mEarfcn=1650 mBands=[] mBandwidth=20000 mMcc=null mMnc=null mAlphaLong= mAlphaShort= mAdditionalPlmns={} mCsgInfo=null} voiceSpecificInfo=null dataSpecificInfo=android.telephony.DataSpecificRegistrationInfo :{ maxDataCalls = 16 isDcNrRestricted = false isNrAvailable = false isEnDcAvailable = false mLteAttachResultType = 0 mLteAttachExtraInfo = 0 null } nrState=**** rRplmn= isUsingCarrierAggregation=false isNonTerrestrialNetwork=TERRESTRIAL}], mNrFrequencyRange=0, mOperatorAlphaLongRaw=, mOperatorAlphaShortRaw=, mIsDataRoamingFromRegistration=false, mIsIwlanPreferred=false, mIsUsingNonTerrestrialNetwork=false}
+    mDataConnectionState=-1
+--- Pure Cellular Test (Wi-Fi OFF) ---
+100.64.155.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+224.0.0.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+default dev dummy0 table dummy0 proto static scope link 
+default via 100.64.155.2 dev ccmni1 table ccmni1 proto static mtu 1400 
+100.64.155.0/24 dev ccmni1 table ccmni1 proto static scope link 
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+local 100.64.155.15 dev ccmni1 table local proto kernel scope host src 100.64.155.15 
+broadcast 100.64.155.255 dev ccmni1 table local proto kernel scope link src 100.64.155.15 
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1_local proto static metric 1024 pref medium
+default dev dummy0 table dummy0 proto static metric 1024 pref medium
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1 proto static metric 1024 pref medium
+default via fe80::2 dev ccmni1 table ccmni1 proto static metric 1024 mtu 1400 pref medium
+local fe80::a0f4:a8ff:fe99:5c91 dev ccmni1 table local proto kernel metric 0 pref medium
+multicast ff00::/8 dev ccmni1 table local proto kernel metric 256 pref medium
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2027ms
+
+=== [7] CAMERA & CODEC2 ===
+package:/system/app/GameHelperLine/GameHelperLine.apk=cn.nubia.gamehelperline
+package:/system/priv-app/ZSwitchPlatService/ZSwitchPlatService.apk=com.zte.zbackup.platservice
+package:/system/priv-app/OTAP_stockplus/OTAP_stockplus.apk=com.zte.zdm.omacp
+package:/system_ext/priv-app/NookModemService/NookModemService.apk=com.zte.nook.modem
+package:/system/priv-app/GameSpace/GameSpace.apk=cn.nubia.gamelauncher
+package:/system/priv-app/FingerprintService_ZTE/FingerprintService_ZTE.apk=com.ztefingerprint.service
+package:/system/priv-app/SetupWizard_MFV/SetupWizard_MFV.apk=com.zte.setupwizard
+package:/system/priv-app/NBFan/NBFan.apk=cn.nubia.fan
+package:/system/partner-app/ExternDevice_RedMagic_Abroad/ExternDevice_RedMagic_Abroad.apk=cn.nubia.externdevice
+package:/system_ext/priv-app/VoiceModel/VoiceModel.apk=com.zte.voicemodel
+package:/vendor/priv-app/SdCameraTests/SdCameraTests.apk=org.codeaurora.snapcam.tests
+package:/system/app/NubiaGameNotes/NubiaGameNotes.apk=cn.nubia.gamenotes
+package:/system/app/NubiaPAI_NEEA/NubiaPAI_NEEA.apk=android.autoinstalls.config.zte.NX809S_NEEA_W
+package:/system/app/GameFloatWindow/GameFloatWindow.apk=cn.zte.gamefloat
+package:/system/priv-app/ZteAigc_abroad/ZteAigc_abroad.apk=com.zte.aigc
+package:/system/priv-app/NubiaRedmagickyi_RedMagic/NubiaRedmagickyi_RedMagic.apk=cn.nubia.redmagickyi
+package:/system/priv-app/FileMgr_MFV_abroad/FileMgr_MFV_abroad.apk=zte.com.cn.filer
+package:/system/app/NubiaGameHelperModule/NubiaGameHelperModule.apk=cn.nubia.gamehelpmodule
+package:/system/priv-app/NBGameCenter_Abroad/NBGameCenter_Abroad.apk=com.nubia.gamecenter
+package:/system/priv-app/FingerprintSensorUi_ZTE/FingerprintSensorUi_ZTE.apk=com.fingerprint.sensorservice
+package:/system_ext/app/FloatAssist_CommonAbroad/FloatAssist_CommonAbroad.apk=com.zte.floatassist
+package:/system/app/AfterSaleCalibrationTool_arcsoft/AfterSaleCalibrationTool_arcsoft.apk=com.westalgo.aftersalecamera
+package:/system/priv-app/FingerPrintSettings_ABROAD/FingerPrintSettings_ABROAD.apk=com.zte.fingerprints
+package:/system/priv-app/ThermalBridge/ThermalBridge.apk=com.zte.thermalbridge
+package:/system/priv-app/ServiceManager/ServiceManager.apk=com.zte.distservice.servicemanager
+package:/system/priv-app/LauncherBeautifyAdapter/LauncherBeautifyAdapter.apk=com.zte.beautifyadapter
+package:/system_ext/priv-app/DoubleLay_Abroad/DoubleLay_Abroad.apk=com.zte.cn.doubleapp
+package:/system/priv-app/NubiaCamera/NubiaCamera.apk=com.android.camera
+package:/system/priv-app/AIEngine_ABORD_MFV/AIEngine_ABORD_MFV.apk=com.zte.aiengine
+package:/system/priv-app/FaceVerify_ZTE/FaceVerify_ZTE.apk=com.zte.faceverify
+package:/system/priv-app/Gesture_ZTE/Gesture_ZTE.apk=com.zte.zgesture
+package:/system/priv-app/zdmDaemon_common/zdmDaemon_common.apk=com.zte.zdmdaemon
+package:/system/app/GameAIAsst/GameAIAsst.apk=cn.zte.gameaiasst
+package:/system/priv-app/ChargeSeparation/ChargeSeparation.apk=cn.zte.chargeseparation
+package:/vendor/overlay/GoogleQuickSearchBoxOverlay.apk=com.zte.googlequicksearchbox.overlay
+package:/product/app/AIGCInput/AIGCInput.apk=cn.zte.aigcinput
+package:/system_ext/priv-app/ThermalAction/ThermalAction.apk=com.zte.thermald
+package:/system/app/LiveWallpaper_Axon_1080_2400_ne1b1b2c1_rm14a1b5b6b7_m14k12_m13k123_rm12e1234/LiveWallpaper_Axon_1080_2400_ne1b1b2c1_rm14a1b5b6b7_m14k12_m13k123_rm12e1234.apk=com.zte.livewallpaper
+package:/system/app/LauncherResource_MyOSAbroad/LauncherResource_MyOSAbroad.apk=com.zte.mifavor.launcher.resource
+package:/system_ext/overlay/Weather_ZTE_Overlay/Weather_ZTE_Overlay.apk=com.zte.weather.overlay
+package:/system_ext/app/RecommendZTE/RecommendZTE.apk=com.zte.recommend
+package:/system/app/NBBrowser_Abroad/NBBrowser_Abroad.apk=com.zte.nubrowser
+package:/system/priv-app/Nubia_PhotoEditor_PrivacySticker/Nubia_PhotoEditor_PrivacySticker.apk=cn.nubia.photoeditor
+package:/system/partner-app/NotePadAbroad/NotePadAbroad.apk=cn.nubia.notepad.preset
+package:/system_ext/priv-app/ZteScreenshot_MFV_abroad/ZteScreenshot_MFV_abroad.apk=com.android.ztescreenshot
+package:/system/app/ThemeResource_MFV/ThemeResource_MFV.apk=com.zte.mifavor.theme.resource
+package:/system/priv-app/LauncherBeautify_MFV_abroad/LauncherBeautify_MFV_abroad.apk=com.zte.beautify
+package:/system/priv-app/zdmDaemon_install/zdmDaemon_install.apk=com.zte.zdmdaemon.install
+package:/system/partner-app/NubiaBooking/NubiaBooking.apk=com.booking
+package:/system/priv-app/dm_mfv/dm_mfv.apk=com.zte.zdm
+package:/system/app/XRLauncher/XRLauncher.apk=com.zte.xr.gamelauncher
+package:/system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk=com.android.cameraextensions
+package:/system/app/GameCardAssist/GameCardAssist.apk=com.zte.gamecardassist
+package:/system/priv-app/NBNeoStore_Abroad/NBNeoStore_Abroad.apk=com.nubia.apphub
+package:/product/overlay/Intellitext_Overlay_RedMagic/Intellitext_Overlay_RedMagic.apk=com.zte.intellitext.overlay.redmagic
+package:/system/app/LinkSpeedup/LinkSpeedup.apk=com.zte.linkspeedup
+package:/system/app/GameAssist/GameAssist.apk=cn.nubia.gameassist
+package:/product/app/Alarming_MFV_RedMagic_abroad/Alarming_MFV_RedMagic_abroad.apk=zte.com.cn.alarmclock
+package:/system/app/NBMagicElvesBroadcast/NBMagicElvesBroadcast.apk=cn.nubia.magicelvesbroadcast
+package:/system/priv-app/FingerFlashPay_ZTE/FingerFlashPay_ZTE.apk=com.zte.fingerflashpay
+package:/system_ext/priv-app/Launcher_MFV_abroad/Launcher_MFV_abroad.apk=com.zte.mifavor.launcher
+package:/system/priv-app/privatespace_stockplus/privatespace_stockplus.apk=com.zte.privacyzone
+package:/system/priv-app/DeviceStateReporter/DeviceStateReporter.apk=com.zte.device.state
+package:/system/app/ColorFulLight/ColorFulLight.apk=cn.nubia.colorfullight
+package:/system/priv-app/RedMagicWallPaper_Abroad/RedMagicWallPaper_Abroad.apk=com.zte.gallerylockscreen
+package:/system/app/GamePluginTrigger/GamePluginTrigger.apk=com.zte.game.plugintrigger
+package:/system/app/SplitScreenGroup/SplitScreenGroup.apk=com.zte.mifavor.splitscreengroup
+package:/system/app/NubiaGameWidget/NubiaGameWidget.apk=cn.nubia.gamewidget
+package:/system/app/StorageCleanup/StorageCleanup.apk=com.zte.storagecleanup
+package:/system/priv-app/KeyMapCenter_magic/KeyMapCenter_magic.apk=cn.nubia.keymapcenter
+package:/system/priv-app/CameraBurn/CameraBurn.apk=com.zte.burntest.camera
+package:/vendor/overlay/SetupWizard_MFV_REDMAGIC_rro.apk=com.zte.setupwizard.overlay.redmagic
+package:/system_ext/priv-app/ToolsManager/ToolsManager.apk=com.zte.toolsmanager
+package:/system/app/NubiaGamepad_160/NubiaGamepad_160.apk=cn.nubia.gamepad
+package:/system/partner-app/Compass_MFV/Compass_MFV.apk=com.zte.cn.compass
+package:/system/priv-app/WlanSnifferTool/WlanSnifferTool.apk=com.zte.wlansniffertool
+package:/system/app/Weather_ZTE/Weather_ZTE.apk=com.zte.weather
+package:/system/app/NubiaGameLab_MFV/NubiaGameLab_MFV.apk=cn.nubia.gamelab
+package:/system/app/EMode/EMode.apk=com.zte.emode
+package:/system/priv-app/AlipayService/AlipayService.apk=com.zte.vendor.ifaa
+package:/system/app/ZSound/ZSound.apk=com.zte.zsound
+package:/system/priv-app/PowerSaveMode_ZTE/PowerSaveMode_ZTE.apk=com.zte.powersavemode
+package:/system_ext/priv-app/StrategyProvider_stockplus/StrategyProvider_stockplus.apk=com.zte.heartyservice.strategy
+package:/system/app/Recorder_MFV_abroad_Vtt/Recorder_MFV_abroad_Vtt.apk=cn.zte.recorder
+package:/system/framework/framework-zte-res.apk=androidzte
+package:/system/priv-app/NubiaGPUDrivers/NubiaGPUDrivers.apk=cn.nubia.gpu.drivers
+package:/system/priv-app/GamePi/GamePi.apk=cn.nubia.gamepi
+package:/system/priv-app/NubiaProjectionScreen/NubiaProjectionScreen.apk=cn.nubia.touping
+package:/system/priv-app/VirtualGameHandle/VirtualGameHandle.apk=cn.nubia.virtualgamehandle
+package:/system/app/flagreset/flagreset.apk=com.zte.flagreset
+package:/product/overlay/ZBoard_Global_Overlay_RedMagic/ZBoard_Global_Overlay_RedMagic.apk=com.zte.mifavor.globalzboard.overlay.redmagic
+package:/system/priv-app/LauncherAdapter_MFV/LauncherAdapter_MFV.apk=com.zte.mifavor.launcher.adapter
+package:/system/priv-app/zswitch_stockplus/zswitch_stockplus.apk=com.zte.onekeycp
+package:/product/overlay/AigcOverlay_redmagic/AigcOverlay_redmagic.apk=com.zte.aigc.overlay
+package:/system/priv-app/ZBoard_Global/ZBoard_Global.apk=com.zte.mifavor.globalzboard
+package:/system/app/NBHighLights_RedMagic/NBHighLights_RedMagic.apk=cn.nubia.gamehighlights
+package:/system/priv-app/InspiredWallpaper_RedMagic/InspiredWallpaper_RedMagic.apk=cn.nubia.inspiredwallpaper
+package:/system/app/OneMoreThing/OneMoreThing.apk=com.zte.onemorething
+package:/product/app/NebulaTranslation_RedMagicOverseasPhone/NebulaTranslation_RedMagicOverseasPhone.apk=com.zte.nebulatranslation
+31	android.frameworks.cameraservice.service.ICameraService/default: [android.frameworks.cameraservice.service.ICameraService]
+43	android.hardware.camera.provider.ICameraProvider/internal/0: [android.hardware.camera.provider.ICameraProvider]
+53	android.hardware.media.c2.IComponentStore/default: [android.hardware.media.c2.IComponentStore]
+54	android.hardware.media.c2.IComponentStore/default1: [android.hardware.media.c2.IComponentStore]
+55	android.hardware.media.c2.IComponentStore/default9: [android.hardware.media.c2.IComponentStore]
+56	android.hardware.media.c2.IComponentStore/software: [android.hardware.media.c2.IComponentStore]
+58	android.hardware.nfc.INfc/default: [android.hardware.nfc.INfc]
+60	android.hardware.radio.config.IRadioConfig/default: [android.hardware.radio.config.IRadioConfig]
+61	android.hardware.radio.data.IRadioData/slot1: [android.hardware.radio.data.IRadioData]
+62	android.hardware.radio.data.IRadioData/slot2: [android.hardware.radio.data.IRadioData]
+63	android.hardware.radio.messaging.IRadioMessaging/slot1: [android.hardware.radio.messaging.IRadioMessaging]
+64	android.hardware.radio.messaging.IRadioMessaging/slot2: [android.hardware.radio.messaging.IRadioMessaging]
+65	android.hardware.radio.modem.IRadioModem/slot1: [android.hardware.radio.modem.IRadioModem]
+66	android.hardware.radio.modem.IRadioModem/slot2: [android.hardware.radio.modem.IRadioModem]
+67	android.hardware.radio.network.IRadioNetwork/slot1: [android.hardware.radio.network.IRadioNetwork]
+68	android.hardware.radio.network.IRadioNetwork/slot2: [android.hardware.radio.network.IRadioNetwork]
+69	android.hardware.radio.sap.ISap/slot1: [android.hardware.radio.sap.ISap]
+70	android.hardware.radio.sap.ISap/slot2: [android.hardware.radio.sap.ISap]
+71	android.hardware.radio.sim.IRadioSim/slot1: [android.hardware.radio.sim.IRadioSim]
+72	android.hardware.radio.sim.IRadioSim/slot2: [android.hardware.radio.sim.IRadioSim]
+73	android.hardware.radio.voice.IRadioVoice/slot1: [android.hardware.radio.voice.IRadioVoice]
+74	android.hardware.radio.voice.IRadioVoice/slot2: [android.hardware.radio.voice.IRadioVoice]
+207	media.camera: [android.hardware.ICameraService]
+208	media.camera.proxy: [android.hardware.ICameraServiceProxy]
+262	qti.radio.extphone: [org.codeaurora.internal.IExtTelephony]
+349	vendor.qti.hardware.c2pa.IC2PA/default: [vendor.qti.hardware.c2pa.IC2PA]
+351	vendor.qti.hardware.camera.aon.IAONService/default: [vendor.qti.hardware.camera.aon.IAONService]
+352	vendor.qti.hardware.camera.offlinecamera.IOfflineCameraService/default: [vendor.qti.hardware.camera.offlinecamera.IOfflineCameraService]
+377	vendor.qti.hardware.radio.am.IQcRilAudio/slot1: [vendor.qti.hardware.radio.am.IQcRilAudio]
+378	vendor.qti.hardware.radio.am.IQcRilAudio/slot2: [vendor.qti.hardware.radio.am.IQcRilAudio]
+379	vendor.qti.hardware.radio.atfwd.IAtFwd/AtFwdAidl: [vendor.qti.hardware.radio.atfwd.IAtFwd]
+380	vendor.qti.hardware.radio.ims.IImsRadio/imsradio0: [vendor.qti.hardware.radio.ims.IImsRadio]
+381	vendor.qti.hardware.radio.ims.IImsRadio/imsradio1: [vendor.qti.hardware.radio.ims.IImsRadio]
+382	vendor.qti.hardware.radio.internal.deviceinfo.IDeviceInfo/deviceinfo: [vendor.qti.hardware.radio.internal.deviceinfo.IDeviceInfo]
+383	vendor.qti.hardware.radio.lpa.IUimLpa/UimLpa0: [vendor.qti.hardware.radio.lpa.IUimLpa]
+384	vendor.qti.hardware.radio.lpa.IUimLpa/UimLpa1: [vendor.qti.hardware.radio.lpa.IUimLpa]
+385	vendor.qti.hardware.radio.qcrilhook.IQtiOemHook/oemhook0: [vendor.qti.hardware.radio.qcrilhook.IQtiOemHook]
+386	vendor.qti.hardware.radio.qcrilhook.IQtiOemHook/oemhook1: [vendor.qti.hardware.radio.qcrilhook.IQtiOemHook]
+387	vendor.qti.hardware.radio.qtiradio.IQtiRadioStable/slot1: [vendor.qti.hardware.radio.qtiradio.IQtiRadio]
+388	vendor.qti.hardware.radio.qtiradio.IQtiRadioStable/slot2: [vendor.qti.hardware.radio.qtiradio.IQtiRadio]
+389	vendor.qti.hardware.radio.qtiradioconfig.IQtiRadioConfig/default: [vendor.qti.hardware.radio.qtiradioconfig.IQtiRadioConfig]
+390	vendor.qti.hardware.radio.uim.IUim/Uim0: [vendor.qti.hardware.radio.uim.IUim]
+391	vendor.qti.hardware.radio.uim.IUim/Uim1: [vendor.qti.hardware.radio.uim.IUim]
+392	vendor.qti.hardware.radio.uim_remote_client.IUimRemoteServiceClient/uimRemoteClient0: [vendor.qti.hardware.radio.uim_remote_client.IUimRemoteServiceClient]
+393	vendor.qti.hardware.radio.uim_remote_client.IUimRemoteServiceClient/uimRemoteClient1: [vendor.qti.hardware.radio.uim_remote_client.IUimRemoteServiceClient]
+394	vendor.qti.hardware.radio.uim_remote_server.IUimRemoteServiceServer/uimRemoteServer0: [vendor.qti.hardware.radio.uim_remote_server.IUimRemoteServiceServer]
+395	vendor.qti.hardware.radio.uim_remote_server.IUimRemoteServiceServer/uimRemoteServer1: [vendor.qti.hardware.radio.uim_remote_server.IUimRemoteServiceServer]
+418	vendor.zte.hardware.camera.transfer.ITransfer/vendor_zte/0: [vendor.zte.hardware.camera.transfer.ITransfer]
+424	vendor.zte.radio.IVendorRadio/slot1: [vendor.zte.radio.IVendorRadio]
+425	vendor.zte.radio.IVendorRadio/slot2: [vendor.zte.radio.IVendorRadio]
+crw-rw---- 1 media camera 81,   0 1970-01-01 08:00 /dev/video0
+crw-rw---- 1 media camera 81,   1 1970-01-01 08:00 /dev/video1
+
+== Service global info: ==
+
+Number of camera devices: 2
+Number of normal camera devices: 2
+Number of public camera devices visible to API1: 2
+    Device 0 maps to "0"
+    Device 1 maps to "1"
+Active Camera Clients:
+[]
+Allowed user IDs: 0
+
+== Camera service events log (most recent at top): ==
+  05-27 12:57:16 : USER_SWITCH previous allowed user IDs: <None>, current allowed user IDs: 0
+  01-01 00:00:17 : ADD device 0, reason: (Device added)
+  01-01 00:00:17 : ADD device 1, reason: (Device added)
+
+== Camera device 0 dynamic info: ==
+  Device 0 is closed, no client instance
+== Camera device 1 dynamic info: ==
+  Device 1 is closed, no client instance
+== Camera Provider HAL android.hardware.camera.provider.ICameraProvider/internal/0-0 (v2.0, remote) static info: 2 devices: ==
+== Camera HAL device device@1.0/internal/0 (v1.3) static information: ==
+  Resource cost: 50
+  Conflicting devices: None
+  API1 info:
+    Has a flash unit: true
+    Facing: Back
+    Orientation: 90
+  API2 camera characteristics:
+    Dumping camera metadata array: 147 / 147 entries, 19496 / 19496 bytes of extra data.
+      Version: 1, Flags: 00000000
+      android.colorCorrection.availableAberrationModes (00004): byte[1]
+        [0 ]
+      android.control.aeAvailableAntibandingModes (10012): byte[4]
+        [0 1 2 3 ]
+      android.control.aeAvailableModes (10013): byte[4]
+        [0 1 2 3 ]
+      android.control.aeAvailableTargetFpsRanges (10014): int32[14]
+        [10 10 15 15 ]
+        [15 20 20 20 ]
+        [24 24 10 30 ]
+        [30 30 ]
+      android.control.aeCompensationRange (10015): int32[2]
+        [-24 24 ]
+Failed to write while dumping service media.camera: Broken pipe

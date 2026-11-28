@@ -1,0 +1,271 @@
+=== A15 FULL PASS VERIFICATION ===
+--- Codec2 V4L2 logs ---
+11-28 14:53:57.918   749  8552 I CCodec  : Created component [c2.v4l2.avc.encoder]
+11-28 14:53:57.965   749  8552 I CCodecBufferChannel: [c2.v4l2.avc.encoder#764] Created output block pool with allocatorID 16 => poolID 17 - OK
+11-28 14:54:01.118   749  8581 I CCodec  : Created component [c2.v4l2.avc.encoder]
+11-28 14:54:01.130   749  8581 I CCodecBufferChannel: [c2.v4l2.avc.encoder#394] Created output block pool with allocatorID 16 => poolID 18 - OK
+11-28 14:54:06.333   749  8619 I CCodec  : Created component [c2.v4l2.avc.decoder]
+11-28 14:54:06.335   749  8618 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 766977
+11-28 14:54:06.341   749  8619 I CCodecBufferChannel: [c2.v4l2.avc.decoder#225] Created output block pool with allocatorID 18 => poolID 19 - OK
+11-28 14:54:09.452   749  8681 I CCodec  : Created component [c2.v4l2.avc.decoder]
+11-28 14:54:09.460   749  8680 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 766978
+11-28 14:54:09.496   749  8681 I CCodecBufferChannel: [c2.v4l2.avc.decoder#77] Created output block pool with allocatorID 18 => poolID 20 - OK
+11-28 14:54:09.607   749  8694 I CCodec  : Created component [c2.v4l2.avc.decoder]
+11-28 14:54:09.609   749  8693 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 766979
+11-28 14:54:09.617   749  8694 I CCodecBufferChannel: [c2.v4l2.avc.decoder#413] Created output block pool with allocatorID 18 => poolID 21 - OK
+11-28 14:54:09.678   749  8700 I CCodec  : Created component [c2.v4l2.avc.decoder]
+11-28 14:54:09.680   749  8699 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 766980
+11-28 14:54:09.686   749  8700 I CCodecBufferChannel: [c2.v4l2.avc.decoder#119] Created output block pool with allocatorID 18 => poolID 22 - OK
+11-28 14:54:09.802   749  8715 I CCodec  : Created component [c2.v4l2.avc.decoder]
+11-28 14:54:09.805   749  8714 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 766981
+11-28 14:54:09.846   749  8715 I CCodecBufferChannel: [c2.v4l2.avc.decoder#326] Created output block pool with allocatorID 18 => poolID 23 - OK
+11-28 14:54:10.019   749  8763 I CCodec  : Created component [c2.v4l2.avc.decoder]
+11-28 14:54:10.027   749  8762 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 766982
+11-28 14:54:10.069   749  8763 I CCodecBufferChannel: [c2.v4l2.avc.decoder#413] Created output block pool with allocatorID 18 => poolID 24 - OK
+11-28 14:54:10.226  4582  8782 I CCodec  : Created component [c2.v4l2.avc.decoder]
+11-28 14:54:10.231  4582  8781 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 4691969
+11-28 14:54:10.237  4582  8782 I CCodecBufferChannel: [c2.v4l2.avc.decoder#502] Created output block pool with allocatorID 18 => poolID 25 - OK
+11-28 14:54:10.412  4582  8781 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 4691970
+--- Crash check ---
+--- Basic Health & Specs ---
+Enforcing
+Module                  Size  Used by
+zram                   40960  2 
+zsmalloc               40960  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        106496  0 
+mac80211             1052672  1 mac80211_hwsim
+libarc4                20480  1 mac80211
+cfg80211             1081344  2 mac80211_hwsim,mac80211
+rfkill                 40960  1 cfg80211
+cdh_media              53248  0 
+cdh_input_identity     24576  0 
+cdh_device_info        90112  0 
+cdh_redirect          159744  0 
+Linux localhost 6.1.115-android14-11-g6b18f0b574ab-ab12901745 #1 SMP PREEMPT Fri Jan 10 22:12:05 UTC 2025 aarch64 Toybox
+MemTotal:       15595332 kB
+MemFree:         7296884 kB
+MemAvailable:   12860836 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		475136		10
+/dev/block/dm-47 0.9T 4.4G  998G   1% /data/user/0
+policy0: 2000000
+policy4: 2850000
+policy7: 3400000
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 8921500
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4385
+  temperature: 310
+  technology: Li-poly
+  Charging state: 1
+  Charging policy: 0
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: DA:4C:10:DE:00:00
+  name: Ulefone Armor 28 Ultra
+  time since enabled: 00:02:05.332
+
+Enable log:
+  04-29 11:53:21.983  Enabled  due to APPLICATION_REQUEST by android
+  11-28 14:51:57.979  Enabled  due to APPLICATION_REQUEST by android
+  11-28 14:51:57.998  Enabled  due to APPLICATION_REQUEST by android
+  11-28 14:52:06.231  Enabled  due to APPLICATION_REQUEST by android
+mState=on
+--- Restarting svc check ---
+restarting=0
+--- Pure Cellular Ping ---
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.602 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.465 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.417 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.765 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3089ms
+rtt min/avg/max/mdev = 0.417/0.562/0.765/0.136 ms
+--- Idle CPU ---
+Tasks: 431 total,   2 running, 429 sleeping,   0 stopped,   0 zombie
+  Mem:    15229M total,     8054M used,     7175M free,        7M buffers
+ Swap:     6143M total,      522M used,     5621M free,     6097M cached
+800%cpu   3%user   3%nice  10%sys 781%idle   0%iow   3%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  203 logd         18  -2  10G 7.2M 4.8M S  9.6   0.0   0:08.14 logd
+  719 system       18  -2  21G 557M 349M S  6.4   3.6   0:42.27 system_server
+ 8991 shell        20   0  10G 5.2M 4.2M R  3.2   0.0   0:00.06 top -b -n 1
+ 2962 u0_a124      20   0  17G 271M 179M S  3.2   1.7   0:14.76 com.google.android.gms.persistent
+  124 root         20   0    0    0    0 I  3.2   0.0   0:00.16 [kworker/4:1-mm_percpu_wq]
+   50 root         20   0    0    0    0 R  3.2   0.0   0:00.42 [kworker/5:0-mm_percpu_wq]
+ 8992 shell        20   0  10G 3.7M 3.0M S  0.0   0.0   0:00.00 head -n 15
+ 8990 root         20   0  10G 3.7M 3.1M S  0.0   0.0   0:00.00 sleep 2
+ 8987 wifi         20   0  10G  10M 8.4M S  0.0   0.0   0:00.01 wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0
+ 8936 root         20   0  10G 4.5M 3.8M S  0.0   0.0   0:00.00 sleep 30
+--- Host NFC Tap & Camera CDCM_PAUSE ---
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":true,"cardUid":"04112233445566","cardPayload":"cloud-phone-hub-nfc-ok","rxCommands":26,"txResponses":39,"apduCount":0,"recentCmds":["mt=1,gid=01,oid=00,len=4","mt=1,gid=02,oid=00,len=0","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=6","mt=0,gid=01,oid=00,len=3","mt=1,gid=0f,oid=02,len=5","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=4","mt=1,gid=0f,oid=0c,len=1","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=0,gid=01,oid=00,len=3","mt=1,gid=01,oid=01,len=32","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=01,oid=03,len=15","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=01,oid=06,len=1","mt=0,gid=01,oid=00,len=3","mt=1,gid=01,oid=01,len=32","mt=1,gid=01,oid=03,len=15"]}}
+
+{"spec": "GQ5011AF1_15-GQ5011AF1_EEA_V17-20260429", "sku": "16GB+1TB", "camera": null, "nfc": null, "bluetooth": null}
+After 3s: {"camera": null, "nfc": null}
+=== A15 Camera CDCM_PAUSE & Host Status ===
+11-28 14:53:49.636   593   593 I cdh_note13_camera_provider: configureStream id=0 1440x1080 reqFmt=0x22 ovFmt=0x1 ds=0x0 ovDs=0x8810000 usage=0x100 phys=
+11-28 14:53:49.636   593   593 I cdh_note13_camera_provider: configureStream id=1 2304x1728 reqFmt=0x21 ovFmt=0x21 ds=0x8c20000 ovDs=0x8c20000 usage=0x3 phys=
+11-28 14:53:49.636   593   593 I cdh_note13_camera_provider: configureStream id=2 192x144 reqFmt=0x23 ovFmt=0x23 ds=0x8c20000 ovDs=0x8c20000 usage=0x3 phys=
+11-28 14:53:49.699   593   593 I cdh_camera_video: renderFrame(lockPlanes) stream=0 fmt=0x1 1440x1080 planes=1 row0=5760
+11-28 14:53:49.729   593   593 I cdh_camera_video: renderFrame(lockPlanes) stream=0 fmt=0x1 1440x1080 planes=1 row0=5760
+11-28 14:53:55.833   593   593 I cdh_note13_camera_provider: configureStream id=0 1440x1080 reqFmt=0x22 ovFmt=0x1 ds=0x0 ovDs=0x8810000 usage=0x100 phys=
+11-28 14:53:55.833   593   593 I cdh_note13_camera_provider: configureStream id=1 4000x3000 reqFmt=0x21 ovFmt=0x21 ds=0x8c20000 ovDs=0x8c20000 usage=0x3 phys=
+11-28 14:53:55.833   593   593 I cdh_note13_camera_provider: configureStream id=2 192x144 reqFmt=0x23 ovFmt=0x23 ds=0x8c20000 ovDs=0x8c20000 usage=0x3 phys=
+11-28 14:53:55.859   593   593 I cdh_camera_video: renderFrame(lockPlanes) stream=0 fmt=0x1 1440x1080 planes=1 row0=5760
+11-28 14:53:55.889   593   593 I cdh_camera_video: renderFrame(lockPlanes) stream=0 fmt=0x1 1440x1080 planes=1 row0=5760
+11-28 14:53:58.052   593   593 I cdh_note13_camera_provider: configureStream id=3 1440x1080 reqFmt=0x22 ovFmt=0x1 ds=0x0 ovDs=0x8810000 usage=0x900 phys=
+11-28 14:53:58.052   593   593 I cdh_note13_camera_provider: configureStream id=4 640x480 reqFmt=0x21 ovFmt=0x21 ds=0x8c20000 ovDs=0x8c20000 usage=0x3 phys=
+11-28 14:53:58.052   593   593 I cdh_note13_camera_provider: configureStream id=5 640x480 reqFmt=0x22 ovFmt=0x1 ds=0x103 ovDs=0x8810000 usage=0x10003 phys=
+11-28 14:54:07.538   593  7988 I cdh_camera_video: host camera frame rx=#900 seq=900 640x480 jpeg=8454B
+11-28 14:54:11.275   593  7988 I cdh_camera_video: camera session idle, sent CDCM_PAUSE on /dev/hvc12
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":930,"framesDropped":0}
+
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":930,"framesDropped":0}
+
+=== A16 FINAL PASS VERIFICATION ===
+--- appVersion=3 & Codec2 V4L2 logs ---
+11-28 15:40:19.271   712 11101 D MediaCodec: [0xb400007404030b20] [c2.v4l2.avc.decoder] disconnectFromSurface: mSurface 0xb4000073a4026390
+11-28 15:40:19.280  7377 11104 D MediaCodec: [0xb400007cf2502f10] [c2.v4l2.avc.decoder] connectToSurface: surface 0xb400007b524b30a0, mSurface 0xb400007b524b1070
+11-28 15:40:19.280  7377 11104 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 7554053
+11-28 15:40:19.283  7377 11104 D MediaCodec: [0xb400007cf2502f10] [c2.v4l2.avc.decoder] disconnectFromSurface: mSurface 0xb400007b524b1070
+11-28 15:40:19.306   712  7172 D MediaCodec: CreateByComponentName: name c2.v4l2.avc.decoder
+11-28 15:40:19.307   712 11153 D CCodec  : allocate(c2.v4l2.avc.decoder)
+11-28 15:40:19.361   712 11153 I CCodec  : Created component [c2.v4l2.avc.decoder] for [c2.v4l2.avc.decoder]
+11-28 15:40:19.361   712 11153 D CCodecBufferChannel: [0xb4000073a4039890] setComponent: mName c2.v4l2.avc.decoder#225, mPipelineWatcher 0xb4000073a4039d80
+11-28 15:40:19.361   712 11153 D CCodecBufferChannel: PipelineWatcher debug info [c2.v4l2.avc.decoder#225] enable=0
+11-28 15:40:19.371   712  7172 D MediaCodec: [0xb400007404035e90] [c2.v4l2.avc.decoder] configure
+11-28 15:40:19.388   712 11152 D MediaCodec: [0xb400007404035e90] [c2.v4l2.avc.decoder] connectToSurface: surface 0xb4000073a40283c0, mSurface 0x0
+11-28 15:40:19.388   712 11152 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 729093
+11-28 15:40:19.388   712 11152 D MediaCodec: [c2.v4l2.avc.decoder] config set c2 sleep timeout 500 kC2SleepTimeoutMs=500
+11-28 15:40:19.389   712 11153 D CCodec  : [c2.v4l2.avc.decoder] buffers are not bound to CCodec for this session
+11-28 15:40:19.440  7377 11104 D CCodecBufferChannel: [c2.v4l2.avc.decoder#662] first render dataSpace=276889600
+11-28 15:40:19.442   712 11153 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] Created input block pool with allocatorID 16 => poolID 24 - OK (0)
+11-28 15:40:19.443   712 11153 I CCodecBufferChannel: [c2.v4l2.avc.decoder#225] Created output block pool with allocatorID 18 => poolID 25 - OK
+11-28 15:40:19.443   712 11153 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] Configured output block pool ids 25 => OK
+11-28 15:40:19.443   712 11153 D CCodecBufferChannel: [0xb4000073a4039890] [c2.v4l2.avc.decoder#225] start: output->outputDelay 16, output->numSlots 20
+11-28 15:40:19.451   712 11152 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] send inputSlots num:7 to codec
+11-28 15:40:19.476   712 11152 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] input EOS
+11-28 15:40:19.671   712 11152 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] first render dataSpace=276889600
+11-28 15:40:19.698   712  7172 D StagefrightMetadataRetriever: c2.v4l2.avc.decoder extract frame done
+11-28 15:40:19.698   712  7172 D MediaCodec: [0xb400007404035e90] [c2.v4l2.avc.decoder] release
+11-28 15:40:19.698   712 11152 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] MediaCodec discarded an unknown buffer
+11-28 15:40:19.698   712 11152 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] MediaCodec discarded an unknown buffer
+11-28 15:40:19.698   712 11152 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] MediaCodec discarded an unknown buffer
+11-28 15:40:19.698   712 11152 D CCodecBufferChannel: [c2.v4l2.avc.decoder#225] MediaCodec discarded an unknown buffer
+11-28 15:40:19.778   712 11152 D MediaCodec: [0xb400007404035e90] [c2.v4l2.avc.decoder] kWhatReleaseCompleted
+11-28 15:40:19.778   712 11152 D MediaCodec: [0xb400007404035e90] [c2.v4l2.avc.decoder] disconnectFromSurface: mSurface 0xb4000073a40283c0
+--- Crash check ---
+--- Basic Health & Specs ---
+Enforcing
+u:object_r:vendor_mtk_camera_prop:s0
+Module                  Size  Used by
+zram                   40960  2 
+zsmalloc               40960  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        106496  0 
+mac80211             1052672  1 mac80211_hwsim
+libarc4                20480  1 mac80211
+cfg80211             1081344  2 mac80211_hwsim,mac80211
+rfkill                 40960  1 cfg80211
+cdh_media              53248  0 
+cdh_input_identity     24576  0 
+cdh_device_info        90112  0 
+cdh_redirect          159744  0 
+Linux localhost 6.1.145-android14-11-g09f1c0074ad7-ab14226177 #1 SMP PREEMPT Tue Oct  7 14:55:18 UTC 2025 aarch64 Toybox
+16
+MOLY.NR16.R2.MP3.MP.V119.3.P2,MOLY.NR16.R2.MP3.MP.V119.3.P2
+MemTotal:       15595332 kB
+MemFree:         6350400 kB
+MemAvailable:   12668352 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		569856		10
+/dev/block/dm-48 0.9T 4.9G  998G   1% /data/user/0
+policy0: 2000000
+policy4: 2850000
+policy7: 3400000
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +29s926ms
+  Max charging voltage: 0
+  Charge counter: 8928733
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4384
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +29s926ms
+ The last voltage value sent via the battery changed broadcast: 4383
+  temperature: 310
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: XX:XX:XX:XX:00:00
+  name: Ulefone Armor 28 Ultra
+  time since enabled: 00:01:39.561
+
+Enable log:
+  08-25 20:40:55.306	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  08-25 20:40:57.943	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  08-25 20:40:59.315	Package [android] requested to [Disable].	Reason is APPLICATION_REQUEST
+  08-25 20:41:02.588	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+mState=on
+restarting=0
+--- Pure Cellular Ping ---
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.784 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.646 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.546 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.485 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3054ms
+rtt min/avg/max/mdev = 0.485/0.615/0.784/0.114 ms
+--- Idle CPU ---
+Tasks: 395 total,   1 running, 394 sleeping,   0 stopped,   0 zombie
+  Mem:    15229M total,     8958M used,     6271M free,        8M buffers
+ Swap:     6143M total,      598M used,     5545M free,     6929M cached
+800%cpu   0%user   0%nice  10%sys 787%idle   0%iow   3%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+11477 shell        20   0  10G 5.5M 4.5M R  6.6   0.0   0:00.06 top -b -n 1
+  610 system       -3  -8  11G 144M  31M S  6.6   0.9   0:10.11 surfaceflinger
+  246 logd         18  -2  11G 7.9M 5.1M S  6.6   0.0   0:11.00 logd
+ 6087 u0_a137      10 -10  34G 346M 254M S  3.3   2.2   0:05.70 com.google.android.googlequicksearchbox:googleapp
+  538 root         20   0  11G  13M  11M S  3.3   0.0   0:00.77 netd
+   10 root         20   0    0    0    0 I  3.3   0.0   0:02.23 [kworker/u16:1-events_unbound]
+11478 shell        20   0  10G 3.7M 3.0M S  0.0   0.0   0:00.00 head -n 15
+11476 root         20   0  10G 3.7M 3.0M S  0.0   0.0   0:00.00 sleep 2
+11431 wifi         20   0  10G  10M 9.0M S  0.0   0.0   0:00.01 wpa_supplicant -O/data/vendor/wifi/wpa/sockets -dd -g@android:wpa_wlan0
+11309 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/3:3-events]
+--- CDCM_PAUSE log ---
+11-28 15:40:14.705   572 10639 I cdh_camera_video: camera session idle, sent CDCM_PAUSE on /dev/hvc12
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":true,"cardUid":"04112233445566","cardPayload":"cloud-phone-hub-nfc-ok","rxCommands":52,"txResponses":79,"apduCount":0,"recentCmds":["mt=1,gid=00,oid=00,len=1","mt=1,gid=00,oid=01,len=2","mt=1,gid=01,oid=00,len=7","mt=1,gid=02,oid=00,len=0","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=4","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=11","mt=0,gid=01,oid=00,len=6","mt=1,gid=02,oid=01,len=2","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=1,gid=01,oid=01,len=27","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=01,oid=03,len=13","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=01,len=27","mt=1,gid=01,oid=03,len=13"]}}
+
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":239,"framesDropped":0}
+
+{"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":239,"framesDropped":0}
+

@@ -1,0 +1,214 @@
+=== [PRE-FIX AUDIT] pa3q_16-AP3A.240905.015.A2-20260812 ===
+getenforce: Enforcing
+Linux localhost 6.6.98-android15-8-p5a696e2-abogkiS9380ZCSDCZH1-4k #1 SMP PREEMPT Wed Aug 12 09:09:58 UTC 2026 aarch64 Toybox
+SM-S9380
+BP4A.251205.006.S9380ZCSDCZH1
+--- restarting services ---
+restarting=0
+--- lsmod ---
+Module                  Size  Used by
+zram                   49152  0 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        77824  1 
+cdh_redirect          159744  0 
+--- Memory & ZRAM ---
+MemTotal:       11661124 kB
+MemAvailable:    8608216 kB
+SwapTotal:       6291452 kB
+SwapFree:              0 kB
+Filename				Type		Size		Used		Priority
+--- Battery ---
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: 0
+  Max charging voltage: 0
+  Charge counter: 4960300
+  status: 2
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4419
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: 0
+ The last voltage value sent via the battery changed broadcast: 4419
+  temperature: 345
+  technology: Li-poly
+  Charging state: 0
+  Charging policy: 0
+  Capacity level: 5
+  batteryMiscEvent: 0
+  batteryCurrentEvent: 0
+  mSecPlugTypeSummary: 1
+--- Idle CPU top ---
+Tasks: 450 total,   1 running, 449 sleeping,   0 stopped,   0 zombie
+  Mem:    11387M total,     9810M used,     1577M free,       13M buffers
+ Swap:     6143M total,     6143M used,        0M free,     7363M cached
+800%cpu   0%user   0%nice   7%sys 789%idle   0%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+14071 shell        20   0  10G 5.7M 4.7M R  7.1   0.0   0:00.02 top -b -n 1
+14072 shell        20   0  10G 5.5M 4.9M S  0.0   0.0   0:00.00 head -n 20
+14069 shell        20   0  10G 3.6M 3.2M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -n 20
+14043 root         20   0  10G 5.1M 4.6M S  0.0   0.0   0:00.00 sleep 2
+14021 u0_a234      20   0  17G 138M  78M S  0.0   1.2   0:00.11 com.sec.enterprise.knox.cloudmdm.smdms
+14008 u0_a223      20   0  17G 129M  70M S  0.0   1.1   0:00.01 com.sec.android.app.setupwizardlegalprovider
+14003 root         20   0  10G 5.2M 4.7M S  0.0   0.0   0:00.00 sleep 30
+13987 u0_a187      20   0  17G 127M  68M S  0.0   1.1   0:00.04 com.samsung.android.gru
+13938 root         20   0  10G 6.2M 5.3M S  0.0   0.0   0:00.01 smdexe
+13896 u0_a153      20   0  16G 137M  78M S  0.0   1.2   0:00.09 com.mobiletools.systemhelper
+13766 u0_a44       20   0  17G 186M 121M S  0.0   1.6   0:00.22 com.samsung.android.app.routines
+13718 u0_a123      20   0  17G 133M  74M S  0.0   1.1   0:00.06 com.samsung.android.scs
+13708 u0_a152      20   0  16G 153M  91M S  0.0   1.3   0:00.15 com.samsung.android.subtitles
+13653 u0_a146      20   0  17G 153M  90M S  0.0   1.3   0:00.16 com.samsung.android.smartmeeting
+13652 u0_a161      20   0  16G 143M  82M S  0.0   1.2   0:00.10 com.samsung.android.vdc
+--- NFC packages, features, services & HAL ---
+feature:android.hardware.nfc
+feature:android.hardware.nfc.any
+feature:android.hardware.nfc.hce
+feature:android.hardware.nfc.hcef
+feature:android.hardware.nfc.uicc
+feature:com.sec.feature.nfc_authentication
+feature:com.sec.feature.nfc_authentication_cover
+package:/system/priv-app/SecNfc/SecNfc.apk=com.samsung.android.nfc
+package:/system/priv-app/NfcNci/NfcNci.apk=com.android.nfc
+package:/system/app/NfcRROverlayChina/NfcRROverlayChina.apk=com.samsung.android.nfc.resources.china
+66	android.hardware.nfc.INfc/default: [android.hardware.nfc.INfc]
+274	nfc: [android.nfc.INfcAdapter]
+316	samsungnfc: [com.samsung.android.nfc.adapter.ISamsungNfcAdapter]
+mState=on
+mAlwaysOnState=off
+mScreenState=ON_UNLOCKED
+mIsSecureNfcEnabled=false
+mIsReaderOptionEnabled=true
+mIsAlwaysOnSupported=true
+SnoopLogMode=FILTERED
+VendorDebugEnabled=false
+mPowerSavingState=1
+mIsObserveModeSupported=false
+mIsObserveModeEnabled=false
+listenTech=0x7
+pollTech=0x2f
+mTechMask: default
+mEnableLPD: true
+mEnableReader: false
+mEnableHostRouting: true
+
+Registered HCE services for current user: 
+User 机主
+    ComponentInfo{com.samsung.android.dkey/com.samsung.android.digitalkey.service.DKOffHostApduService} (Description: null) (UID: 10070)
+    Off-host Service
+        Current off-host SE:eSE1 static off-host SE:eSE1
+    Static AID groups:
+    Dynamic AID groups:
+    Settings Activity: null
+    Requires Device Unlock: false
+    Requires Device ScreenOn: false
+    Should Default to Observe Mode: false
+    Auto-Transact Mapping: {}
+Failed to write while dumping service nfc: Broken pipe
+--- Host /api/nfc/tap ---
+{"ok":true,"status":{"connected":true,"initialized":true,"discovering":true,"cardPresent":true,"cardUid":"04112233445566","cardPayload":"cloud-phone-hub-nfc-ok","rxCommands":121,"txResponses":171,"apduCount":0,"recentCmds":["mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=2","mt=0,gid=01,oid=00,len=3","mt=0,gid=01,oid=00,len=6","mt=1,gid=02,oid=01,len=2","mt=1,gid=02,oid=01,len=2","mt=0,gid=01,oid=00,len=3","mt=1,gid=00,oid=03,len=2","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=09,len=1","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=4","mt=1,gid=00,oid=02,len=16","mt=1,gid=00,oid=02,len=5","mt=1,gid=0f,oid=21,len=0","mt=1,gid=01,oid=03,len=17","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=01,len=26","mt=1,gid=01,oid=03,len=17","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=01,len=26","mt=1,gid=01,oid=03,len=17","mt=1,gid=01,oid=06,len=1","mt=1,gid=01,oid=03,len=17"]}}
+
+--- Bluetooth ---
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: XX:XX:XX:XX:00:00
+  name: Galaxy S25 Ultra
+  time since enabled: 2572h 41m 13.840174s
+
+Enable log:
+  08-12 09:08:05.333 	Package [android] requested to [Enable]. 	Reason is SYSTEM_BOOT
+
+Bluetooth crashed 0 times
+
+Ble app registered: {android, com.samsung.android.mcfserver, com.samsung.android.beaconmanager}
+
+BluetoothManagerService:
+  mEnable:true
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[ ]: a2dp_adjust_sbc_bitpool
+	[ ]: a2dp_cancel_acceptor_alarm_for_avdt_init
+	[ ]: a2dp_delay_disconnect
+	[■]: a2dp_delay_report_in_dumpsys
+Failed to write while dumping service bluetooth_manager: Broken pipe
+--- Wi-Fi & WLAN ping ---
+Wifi is enabled
+Wifi scanning is only available when wifi is enabled
+==== Primary ClientModeManager instance ====
+Wifi is connected to "Netcore_0A9A"
+WifiInfo: SSID: "Netcore_0A9A", BSSID: dc:fe:18:f5:0a:9a, MAC: <none>, IP: /192.168.1.100, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: 11n, RSSI: -40, Link speed: 72Mbps, Tx Link speed: 72Mbps, Max Supported Tx Link speed: 72Mbps, Rx Link speed: 72Mbps, Max Supported Rx Link speed: 72Mbps, Frequency: 2412MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"Netcore_0A9A"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+successfulTxPackets: 1409
+successfulTxPacketsPerSecond: 4.442830046331393E-6
+retriedTxPackets: 0
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+lostTxPacketsPerSecond: 0.0
+successfulRxPackets: 1676
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=1.27 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.961 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=1.01 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2004ms
+rtt min/avg/max/mdev = 0.961/1.082/1.271/0.135 ms
+--- Pure Cellular (Wi-Fi OFF -> ccmni1 -> ping 223.5.5.5) ---
+Wifi is disabled
+Wifi scanning is only available when wifi is enabled
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.488 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.457 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.379 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.266 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3075ms
+rtt min/avg/max/mdev = 0.266/0.397/0.488/0.087 ms
+--- Crash & Top Logcat Errors ---
+10089 SystemServiceRegistry:
+6386 gs.intelligence:
+1427 SQLiteDatabase:
+1118 ActivityManager:
+ 836 SupplicantStaIfaceHalAidlImpl:
+ 827 SatelliteAppTracker:
+ 557 [SS]BattUtils:
+ 529 SQLiteLog:
+ 507 AppOpService:
+ 477 TransferredSimInfoRepository:
+ 418 SQLiteOpenHelper:
+ 352 system_server:
+ 322 AconfigFlags:
+ 285 vold-log:
+ 273 ashmem
+ 264 SQLiteConnection:
+ 261 .app.sketchbook:
+ 246 HBD
+ 225 WifiConnectivityMonitor.NetworkStatsAnalyzer:
+ 178 PhoneRestrictionPolicy:
+Camera packages: package:com.samsung.android.vtcamerasettings
+package:com.samsung.android.cameraxservice
+package:com.sec.android.app.camera
+package:com.samsung.android.app.camera.sticker.facearavatar.preload
+package:com.samsung.android.camerasdkservice

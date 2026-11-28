@@ -1,70 +1,117 @@
 {
   "cpufreq": {
     "available-governors": [
-      "schedutil"
+      "sugov_ext",
+      "schedutil",
+      "performance",
+      "powersave"
     ],
-    "driver": "cpufreq-dt",
-    "governor": "schedutil",
+    "bogo-mips": "26.00",
+    "driver": "mt-cpufreq",
+    "governor": "sugov_ext",
     "package-per-cluster": false,
     "policies": [
       {
         "available-frequencies": [
+          2000000,
+          1900000,
+          1800000,
+          1700000,
+          1600000,
+          1500000,
+          1400000,
           1300000,
-          1274000,
-          1248000,
-          1222000,
-          1196000,
-          1170000,
-          1144000,
-          1118000,
-          1092000,
-          1066000,
-          1040000,
-          1014000,
-          988000,
-          962000,
-          936000,
-          910000,
-          884000,
-          858000,
-          832000,
-          806000,
-          780000,
-          754000,
-          728000,
-          702000,
-          676000,
-          650000,
-          624000,
-          598000,
-          572000,
-          546000,
-          520000,
-          494000,
-          468000,
-          442000,
-          416000,
-          390000,
-          364000,
-          338000,
-          312000,
-          286000,
-          260000
+          1200000,
+          1100000,
+          1000000,
+          900000,
+          800000,
+          700000,
+          600000,
+          500000
         ],
-        "capacity": 766,
+        "capacity": 512,
         "cpus": [
           0,
           1,
           2,
           3
         ],
-        "cur-freq": 286000,
+        "cur-freq": 900000,
         "implementer": "0x41",
-        "max-freq": 1300000,
-        "min-freq": 260000,
+        "max-freq": 2000000,
+        "midr": "0x00000000410fd811",
+        "min-freq": 500000,
+        "part": "0xd81",
         "policy": 0,
         "revidr": "0x0000000000000000",
-        "revision": 0,
+        "revision": 1,
+        "variant": 0
+      },
+      {
+        "available-frequencies": [
+          2850000,
+          2700000,
+          2550000,
+          2400000,
+          2250000,
+          2100000,
+          1950000,
+          1800000,
+          1650000,
+          1500000,
+          1350000,
+          1200000,
+          1050000,
+          900000
+        ],
+        "capacity": 860,
+        "cpus": [
+          4,
+          5,
+          6
+        ],
+        "cur-freq": 1350000,
+        "implementer": "0x41",
+        "max-freq": 2850000,
+        "midr": "0x00000000410fd821",
+        "min-freq": 900000,
+        "part": "0xd82",
+        "policy": 4,
+        "revidr": "0x0000000000000000",
+        "revision": 1,
+        "variant": 0
+      },
+      {
+        "available-frequencies": [
+          3400000,
+          3250000,
+          3100000,
+          2950000,
+          2800000,
+          2600000,
+          2400000,
+          2200000,
+          2000000,
+          1800000,
+          1600000,
+          1400000,
+          1200000,
+          1000000
+        ],
+        "capacity": 1024,
+        "cpus": [
+          7
+        ],
+        "cur-freq": 1600000,
+        "implementer": "0x41",
+        "max-freq": 3400000,
+        "midr": "0x00000000410fd821",
+        "min-freq": 1000000,
+        "part": "0xd82",
+        "policy": 7,
+        "revidr": "0x0000000000000000",
+        "revision": 1,
         "variant": 0
       }
     ],
@@ -75,7 +122,6 @@
     "cdh_redirect",
     "device_info",
     "input_identity",
-    "kernelsu",
     "virtio_media"
   ],
   "input": {
@@ -604,6 +650,13 @@
         "jitter-mc": 140,
         "type": "vtskin6"
       }
+    ]
+  },
+  "display": {
+    "refresh-rates": [
+      60,
+      90,
+      120
     ]
   }
 }

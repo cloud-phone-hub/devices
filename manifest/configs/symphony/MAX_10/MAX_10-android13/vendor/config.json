@@ -1,9 +1,12 @@
 {
   "build-prop-sets": {
+    "debug.stagefright.c2inputsurface": "-1",
     "gsm.version.baseband": "4G_MODEM_22B_W24.24.7_P0.2",
+    "gsm.version.ril-impl": "sprd-ril",
     "persist.radio.multisim.config": "dsds",
     "ro.bionic.2nd_arch": "",
     "ro.bionic.2nd_cpu_variant": "",
+    "ro.camera.enableLazyHal": "false",
     "ro.hardware.egl": "mesa",
     "ro.hardware.gralloc": "minigbm",
     "ro.hardware.hwcomposer": "unisoc",
@@ -135,6 +138,7 @@
   ],
   "lib64-backfills": [],
   "selinux-labels": {
+    "bin/cph_max10_setup.sh": "u:object_r:vendor_file:s0",
     "lib64/egl/libEGL_mesa.so": "u:object_r:same_process_hal_file:s0",
     "lib64/egl/libGLESv1_CM_mesa.so": "u:object_r:same_process_hal_file:s0",
     "lib64/egl/libGLESv2_mesa.so": "u:object_r:same_process_hal_file:s0"

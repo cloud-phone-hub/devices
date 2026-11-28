@@ -691,7 +691,13 @@ private:
     if (!initialized_ || eventQueue_ == nullptr || events.empty()) {
       return false;
     }
-    constexpr int64_t kWriteTimeoutNs = 20'000'000;
+    // 当消费者（如旧代 system_server 崩溃重启期间）未消费导致 FMQ 满时，
+    // 绝不可在持有 lock_ 状态下阻塞睡满 20ms，否则高频采样会使 waitNs <= 0 连续不放锁，
+    // 饿死新 system_server 的 initialize() Binder 线程触发 65s Watchdog 死循环。
+    if (eventQueue_->availableToWrite() < events.size()) {
+      return false;
+    }
+    constexpr int64_t kWriteTimeoutNs = 5'000'000;
     return eventQueue_->writeBlocking(
         events.data(), events.size(),
         static_cast<uint32_t>(ISensors::EVENT_QUEUE_FLAG_BITS_EVENTS_READ),
@@ -721,6 +727,10 @@ private:
               : eventModel_.nextWaitNs(bootTimeNanos());
       if (waitNs > 0) {
         eventCondition_.wait_for(lock, std::chrono::nanoseconds(waitNs));
+      } else {
+        // 追赶采样点时短暂让出互斥锁，保证 Binder 主线程 initialize/activate 不被饿死。
+        lock.unlock();
+        lock.lock();
       }
       if (stopEventThread_) {
         break;
@@ -738,7 +748,9 @@ private:
       for (const auto &sample : samples) {
         events.push_back(toAidlEvent(sample));
       }
-      static_cast<void>(writeEventsLocked(events));
+      if (!writeEventsLocked(events)) {
+        eventCondition_.wait_for(lock, std::chrono::milliseconds(5));
+      }
     }
   }
 

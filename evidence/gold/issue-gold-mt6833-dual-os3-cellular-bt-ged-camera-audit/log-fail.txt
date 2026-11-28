@@ -1,0 +1,186 @@
+=== [PRE-FIX AUDIT] gold_15-OS3.0.10.0.VNQCNXM ===
+getenforce: Enforcing
+ro.build.version.incremental: OS3.0.10.0.VNQCNXM
+persist.security.adbinput: 
+--- restarting services ---
+restarting=0
+--- lsmod (check kernelsu) ---
+Module                  Size  Used by
+zram                   49152  2 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        73728  1 
+kernelsu              200704  0 
+cdh_redirect          155648  0 
+--- Idle CPU top ---
+Tasks: 433 total,   1 running, 432 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7460792K used,   299932K free,     7188K buffers
+ Swap:  6291452K total,   251264K used,  6040188K free,  5218512K cached
+800%cpu   0%user   0%nice  14%sys 782%idle   0%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+10289 shell        20   0  10G 5.2M 4.4M R  7.1   0.0   0:00.02 top -b -n 1
+   10 root         20   0    0    0    0 I  3.5   0.0   0:03.95 [kworker/u16:0-events_unbound]
+10290 shell        20   0  10G 4.6M 4.2M S  0.0   0.0   0:00.00 head -n 20
+10287 shell        20   0  10G 3.5M 3.0M S  0.0   0.0   0:00.00 sh -c top -b -n 1 | head -n 20
+10274 root         20   0  10G 4.8M 4.4M S  0.0   0.0   0:00.00 sleep 2
+10244 root         20   0  10G 4.8M 4.3M S  0.0   0.0   0:00.00 sleep 30
+ 9849 system       20   0  14G 135M  78M S  0.0   1.7   0:00.07 com.miui.wmsvc
+ 9673 radio        20   0  14G 132M  75M S  0.0   1.7   0:00.04 com.miui.vsimcore
+ 9479 system       20   0  14G 146M  86M S  0.0   1.9   0:00.13 com.miui.misightservice
+ 9415 u0_a177      20   0  15G 220M 157M S  0.0   2.9   0:00.22 com.miui.voiceassist
+ 9371 u0_a162      20   0  14G 135M  79M S  0.0   1.7   0:00.06 com.xiaomi.security.onetrack
+ 9308 root         20   0  11G  12M  11M S  0.0   0.1   0:00.03 misight
+ 9305 u0_a116      20   0  15G 170M 110M S  0.0   2.2   0:00.17 com.xiaomi.aicr:cognitionService
+ 9295 u0_a167      20   0  14G 148M  88M S  0.0   1.9   0:00.16 com.unionpay.tsmservice.mi
+ 9267 u0_a177      20   0  15G 170M 111M S  0.0   2.2   0:00.08 com.miui.voiceassist:voice_trigger
+--- Memory & ZRAM ---
+MemTotal:        7760724 kB
+MemFree:          304452 kB
+MemAvailable:    5095400 kB
+SwapTotal:       6291452 kB
+SwapFree:        6040188 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		251264		-2
+--- Battery ---
+Current Battery Service state:
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 4961
+  status: 5
+  health: 2
+  present: true
+  level: 100
+  scale: 100
+  voltage: 4383
+  temperature: 350
+  technology: Li-poly
+  Charging state: 0
+  Charging policy: 0
+MiuiBatteryService first usage time:
+  mSetBatteryUsageTimeCount=0
+  mNtpTime=-1
+  mParseNtpTime=
+--- NFC Check (CN variant has NO physical NFC) ---
+no_nfc_feature
+Service nfc: not found
+--- Bluetooth Enable & Crash Check ---
+  enabled: false
+  state: OFF
+Bluetooth crashed 0 times
+--- Wi-Fi & Wi-Fi Internet Ping ---
+Wifi is enabled
+Wifi scanning is always available
+==== Primary ClientModeManager instance ====
+Wifi is connected to "Mercure-14F-WiFi-AD"
+WifiInfo: SSID: "Mercure-14F-WiFi-AD", BSSID: 78:8a:20:09:3f:46, MAC: <none>, IP: /192.168.20.100, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: 11ac, RSSI: -39, Link speed: 433Mbps, Tx Link speed: 433Mbps, Max Supported Tx Link speed: 433Mbps, Rx Link speed: 433Mbps, Max Supported Rx Link speed: 433Mbps, Frequency: 5180MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"Mercure-14F-WiFi-AD"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+successfulTxPackets: 5334
+successfulTxPacketsPerSecond: 0.014377466320269271
+retriedTxPackets: 0
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+lostTxPacketsPerSecond: 0.0
+successfulRxPackets: 6214
+successfulRxPacketsPerSecond: 0.016915748046503254
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.545 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.311 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.558 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2042ms
+rtt min/avg/max/mdev = 0.311/0.471/0.558/0.114 ms
+--- Pure Cellular (Wi-Fi OFF -> ccmni1 -> ping 223.5.5.5) ---
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+16: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000
+    inet 192.168.20.100/24 brd 192.168.20.255 scope global wlan0
+       valid_lft forever preferred_lft forever
+20: ccmni1: <BROADCAST,NOARP,UP,LOWER_UP> mtu 1400 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+local 100.64.155.15 dev ccmni1 table local proto kernel scope host src 100.64.155.15 
+broadcast 100.64.155.255 dev ccmni1 table local proto kernel scope link src 100.64.155.15 
+local fe80::6817:6cff:feaa:f453 dev ccmni1 table local proto kernel metric 0 pref medium
+multicast ff00::/8 dev ccmni1 table local proto kernel metric 256 pref medium
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.986 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.598 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.499 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2028ms
+rtt min/avg/max/mdev = 0.499/0.694/0.986/0.211 ms
+--- Logcat Errors Summary ---
+11-27 20:10:43.380   684   684 E GED     : [GE]vendor/mediatek/proprietary/hardware/gpu_ext/ged/lib/ged_ge.cpp:30cannot open ged_bridge, please check permission for /proc/ged
+11-27 20:10:43.380   684   684 E GED     : [GE]vendor/mediatek/proprietary/hardware/gpu_ext/ged/lib/ged_ge.cpp:78ged_bridge is not init
+11-27 20:10:43.380   684   684 E GED     : failed to open /proc/ged
+11-27 20:10:43.380   684   684 E GED     : [GE]vendor/mediatek/proprietary/hardware/gpu_ext/ged/lib/ged_ge.cpp:30cannot open ged_bridge, please check permission for /proc/ged
+11-27 20:10:43.380   684   684 E GED     : [GE]vendor/mediatek/proprietary/hardware/gpu_ext/ged/lib/ged_ge.cpp:78ged_bridge is not init
+11-27 20:10:43.380   684   684 E HwcComposer: presentOrValidateDisplay 0 presentFence:-1
+11-27 20:10:43.380   684   684 E surfaceflinger: [onDequeue]: ged dequeue fail
+11-27 20:10:43.384   684   684 E surfaceflinger: [onQueue]: ged queue fail: size:1lu
+11-27 20:10:43.384   684   684 E surfaceflinger: [onAcquire]: ged acquire fail
+11-27 20:10:43.429  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:43.530  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:43.632  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:43.734  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:43.835  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:43.936  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.037  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.138  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.239  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.328  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!c22MAW3T0MDbx/qjvgGcm3cdzHKMs3tHhbtJySP9SLjsMmbzQrnR7oY1rq1ZkAInkKQEtgDlCJxdMka0KofjpD8yjxkNIMmqYzqxm56AnjU=^&#
+11-27 20:10:44.329  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!dQHuyojXSefkj/42onGQrIULqFplrlmZZJcX9OrdAdNm58EhQwBPuP13ZoAObAZ/9/FHLpRN8pjAMvsDbvo5wJQXrUG3jdCIv0ZB6blEKkDqJ1SBzBS2bKXcMLBqOdp1^&#
+11-27 20:10:44.329  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!oXB1kRmbc+kHYT5fpTWliItK+acSM3ajB1PqqPei/S2geK4jQnk3PYQqwrYykLaA2SZprrXBkX9P/u7XXdbIdhupeQxzJnDtijxrA9zDVKc=^&#
+11-27 20:10:44.341  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.399   684   684 E HwcComposer: presentOrValidateDisplay 0 presentFence:-1
+11-27 20:10:44.399   684   684 E surfaceflinger: [onDequeue]: ged dequeue fail
+11-27 20:10:44.402   684   684 E surfaceflinger: [onQueue]: ged queue fail: size:1lu
+11-27 20:10:44.402   684   684 E surfaceflinger: [onAcquire]: ged acquire fail
+11-27 20:10:44.441  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.541  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.642  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.742  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.844  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:44.946  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.046  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.149  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.251  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.338  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!c22MAW3T0MDbx/qjvgGcm3cdzHKMs3tHhbtJySP9SLjsMmbzQrnR7oY1rq1ZkAInkKQEtgDlCJxdMka0KofjpD8yjxkNIMmqYzqxm56AnjU=^&#
+11-27 20:10:45.338  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!dQHuyojXSefkj/42onGQrIULqFplrlmZZJcX9OrdAdNm58EhQwBPuP13ZoAObAZ/9/FHLpRN8pjAMvsDbvo5wJQXrUG3jdCIv0ZB6blEKkDqJ1SBzBS2bKXcMLBqOdp1^&#
+11-27 20:10:45.339  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!oXB1kRmbc+kHYT5fpTWliItK+acSM3ajB1PqqPei/S2geK4jQnk3PYQqwrYykLaA2SZprrXBkX9P/u7XXdbIdhupeQxzJnDtijxrA9zDVKc=^&#
+11-27 20:10:45.351  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.452  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.553  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.654  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.755  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.855  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:45.956  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.003   684   697 E GED     : failed to open /proc/ged
+11-27 20:10:46.003   684   697 E GED     : [GE]vendor/mediatek/proprietary/hardware/gpu_ext/ged/lib/ged_ge.cpp:30cannot open ged_bridge, please check permission for /proc/ged
+11-27 20:10:46.003   684   697 E GED     : [GE]vendor/mediatek/proprietary/hardware/gpu_ext/ged/lib/ged_ge.cpp:78ged_bridge is not init
+11-27 20:10:46.058  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.158  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.259  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.342  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!c22MAW3T0MDbx/qjvgGcm3cdzHKMs3tHhbtJySP9SLjsMmbzQrnR7oY1rq1ZkAInkKQEtgDlCJxdMka0KofjpD8yjxkNIMmqYzqxm56AnjU=^&#
+11-27 20:10:46.342  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!dQHuyojXSefkj/42onGQrIULqFplrlmZZJcX9OrdAdNm58EhQwBPuP13ZoAObAZ/9/FHLpRN8pjAMvsDbvo5wJQXrUG3jdCIv0ZB6blEKkDqJ1SBzBS2bKXcMLBqOdp1^&#
+11-27 20:10:46.342  3438  3529 E ##XLogger##: #&^V2HaVJT/r8bSYtdOePwawpvqUEe04zK9pP/Ggg2F5PE347fyD1B196txE+2lUc3I8mtNTqOEi3kphG+20H3LqfordQfA0L03K8FghIsxrvzRIfhF9y2+0FbIJxKkNXBwhTrfT3VF09XEvYueWgiQCyNxAnNSziD/b0+P08Fd0cM=!!oXB1kRmbc+kHYT5fpTWliItK+acSM3ajB1PqqPei/S2geK4jQnk3PYQqwrYykLaA2SZprrXBkX9P/u7XXdbIdhupeQxzJnDtijxrA9zDVKc=^&#
+11-27 20:10:46.360  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.461  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.562  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.663  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.764  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.
+11-27 20:10:46.865  3078  3078 E ShadeWindowBlurController: view root not valid, try to update later.

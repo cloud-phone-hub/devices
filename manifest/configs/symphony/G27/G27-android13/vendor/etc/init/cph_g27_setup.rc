@@ -1,0 +1,30 @@
+# CDH setup for Symphony G27 (symphony/G27): 6 GiB ZRAM + OOBE skip + set-dcw stub
+service set-dcw /system/bin/true
+    class main
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_g27_zram /system/bin/sh /vendor/bin/cph_g27_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_g27_oobe /system/bin/sh /vendor/bin/cph_g27_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    start cph_g27_zram
+
+on property:sys.user.0.ce_available=true
+    start cph_g27_oobe

@@ -1,0 +1,289 @@
+4036eb0b1cb0af21905eea62907b047f3bdeff1fc794176f0354f9bfbef34352  /Volumes/work/cloud-phone-hub/out/devices/dist/symphony/G27/14-TP1A.220624.014-20240929/patch.img
+1bb4b95da7f54bf238a1708f74dcd861584802913ecac995205b5f0a2f8c5d7b  /Volumes/work/cloud-phone-hub/out/devices/dist/symphony/G27/14-TP1A.220624.014-20240929/vda.img
+=== 1. SYSTEM, MEMORY, ZRAM, BATTERY & BLUETOOTH ===
+enforce=Enforcing
+lazyHal=false
+c2input=-1
+model=G27
+market=Symphony G27
+baseband=4G_MODEM_22B_W24.24.7_P0.2,4G_MODEM_22B_W24.24.7_P0.2
+ril=sprd-ril
+provisioned=1
+setup=1
+Module                  Size  Used by
+zram                   45056  2 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         90112  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        86016  0 
+cdh_redirect          155648  0 
+restarting=0
+Service media.player: found
+Physical size: 720x1612
+Physical density: 280
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		335616		10
+MemTotal:        2889724 kB
+MemFree:          302796 kB
+MemAvailable:    1806684 kB
+Buffers:           34708 kB
+Cached:          1735284 kB
+SwapCached:         3600 kB
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 4213600
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4384
+  temperature: 310
+  technology: Li-poly
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: DA:4C:10:DE:00:00
+  name: Symphony G27
+
+Enable log:
+  09-29 17:00:15.070  Enabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:18.480  Enabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:21.757 Disabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:22.712  Enabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:25.013 Disabled  due to APPLICATION_REQUEST by android
+
+Bluetooth crashed 0 times
+
+0 BLE apps registered
+
+BluetoothManagerService:
+  mEnable:false
+  mQuietEnable:false
+  mEnableExternal:false
+  mQuietEnableExternal:false
+
+Bluetooth Service not connected
+no_nfc_feature_ok
+=== 2. SCREENSHOTS: HOME & ABOUT PHONE ===
+Starting: Intent { act=android.settings.DEVICE_INFO_SETTINGS }
+=== 3. WIFI & PURE CELLULAR ccmni1 ===
+Wifi is enabled
+Wifi scanning is only available when wifi is enabled
+==== Primary ClientModeManager instance ====
+Wifi is not connected
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  70:72:3c:1d:90:b8       5180        -82             11.244    5G-MiFi-90B8                      [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  70:a8:e3:59:dd:0f       5805        -75             11.244    ChinaNet-KVK7-5G                  [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  70:a8:e3:59:dd:0e       2437        -75             11.244    ChinaNet-KVK7                     [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  ec:8a:4c:31:2c:de       2437        -71             11.244    CU_mvrv                           [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  dc:fe:18:f2:86:a2       2462        -42             11.244    Netcore_86A2                      [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  dc:fe:18:f2:86:a3       5240        -46             11.244    Netcore_86A2_5G                   [ESS]
+  dc:fe:18:06:c3:92       5805        -50             11.244    7#1001-WiFi                       [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+  88:28:b3:9d:09:0c       5765        -61             11.244    Room_1004_WiFi6                   [WPA2-PSK-CCMP][RSN-PSK-CCMP][ESS]
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.248 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.182 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.412 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2036ms
+rtt min/avg/max/mdev = 0.182/0.280/0.412/0.098 ms
+--- Pure Cellular (svc wifi disable) ---
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.138 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.490 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.146 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.195 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 68227591792ms
+rtt min/avg/max/mdev = 0.138/0.242/0.490/0.145 ms
+=== 4. NATIVE CAMERA (DreamCamera2) REAR / FRONT / VIDEO / V4L2 DECODER / CDCM_PAUSE ===
+Starting: Intent { cmp=com.android.camera2/com.android.camera.CameraLauncher }
+rear_active_status: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":53,"framesDropped":0}
+
+--- After rear shutter ---
+total 16
+-rwxrwx--- 1 u0_a180 media_rw 12656 2026-11-28 09:08 IMG_20261128_090821.jpg
+--- After front shutter ---
+total 28
+-rwxrwx--- 1 u0_a180 media_rw 12656 2026-11-28 09:08 IMG_20261128_090821.jpg
+-rwxrwx--- 1 u0_a180 media_rw  8602 2026-11-28 09:08 IMG_20261128_090828.jpg
+Starting: Intent { act=android.media.action.VIDEO_CAMERA pkg=com.android.camera2 }
+--- After video stop ---
+total 232
+-rwxrwx--- 2 u0_a180 media_rw 199304 2026-11-28 09:08 .pending-1796432921-VID_20261128_090841.mp4
+-rwxrwx--- 1 u0_a180 media_rw  12656 2026-11-28 09:08 IMG_20261128_090821.jpg
+-rwxrwx--- 1 u0_a180 media_rw   8602 2026-11-28 09:08 IMG_20261128_090828.jpg
+MP4_FILE=
+=== 5. CDCM_PAUSE, IDLE CPU & CRASH CHECK ===
+pause_sample_1: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":257,"framesDropped":0}
+
+pause_sample_2: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":257,"framesDropped":0}
+
+Tasks: 300 total,   3 running, 297 sleeping,   0 stopped,   0 zombie
+  Mem:  2889724K total,  2625520K used,   264204K free,    45640K buffers
+ Swap:  6291452K total,   406528K used,  5884924K free,  1611156K cached
+800%cpu  15%user  15%nice  15%sys 746%idle   8%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  866 u0_a165      20   0 8.4G 178M 122M S 11.5   6.2   0:42.10 com.android.systemui
+  469 system       -3   0 2.2G 5.6M 5.2M S  7.6   0.2   0:02.56 android.hardware.graphics.composer@2.4-service
+  189 logd         30  10 2.1G 5.1M 4.2M S  7.6   0.1   0:06.04 logd
+10383 u0_a128      20   0 7.3G  96M  64M S  3.8   3.3   0:00.09 com.google.android.apps.turbo:aab
+ 1255 u0_a160       0 -20 7.8G 168M 111M S  3.8   5.9   0:06.32 com.android.launcher3
+   41 root         20   0    0    0    0 S  3.8   0.0   0:00.09 [ksoftirqd/3]
+   14 root         -2   0    0    0    0 I  3.8   0.0   0:00.32 [rcu_preempt]
+13327 shell        20   0 2.0G 4.5M 3.7M S  0.0   0.1   0:00.00 head -n 20
+13325 shell        20   0 2.0G 5.3M 4.3M R  0.0   0.1   0:00.01 top -b -n 1
+13320 shell        20   0 2.0G 3.5M 2.9M S  0.0   0.1   0:00.00 sh -c top -b -n 1 | head -n 20
+13278 root         20   0 2.1G 4.4M 3.7M S  0.0   0.1   0:00.00 sleep 2
+13273 root         20   0 2.1G 4.4M 3.7M S  0.0   0.1   0:00.00 sleep 2
+12788 u0_a118      20   0 7.6G 106M  79M S  0.0   3.7   0:00.14 com.google.android.apps.nbu.files
+12787 root         20   0 2.1G 4.4M 3.7M S  0.0   0.1   0:00.00 sleep 30
+12374 u0_a70       20   0 7.4G 102M  65M S  0.0   3.6   0:00.22 android.process.acore
+--- Non-Chrome crash check ---
+09-29 17:00:19.867  5173  5232 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+09-29 17:00:19.867  5173  5232 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+09-29 17:00:27.486  8770  8808 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+09-29 17:00:27.486  8770  8808 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+09-29 17:01:00.161  9591  9613 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+09-29 17:01:00.161  9591  9613 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+11-28 09:08:12.586 11045 11084 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+11-28 09:08:12.586 11045 11084 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+11-28 09:08:35.304 12496 12530 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+11-28 09:08:35.304 12496 12530 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+11-28 09:08:36.360 12561 12582 E AndroidRuntime: FATAL EXCEPTION: Thread-2
+11-28 09:08:36.360 12561 12582 E AndroidRuntime: java.lang.RuntimeException: Starting in 64-bit mode requires the 64-bit native library. If the device is 64-bit only, see alternatives here: https://crbug.com/1303857#c7.
+=== 6. BLUETOOTH ENABLE & CHECK WHY BOOT DISABLED IT ===
+/vendor/etc/init/android.hardware.bluetooth@1.1-service.btlinux.rc:1:service btlinux-1.1 /vendor/bin/hw/android.hardware.bluetooth@1.1-service.btlinux
+/vendor/etc/init/android.hardware.bluetooth@1.1-service.btlinux.rc:3:    user bluetooth
+/vendor/etc/init/android.hardware.bluetooth@1.1-service.btlinux.rc:4:    group bluetooth net_admin net_bt_admin system
+/vendor/etc/init/android.hardware.bluetooth@1.1-service.btlinux.rc:6:    seclabel u:r:hal_bluetooth_default:s0
+/vendor/etc/init/android.hardware.bluetooth@1.1-service.btlinux.rc:7:    interface android.hardware.bluetooth@1.0::IBluetoothHci default
+/vendor/etc/init/android.hardware.bluetooth@1.1-service.btlinux.rc:8:    interface android.hardware.bluetooth@1.1::IBluetoothHci default
+BluetoothShellCommand: Exec enable
+enable: Success
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: DA:4C:10:DE:00:00
+  name: Symphony G27
+  time since enabled: 00:00:04.054
+
+Enable log:
+  09-29 17:00:15.070  Enabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:18.480  Enabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:21.757 Disabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:22.712  Enabled  due to APPLICATION_REQUEST by android
+  09-29 17:00:25.013 Disabled  due to APPLICATION_REQUEST by android
+  11-28 09:09:34.881  Enabled  due to APPLICATION_REQUEST by android
+
+Bluetooth crashed 0 times
+
+0 BLE apps registered
+
+BluetoothManagerService:
+  mEnable:true
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+
+
+=== 7. PULL FINALIZED MP4 & VERIFY V4L2 HARDWARE DECODER ===
+total 256
+-rwxrwx--- 1 u0_a180 media_rw  12656 2026-11-28 09:08 IMG_20261128_090821.jpg
+-rwxrwx--- 1 u0_a180 media_rw   8602 2026-11-28 09:08 IMG_20261128_090828.jpg
+-rwxrwx--- 2 u0_a180 media_rw 226457 2026-11-28 09:08 VID_20261128_090845.mp4
+MP4_FILE=/sdcard/DCIM/Camera/VID_20261128_090845.mp4
+[STREAM]
+index=0
+codec_name=h264
+codec_long_name=H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10
+profile=Constrained Baseline
+codec_type=video
+codec_tag_string=avc1
+codec_tag=0x31637661
+mime_codec_string=avc1.42c029
+width=1920
+height=1080
+coded_width=1920
+coded_height=1080
+has_b_frames=0
+sample_aspect_ratio=N/A
+display_aspect_ratio=N/A
+pix_fmt=yuvj420p
+level=41
+color_range=pc
+color_space=bt709
+color_transfer=iec61966-2-1
+color_primaries=bt709
+chroma_location=left
+field_order=progressive
+is_avc=true
+nal_length_size=4
+id=0x1
+r_frame_rate=30/1
+avg_frame_rate=227500/7571
+time_base=1/90000
+start_pts=0
+start_time=0.000000
+duration_ts=272555
+duration=3.028389
+bit_rate=589686
+MEDIA_ID=
+Starting: Intent { act=android.intent.action.VIEW dat=content://media/... typ=video/mp4 cmp=com.google.android.apps.photosgo/.oneup.ExternalOneUpActivity }
+--- V4L2Decoder logs ---
+11-28 09:09:44.177   452 15042 I V4L2Decoder: Returned from mOutputCb for bitstreamId=132
+11-28 09:09:44.182   452 15042 I V4L2Decoder: QBUF to input queue, bitstreamId=155
+11-28 09:09:44.185   452 15042 I V4L2Decoder: QBUF to input queue, bitstreamId=156
+11-28 09:09:44.187   452 15042 I V4L2Decoder: QBUF to input queue, bitstreamId=157
+11-28 09:09:44.190   452 15042 I V4L2Decoder: QBUF to input queue, bitstreamId=158
+11-28 09:09:44.192   452 15042 I V4L2Decoder: QBUF to input queue, bitstreamId=159
+11-28 09:09:44.194   452 15042 I V4L2Decoder: QBUF to input queue, bitstreamId=160
+11-28 09:09:44.196   452 15042 I V4L2Decoder: QBUF to input queue, bitstreamId=161
+11-28 09:09:44.199   452 15042 I V4L2Decoder: QBUF to output queue, blockId=428, V4L2Id=23
+11-28 09:09:44.200   452 15042 I V4L2Decoder: DQBUF from input queue, v4l2Id=0 bitstreamId=155
+11-28 09:09:44.201   452 15042 I V4L2Decoder: DQBUF from input queue, v4l2Id=1 bitstreamId=156
+11-28 09:09:44.201   452 15042 I V4L2Decoder: DQBUF from input queue, v4l2Id=2 bitstreamId=157
+11-28 09:09:44.201   452 15042 I V4L2Decoder: DQBUF from input queue, v4l2Id=3 bitstreamId=158
+11-28 09:09:44.201   452 15042 I V4L2Decoder: DQBUF from input queue, v4l2Id=4 bitstreamId=159
+11-28 09:09:44.201   452 15042 I V4L2Decoder: DQBUF from input queue, v4l2Id=5 bitstreamId=160
+11-28 09:09:44.201   452 15042 I V4L2Decoder: DQBUF from input queue, v4l2Id=6 bitstreamId=161
+11-28 09:09:44.201   452 15042 I V4L2Decoder: DQBUF from output queue, bufferId=23, bitstreamId=133, bytesused=3110400, isLast=0
+11-28 09:09:44.215   452 15042 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:09:44.215   452 15042 I V4L2Decoder: Send output frame(bitstreamId=133) to client
+11-28 09:09:44.216   452 15042 I V4L2Decoder: Calling mOutputCb for bitstreamId=133
+11-28 09:09:44.224   452 15042 I V4L2Decoder: Returned from mOutputCb for bitstreamId=133
+11-28 09:09:44.228   452 15042 I V4L2Decoder: QBUF to output queue, blockId=414, V4L2Id=16
+11-28 09:09:44.229   452 15042 I V4L2Decoder: DQBUF from output queue, bufferId=16, bitstreamId=134, bytesused=3110400, isLast=0
+11-28 09:09:44.232   452 15042 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:09:44.233   452 15042 I V4L2Decoder: Send output frame(bitstreamId=134) to client
+11-28 09:09:44.233   452 15042 I V4L2Decoder: Calling mOutputCb for bitstreamId=134
+11-28 09:09:44.237   452 15042 I V4L2Decoder: Returned from mOutputCb for bitstreamId=134
+11-28 09:09:44.259   452 15042 I V4L2Decoder: QBUF to output queue, blockId=416, V4L2Id=17
+11-28 09:09:44.261   452 15042 I V4L2Decoder: DQBUF from output queue, bufferId=17, bitstreamId=135, bytesused=3110400, isLast=0
+11-28 09:09:44.268   452 15042 I V4L2Decoder: Copied USERPTR CAPTURE staging to YV12 graphic 1920x1080 format=NV12
+11-28 09:09:44.268   452 15042 I V4L2Decoder: Send output frame(bitstreamId=135) to client
+11-28 09:09:44.268   452 15042 I V4L2Decoder: Calling mOutputCb for bitstreamId=135
+11-28 09:09:44.273   452 15042 I V4L2Decoder: Returned from mOutputCb for bitstreamId=135
+11-28 09:09:44.291   452 15042 I V4L2Decoder: QBUF to output queue, blockId=394, V4L2Id=9
+11-28 09:09:44.293   452 15042 I V4L2Decoder: DQBUF from output queue, bufferId=9, bitstreamId=136, bytesused=3110400, isLast=0
+pause_after_video_1: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":257,"framesDropped":0}
+
+pause_after_video_2: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":257,"framesDropped":0}
+

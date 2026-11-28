@@ -1,0 +1,179 @@
+=== [1] Identity & System Health ===
+SELinux: Enforcing
+Linux localhost 5.15.178-android13-8-00009-g18a89f1307e2-ab13471816 #1 SMP PREEMPT Fri May 9 06:36:19 UTC 2025 aarch64 Toybox
+--- lsmod ---
+Module                  Size  Used by
+zram                   45056  2 
+zsmalloc               40960  1 zram
+virtio_console         36864  0 
+mac80211_hwsim         94208  0 
+mac80211              946176  1 mac80211_hwsim
+cfg80211              987136  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     20480  0 
+cdh_device_info        86016  0 
+cdh_redirect          155648  0 
+--- identity props ---
+ro.product.brand = TCL
+ro.product.manufacturer = TCL
+ro.product.model = TCL T614SP
+ro.product.device = Aster_Pro
+ro.product.name = Aster_Pro
+ro.product.publicname = TCL 60 SE NXTPAPER 5G
+ro.product.ui_style = TCL
+ro.product.system.model = TCL T614SP
+ro.product.system_ext.model = TCL T614SP
+ro.product.vendor.model = TCL T614SP
+ro.product.odm.model = TCL T614SP
+ro.tct.curef = T521D-2ALCA112
+ro.board.platform.cpu.type = MediaTek Dimensity 6300
+ro.soc.manufacturer = Mediatek
+ro.soc.model = MT6835V/ZA
+gsm.version.baseband = MOLY.NR17.R1.MP5.RC.MP.V1.7.P56
+ro.build.fingerprint = TCL/Aster_Pro/Aster_Pro:15/AP3A.240905.015.A2/5KFP:user/release-keys
+net.bt.name = TCL 60 SE NXTPAPER 5G
+debug.vendor.camera.ns = sphal
+--- check zero unknown in ro.product.* / fingerprint ---
+ZERO_UNKNOWN_VERIFIED
+--- swaps & mem & storage ---
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		5120		10
+MemTotal:        7760724 kB
+MemAvailable:    5183496 kB
+SwapTotal:       6291452 kB
+SwapFree:        6286076 kB
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-49 235G 2.9G  232G   2% /storage/emulated/0/Android/obb
+--- restarting services ---
+restarting=0
+--- nfc absence check ---
+no_nfc_feature (expected for TCL T614SP)
+=== [2] Battery & Bluetooth ===
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+  Max charging voltage: 0
+  Charge counter: 4385400
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4399
+  temperature: 310
+  technology: Li-ion
+  Charging state: 0
+  Charging policy: 0
+5200000
+4390000
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: DA:4C:10:DE:00:00
+  name: TCL 60 SE NXTPAPER 5G
+
+Enable log:
+  11-28 11:55:14.840  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:15.585  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:17.972  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:20.185  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:22.327  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:24.625  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:26.887  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:29.125  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:31.354  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:33.591  Enabled  due to APPLICATION_REQUEST by android
+  11-28 11:55:35.721  Enabled  due to APPLICATION_REQUEST by android
+
+Bluetooth crashed 0 times
+
+0 BLE apps registered
+
+BluetoothManagerService:
+  mEnable:false
+  mQuietEnable:false
+  mEnableExternal:true
+  mQuietEnableExternal:false
+=== [3] Wi-Fi & Pure Cellular (ccmni1) ===
+Wifi is enabled
+Wifi scanning is always available
+==== Primary ClientModeManager instance ====
+Wifi is connected to "Campus-B5-605"
+WifiInfo: SSID: "Campus-B5-605", BSSID: 00:24:14:96:ab:26, MAC: <none>, IP: /192.168.10.100, Security type: 0, Supplicant state: COMPLETED, Wi-Fi standard: legacy, RSSI: -52, Link speed: 54Mbps, Tx Link speed: 54Mbps, Max Supported Tx Link speed: 54Mbps, Rx Link speed: -1Mbps, Max Supported Rx Link speed: 54Mbps, Frequency: 5745MHz, Net ID: 0, Metered hint: false, score: 60, isUsable: true, CarrierMerged: false, SubscriptionId: -1, IsPrimary: 1, Trusted: true, Restricted: false, Ephemeral: false, OEM paid: false, OEM private: false, OSU AP: false, FQDN: <none>, Provider friendly name: <none>, Requesting package name: <none>"Campus-B5-605"openMLO Information: , Is TID-To-Link negotiation supported by the AP: false, AP MLD Address: <none>, AP MLO Link Id: <none>, AP MLO Affiliated links: <none>, Vendor Data: <none>
+successfulTxPackets: 10
+successfulTxPacketsPerSecond: 0.0
+retriedTxPackets: 0
+retriedTxPacketsPerSecond: 0.0
+lostTxPackets: 0
+lostTxPacketsPerSecond: 0.0
+successfulRxPackets: 10
+successfulRxPacketsPerSecond: 0.0
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  00:24:14:96:ab:27       5200        -49             16.035    eduroam-B5-753                    [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  3c:7c:3f:7f:c7:76       2462        -69             16.035    ASUS_AX86U_C7                     [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  e4:fa:c4:85:06:68       2462        -77             16.035    Archer_0668                       [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  00:24:14:96:ab:26       5745        -38              3.081    Campus-B5-605                     [ESS]
+  3c:7c:3f:7f:c7:77       5745        -80              3.115    ASUS_AX86U_C7_5G                  [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  70:a8:e3:4d:18:68       5180        -53             16.035    CU-Campus-fc1a_5G                 [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  28:6c:07:f4:12:90       2412        -70             16.035    Xiaomi_1290                       [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  d4:35:38:d7:33:dc       5785        -52             16.035    Dorm_5#604_5G                     [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  28:6c:07:f4:12:91       5220        -63             16.035    Xiaomi_1290_5G                    [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=31.6 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=19.1 ms
+
+--- 223.5.5.5 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 19.131/25.389/31.648/6.260 ms
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+100.64.155.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+224.0.0.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+default via 100.64.155.2 dev ccmni1 table ccmni1 proto static mtu 1400 
+100.64.155.0/24 dev ccmni1 table ccmni1 proto static scope link 
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+local 100.64.155.15 dev ccmni1 table local proto kernel scope host src 100.64.155.15 
+broadcast 100.64.155.255 dev ccmni1 table local proto kernel scope link src 100.64.155.15 
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1_local proto static metric 1024 pref medium
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1 proto kernel metric 256 pref medium
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1 proto static metric 1024 pref medium
+fe80::/64 dev ccmni1 table ccmni1 proto kernel metric 256 pref medium
+default via fe80::2 dev ccmni1 table ccmni1 proto ra metric 1024 expires 1786sec hoplimit 64 pref medium
+local 2408:8456:2adc:9031:21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+local fe80::21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+multicast ff00::/8 dev ccmni1 table local proto kernel metric 256 pref medium
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.402 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.200 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.257 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.541 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3055ms
+rtt min/avg/max/mdev = 0.200/0.350/0.541/0.132 ms
+=== [4] Camera & Codec2 V4L2 Summary ===
+-rw-r--r--@ 1 cuimingqiang  staff   107K Nov 28 11:55 /Volumes/work/cloud-phone-hub/devices/evidence/asterpro/issue-asterpro-mt6835-identity-cellular-bt-tclcamera-audit/front-photo.jpg
+-rw-r--r--@ 1 cuimingqiang  staff   250K Nov 28 11:55 /Volumes/work/cloud-phone-hub/devices/evidence/asterpro/issue-asterpro-mt6835-identity-cellular-bt-tclcamera-audit/rear-photo.jpg
+-rw-r--r--@ 1 cuimingqiang  staff   240K Nov 28 11:16 /Volumes/work/cloud-phone-hub/out/agent/tmp/asterpro-final/video-sample.mp4
+CDCM_PAUSE host framesSent verified frozen: 1511 -> 1511
+=== [5] Idle CPU ===
+Tasks: 406 total,   1 running, 405 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7516244K used,   244480K free,     4572K buffers
+ Swap:  6291452K total,    14848K used,  6276604K free,  5588724K cached
+800%cpu   8%user  19%nice   4%sys 765%idle   0%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 5652 u0_a69       20   0  17G 128M  68M S  7.6   1.6   0:00.18 com.google.android.documentsui
+ 4596 u0_a252      20   0  17G 131M  68M S  7.6   1.7   0:00.23 com.google.android.devicelockcontroller
+ 7653 shell        20   0  10G 5.3M 4.2M R  3.8   0.0   0:00.01 top -b -n 1
+ 4181 u0_a155      20   0  19G 292M 195M S  3.8   3.8   0:03.36 com.google.android.googlequicksearchbox:search
+ 3786 u0_a155      20   0  18G 220M 146M S  3.8   2.9   0:01.30 com.google.android.googlequicksearchbox:interactor
+ 3730 u0_a258      20   0  17G 160M  81M S  3.8   2.1   0:00.73 com.google.android.providers.media.module
+ 3106 u0_a148      20   0  18G 291M 191M S  3.8   3.8   0:14.36 com.google.android.gms.persistent
+  864 system       18  -2  23G 579M 450M S  3.8   7.6   0:40.50 system_server
+  660 system       -3   0  10G  11M  10M S  3.8   0.1   0:01.11 android.hardware.graphics.composer@2.4-service
+  600 bluetooth    20   0  10G 5.5M 4.7M S  3.8   0.0   0:00.04 android.hardware.bluetooth@1.1-service.btlinux

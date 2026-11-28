@@ -1,0 +1,9 @@
+# max10：Symphony MAX 10（`symphony/MAX_10` / Unisoc SC9863A `sp9863a` / GRF vendor=13，system=14，kernel 5.15）
+
+1 条机型条目：#364 记录 `symphony/MAX_10`（`14-TP1A.220624.014-20250212`，`lineage-20.0` + `kernel 5.15`）根治存量盘集 `SurfaceFlinger` `RenderEngine` 5s 循环崩溃、移除 `kernelsu.ko`、对齐 `6GB+128GB` `androidboot.ddrsize=6144M`、锁定 `ro.camera.enableLazyHal=false`、部署 64 位 `cdh-mediaserver` + 6 GiB ZRAM + `5000000 µAh` 未插电电池，并完成零崩溃稳态（`crash=0`、`788%idle`）、蓝牙、Wi-Fi、纯蜂窝 `ccmni1`、原生相机 `DreamCamera2` 真彩色拍照录像与 `V4L2Decoder` 硬解回放全维度实测验收。
+
+## 条目
+
+| # | 问题标识 | 说明 | 状态 |
+| :--- | :--- | :--- | :--- |
+| 364 | [issue-max10-sp9863a-ddr6g-gralloc-mediaserver64-camera-audit](issue-max10-sp9863a-ddr6g-gralloc-mediaserver64-camera-audit/solution.md) | `Symphony MAX 10 #1` 存量镜像卡在 `SurfaceFlinger` `RenderEngine` 5s `SIGABRT` 黑屏循环、残留 `kernelsu.ko`、`ddrsize=3072M` 与 `6GB+128GB` 错配、无 6GiB `zram0`、电池误配 `5000` 常插满电、32 位 `mediaserver` 未前置重定向且 `PriCamera` 因缺 `/data/vendor/watermark` 拍照 NPE 闪退。**改动**：更新 Android 13 HAL 与 EFI 引导载荷（移除 `kernelsu`、`androidboot.ddrsize=6144M`），前置 `cdh-mediaserver` 并屏蔽 `/system_ext/bin/{tool_service,sprd_networkcontrol,vendorcfgdeamon}`；`vendor/config.json` 设 `ro.camera.enableLazyHal=false`、`c2inputsurface=-1`、基带 `4G_MODEM_22B_W24.24.7_P0.2` 与 `sprd-ril`；对齐 `5000000 µAh` 未插电电池、`media_config.xml` `rank=512`、清空 `cdh_audio_placeholders.txt`，新增 `cph_max10_setup.{rc,sh}` 与 `/data/vendor/watermark`（`coredump_file`）授权重建发布盘集（`patch.img` `186bea471806`） | **已闭环**（2026-11-28，实例 1，`6GB+128GB`，`SELinux=Enforcing`）：`52.0s` 冷启直达 `720×1600 @ 320dpi` 桌面，无 `kernelsu`、`restarting=0`、`crash=0`、6GiB ZRAM、84% 未插电电池、静置 `788%idle`；BT 自动 `ON` 0 崩溃、Wi-Fi 与纯蜂窝 `ccmni1` `ping 223.5.5.5` 均 `0%` 丢包、无 NFC 零报错；`PriCamera` 前后摄真彩色预览拍照 `IMG_20250212_170029.jpg` / `IMG_20250212_170037.jpg` + 1080p H.264 `.mp4` 录像 + `V4L2Decoder` 硬解回放 + `CDCM_PAUSE` `framesSent` 冻结全通 |

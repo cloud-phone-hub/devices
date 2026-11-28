@@ -1,0 +1,33 @@
+# CDH setup for Ulefone Armor 28 Ultra (ulefone/GQ5011AF1): 6 GiB ZRAM + OOBE + Bluetooth ON
+service cph_gq5011af1_zram /system/bin/sh /vendor/bin/cph_gq5011af1_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_gq5011af1_oobe /system/bin/sh /vendor/bin/cph_gq5011af1_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_gq5011af1_bt /system/bin/sh /vendor/bin/cph_gq5011af1_setup.sh bt
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    start cph_gq5011af1_zram
+
+on property:sys.user.0.ce_available=true
+    start cph_gq5011af1_oobe
+
+on property:sys.boot_completed=1
+    start cph_gq5011af1_bt

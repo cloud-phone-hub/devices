@@ -196,6 +196,14 @@ static enum cdh_sphal_tier cdh_classify_sphal_lib(const char *buf)
 			return CDH_SPHAL_TIER_B;
 		return CDH_SPHAL_NONE;
 	}
+	/* TCL UI 原生相机 TctCamera 通过 sphal 命名空间 dlopen("/vendor/lib64/libtctcameraalgo.so")
+	 * 与 System.loadLibrary("tclbokeh")；仅当载体携带自编 TCL 相机兼容库且由 64 位进程调用时放行重定向。 */
+	if (!strcmp(buf, "/vendor/lib64/libtctcameraalgo.so") ||
+	    !strcmp(buf, "/vendor/lib64/libtclbokeh.so")) {
+		if (!in_compat_syscall() && cdh_maps_has_carrier_opencl(CDH_CARRIER_TCT_CAMERA_ALGO_64))
+			return CDH_SPHAL_TIER_B;
+		return CDH_SPHAL_NONE;
+	}
 
 	if (strncmp(buf, "/vendor/lib64/", 14) == 0) {
 		if (in_compat_syscall())

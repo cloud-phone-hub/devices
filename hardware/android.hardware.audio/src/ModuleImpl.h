@@ -161,7 +161,7 @@ class ModuleImpl : public BnModule {
     // MQModuleImpl 实例间共享（primary 写入、r_submix 读取），进程内单例。
     std::shared_ptr<cdh::audio::VirtualDac> mDac;
     std::shared_ptr<VdacStreamOut> mOutStream;
-    std::shared_ptr<VdacStreamIn> mInStream;
+    std::vector<std::shared_ptr<VdacStreamIn>> mInStreams;
 
     Role mRole = Role::Primary;
     int32_t mOutMixPortId = 1;

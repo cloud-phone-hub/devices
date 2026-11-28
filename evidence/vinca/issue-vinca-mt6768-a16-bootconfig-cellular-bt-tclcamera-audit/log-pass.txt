@@ -1,0 +1,216 @@
+=== [1] Identity & System Health ===
+SELinux: Enforcing
+Linux localhost 6.6.89-android15-8-gbe8d201b0d27-ab13762941-4k #1 SMP PREEMPT Thu Jul 10 06:35:14 UTC 2025 aarch64 Toybox
+--- lsmod ---
+Module                  Size  Used by
+zram                   49152  2 
+zsmalloc               45056  1 zram
+virtio_console         40960  0 
+mac80211_hwsim        114688  0 
+mac80211             1114112  1 mac80211_hwsim
+libarc4                16384  1 mac80211
+cfg80211             1138688  2 mac80211_hwsim,mac80211
+rfkill                 36864  1 cfg80211
+cdh_media              49152  0 
+cdh_input_identity     16384  0 
+cdh_device_info        81920  1 
+cdh_redirect          159744  0 
+--- identity props ---
+ro.product.brand = TCL
+ro.product.manufacturer = TCL
+ro.product.model = TCL 60 SE
+ro.product.device = Vinca
+ro.product.name = Vinca
+ro.product.publicname = TCL 60 SE
+ro.product.ui_style = TCL
+ro.product.system.model = TCL 60 SE
+ro.product.system_ext.model = TCL 60 SE
+ro.product.vendor.model = TCL 60 SE
+ro.product.odm.model = TCL 60 SE
+ro.tct.curef = T517D-2ALCA112
+ro.board.platform.cpu.type = MediaTek Helio G81
+ro.soc.manufacturer = Mediatek
+ro.soc.model = MT6768
+gsm.version.baseband = MOLY.LR12A.R3.MP.V390.P15
+ro.build.fingerprint = TCL/Vinca/Vinca:16/BP2A.250605.031.A3/CTA8:user/release-keys
+net.bt.name = TCL 60 SE
+debug.vendor.camera.ns = sphal
+vendor.sf.hwc_repaint_fmt = 1
+--- check zero unknown in ro.product.* / fingerprint ---
+ZERO_UNKNOWN_VERIFIED
+--- swaps & mem & storage ---
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		367172		10
+MemTotal:        7760724 kB
+MemAvailable:    5367956 kB
+SwapTotal:       6291452 kB
+SwapFree:        5924280 kB
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-53 235G 3.5G  231G   2% /data/user/0
+--- restarting services ---
+restarting=0
+=== [2] Battery, Bluetooth & No-NFC Check ===
+Current Battery Service state:
+  AC powered: false
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Max charging current: 0
+ Time when the latest updated value of the Max charging current was sent via battery changed broadcast: +37s284ms
+  Max charging voltage: 0
+  Charge counter: 4231533
+  status: 3
+  health: 2
+  present: true
+  level: 84
+  scale: 100
+  voltage: 4399
+ Time when the latest updated value of the voltage was sent via battery changed broadcast: +37s284ms
+ The last voltage value sent via the battery changed broadcast: 4401
+  temperature: 305
+  technology: Li-poly
+  Charging state: 1
+  Charging policy: 0
+  Capacity level: 3
+5010000
+Bluetooth Status
+  enabled: false
+  state: OFF
+  address: XX:XX:XX:XX:00:00
+  name: TCL 60 SE
+
+Enable log:
+  05-12 22:19:35.747	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  05-12 22:19:35.946	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  05-12 22:19:40.492	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  05-12 22:19:42.405	Package [android] requested to [Disable].	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+
+BluetoothManagerService:
+  mEnable:false
+  mQuietEnable:false
+  mEnableExternal:false
+  mQuietEnableExternal:false
+
+🚩Flag dump:
+	[■]: a2dpBroadcastConnectionStateWhenTurnedOff                a2dp_broadcast_connection_state_when_turned_off
+	[■]: a2dpClearPendingStartOnSessionRestart                    a2dp_clear_pending_start_on_session_restart
+	[■]: a2dpConcurrentSourceSink                                 a2dp_concurrent_source_sink
+	[ ]: a2dpIgnoreStartedWhenResponder                           a2dp_ignore_started_when_responder
+	[ ]: a2dpLhdcApi                                              a2dp_lhdc_api
+	[■]: a2dpOffloadCodecExtensibility                            a2dp_offload_codec_extensibility
+	[■]: a2dpSmIgnoreConnectEventsInConnectingState               a2dp_sm_ignore_connect_events_in_connecting_state
+--- NFC absence verification ---
+NO_NFC_FEATURE_AS_EXPECTED
+=== [3] Wi-Fi & Pure Cellular (ccmni1) ===
+    BSSID              Frequency      RSSI           Age(sec)     SSID                                 Flags
+  f8:72:ea:70:9e:a4       2437        -52             77.641    Lawson-POS-L137                   [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  60:32:b1:64:cc:a6       2462        -56             77.641    7Eleven-L139                      [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  70:f9:6d:e1:df:c4       5745        -49              4.608    Luckin-Guest-6813                 [ESS]
+  14:60:80:b0:93:e1       5180        -68             77.641    CU_ywuc_5G                        [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  98:da:c4:e3:79:d0       2437        -80             77.641    Archer_79D0                       [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  70:f9:6d:e1:df:c5       5805        -48             77.641    Luckin-POS-6813-5G                [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+  14:60:80:b0:93:e0       2412        -73             77.641    CU_ywuc                           [WPA2-PSK-CCMP-128][RSN-PSK-CCMP-128][ESS]
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.889 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.832 ms
+
+--- 223.5.5.5 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1022ms
+rtt min/avg/max/mdev = 0.832/0.860/0.889/0.040 ms
+6: ccmni1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1400 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether c2:36:b4:12:34:58 brd ff:ff:ff:ff:ff:ff
+    inet 100.64.155.15/24 brd 100.64.155.255 scope global ccmni1
+       valid_lft forever preferred_lft forever
+    inet6 2408:8456:2adc:9031:21d3:790b:f2f4:bb69/64 scope global nodad 
+       valid_lft forever preferred_lft forever
+    inet6 fe80::21d3:790b:f2f4:bb69/64 scope link nodad 
+       valid_lft forever preferred_lft forever
+100.64.155.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+224.0.0.0/24 dev ccmni1 table ccmni1_local proto static scope link 
+default via 100.64.155.2 dev ccmni1 table ccmni1 proto static mtu 1400 
+100.64.155.0/24 dev ccmni1 table ccmni1 proto static scope link 
+100.64.155.0/24 dev ccmni1 proto kernel scope link src 100.64.155.15 
+local 100.64.155.15 dev ccmni1 table local proto kernel scope host src 100.64.155.15 
+broadcast 100.64.155.255 dev ccmni1 table local proto kernel scope link src 100.64.155.15 
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1_local proto static metric 1024 pref medium
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1 proto kernel metric 256 pref medium
+2408:8456:2adc:9031::/64 dev ccmni1 table ccmni1 proto static metric 1024 pref medium
+fe80::/64 dev ccmni1 table ccmni1 proto kernel metric 256 pref medium
+default via fe80::2 dev ccmni1 table ccmni1 proto ra metric 1024 expires 1725sec hoplimit 64 pref medium
+local 2408:8456:2adc:9031:21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+local fe80::21d3:790b:f2f4:bb69 dev ccmni1 table local proto kernel metric 0 pref medium
+multicast ff00::/8 dev ccmni1 table local proto kernel metric 256 pref medium
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=0.410 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.196 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=0.291 ms
+64 bytes from 223.5.5.5: icmp_seq=4 ttl=64 time=0.407 ms
+
+--- 223.5.5.5 ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3063ms
+rtt min/avg/max/mdev = 0.196/0.326/0.410/0.089 ms
+=== [4] Bluetooth ON, Camera, V4L2 Codec2 & CDCM_PAUSE ===
+Bluetooth Status
+  enabled: true
+  state: ON
+  address: XX:XX:XX:XX:00:00
+  name: TCL 60 SE
+  time since enabled: 00:01:34.339
+
+Enable log:
+  11-28 13:36:57.201	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:36:57.239	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:37:04.694	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+  11-28 13:37:05.877	Package [android] requested to [Disable].	Reason is APPLICATION_REQUEST
+  11-28 13:38:30.363	Package [android] requested to [Enable].	Reason is APPLICATION_REQUEST
+
+Bluetooth crashed 0 times
+
+Number of Ble app registered: 0
+
+BluetoothManagerService:
+  mEnable:true
+11-28 13:39:44.702   580 13191 I V4L2Decoder: Set state Decoding => Idle
+11-28 13:39:44.703  9469 13181 I MediaCodec: [c2.v4l2.avc.decoder] setting surface generation to 9696258
+11-28 13:39:44.723  9469 13181 I MediaCodec: [c2.v4l2.avc.decoder] connecting to the same surface. Nothing to do.
+11-28 13:39:49.886 13253 13277 I CDH_TCL_ALGO: tctApmInit: scene=0 cameraId=0
+11-28 13:39:50.230   708 13380 I CCodec  : Created component [c2.v4l2.avc.decoder] for [c2.v4l2.avc.decoder]
+11-28 13:39:50.254   580 13383 I V4L2Decoder: Input queue memory=2 sizeimage=2097152 buffers=16
+11-28 13:39:50.330   580 13383 I V4L2Decoder: Need 6 output buffers with CAPTURE refill low watermark 2. coded size: 16x16, visible rect: (0,0) 16x16
+11-28 13:39:50.350   580 13383 I V4L2Decoder: Set state Idle => Decoding
+11-28 13:39:50.401   580 13383 I V4L2Decoder: Set state Decoding => Draining
+11-28 13:39:50.402   580 13383 I V4L2Decoder: Need 25 output buffers with CAPTURE refill low watermark 2. coded size: 1920x1080, visible rect: (0,0) 1920x1080
+11-28 13:39:50.431   580 13383 I V4L2Decoder: DRC sync-filled 2 CAPTURE buffers (free=23 queued=2)
+11-28 13:39:50.976   708 13443 I CCodec  : Created component [c2.v4l2.avc.decoder] for [c2.v4l2.avc.decoder]
+11-28 13:39:51.004   580 13447 I V4L2Decoder: Input queue memory=2 sizeimage=2097152 buffers=16
+11-28 13:39:51.006   580 13447 I V4L2Decoder: Need 6 output buffers with CAPTURE refill low watermark 2. coded size: 16x16, visible rect: (0,0) 16x16
+11-28 13:39:51.009   580 13447 I V4L2Decoder: Set state Idle => Decoding
+11-28 13:39:51.049   580 13447 I V4L2Decoder: Need 25 output buffers with CAPTURE refill low watermark 2. coded size: 1920x1080, visible rect: (0,0) 1920x1080
+11-28 13:39:51.066   580 13447 I V4L2Decoder: DRC sync-filled 2 CAPTURE buffers (free=23 queued=2)
+11-28 13:39:51.079   580 13447 I V4L2Decoder: Set state Decoding => Draining
+11-28 13:39:51.386 13253 13277 I CDH_TCL_ALGO: tctApmInit: scene=0 cameraId=1
+11-28 13:39:54.413 13253 13277 I CDH_TCL_ALGO: tctApmAddImageInfo: captured I420 2304x1728 rot=0 q=92
+11-28 13:39:54.428 13253 13277 I CDH_TCL_ALGO: tctApmProcess: scene=0 cam=1 encoded 2304x1728 (112842 bytes)
+ZERO_FRAMEBUFFER_ALLOC_ERROR
+CDCM_PAUSE sample 1: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":1118,"framesDropped":0}
+CDCM_PAUSE sample 2: {"connected":true,"sourceKind":"testpattern","width":640,"height":480,"fps":8,"framesSent":1118,"framesDropped":0}
+=== [5] Idle CPU ===
+Tasks: 360 total,   2 running, 358 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7158284K used,   602440K free,     7708K buffers
+ Swap:  6291452K total,   457396K used,  5834056K free,  5293028K cached
+800%cpu   0%user   0%nice   7%sys 789%idle   0%iow   4%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+14130 shell        20   0  10G 5.1M 4.3M R  7.4   0.0   0:00.02 top -b -n 1
+  254 logd         18  -2  11G  11M 6.9M S  7.4   0.1   0:27.42 logd
+13926 u0_a153      20   0  18G 349M 215M S  3.7   4.6   0:00.86 com.google.android.gms
+14131 shell        20   0  10G 4.8M 4.4M S  0.0   0.0   0:00.00 sed -n 1,15p
+14129 root         20   0  10G 5.0M 4.4M S  0.0   0.0   0:00.00 sleep 2
+14112 u0_a138      20   0  16G 114M  55M S  0.0   1.5   0:00.02 com.google.android.configupdater
+14104 shell        20   0  10G 3.6M 3.1M S  0.0   0.0   0:00.00 sh -c sleep 3; top -b -n 1 | sed -n "1,15p"
+14077 u0_a154      20   0  16G 123M  63M S  0.0   1.6   0:00.01 com.google.android.apps.turbo:ssb
+14015 u0_a154      20   0  16G 126M  65M S  0.0   1.6   0:00.06 com.google.android.apps.turbo
+13817 u0_a158      10 -10  18G 277M 184M S  0.0   3.6   0:00.97 com.google.android.googlequicksearchbox:googleapp

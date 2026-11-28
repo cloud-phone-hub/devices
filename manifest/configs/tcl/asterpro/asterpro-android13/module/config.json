@@ -94,7 +94,6 @@
     "cdh_redirect",
     "device_info",
     "input_identity",
-    "kernelsu",
     "virtio_media"
   ],
   "input": {
@@ -168,6 +167,11 @@
     "touch_major": true
   },
   "redirect": [
+    {
+      "from": "/system/build.prop",
+      "to": "/mnt/vendorpatch/vendor/etc/cdh_system_build.prop",
+      "type": "file"
+    },
     {
       "from": "/vendor/etc",
       "to": "/mnt/vendorpatch/vendor/etc",

@@ -1,0 +1,33 @@
+# CDH setup for TECNO Camon 40 4G (tecno/TECNO-CM5): 6 GiB ZRAM + OOBE + Bluetooth ON
+service cph_tecnocm5_zram /system/bin/sh /vendor/bin/cph_tecnocm5_setup.sh zram
+    class core
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_tecnocm5_oobe /system/bin/sh /vendor/bin/cph_tecnocm5_setup.sh oobe
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+service cph_tecnocm5_bt /system/bin/sh /vendor/bin/cph_tecnocm5_setup.sh bt
+    class late_start
+    user root
+    group root system
+    seclabel u:r:pioneer:s0
+    oneshot
+    disabled
+
+on post-fs-data
+    start cph_tecnocm5_zram
+
+on property:sys.user.0.ce_available=true
+    start cph_tecnocm5_oobe
+
+on property:sys.boot_completed=1
+    start cph_tecnocm5_bt

@@ -23,6 +23,8 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <signal.h>
+#include <sys/prctl.h>
 #include <unistd.h>
 
 #include <atomic>
@@ -42,6 +44,7 @@ void ABinderProcess_startThreadPool(void);
 void ABinderProcess_joinThreadPool(void);
 binder_status_t AServiceManager_addService(AIBinder *binder,
                                            const char *instance);
+int __system_property_get(const char *name, char *value);
 }
 
 namespace {
@@ -54,6 +57,12 @@ constexpr const char *kDescMediaRecorder = "android.media.IMediaRecorder";
 constexpr const char *kDescMediaPlayer = "android.media.IMediaPlayer";
 constexpr const char *kDescMediaMetadataRetriever =
     "android.media.IMediaMetadataRetriever";
+constexpr const char *kDescResourceManagerService =
+    "android.media.IResourceManagerService";
+constexpr const char *kDescResourceObserverService =
+    "android.media.IResourceObserverService";
+constexpr const char *kResourceObserverHash =
+    "7e198281434e9c679b02265e95c51ea25ed180d3";
 
 constexpr char16_t kDescPlayerClient16[] =
     u"android.media.IMediaPlayerClient";
@@ -357,6 +366,8 @@ AIBinder_Class *gPlayerClass = nullptr;
 AIBinder_Class *gRetrieverClass = nullptr;
 AIBinder_Class *gPlayerClientProxyClass = nullptr;
 AIBinder_Class *gRecorderClientProxyClass = nullptr;
+AIBinder_Class *gResourceManagerClass = nullptr;
+AIBinder_Class *gResourceObserverClass = nullptr;
 
 void SendLegacyClientNotify(AIBinder *client, AIBinder_Class *proxyCls,
                             const char16_t *desc16, size_t descLen, int32_t msg,
@@ -1496,9 +1507,125 @@ binder_status_t ServiceOnTransact(AIBinder *, transaction_code_t code,
   }
 }
 
+// ============================================================================
+// 5. IResourceManagerService ("media.resource_manager") &
+//    IResourceObserverService ("media.resource_observer")
+//    解决 GRF 跨代（如 vendor=A13 + system=A16）32-bit mediaserver 重定向后，
+//    Android 16 MediaCodec::init() 硬依赖 ResourceManagerService 报 err=-32 的根因。
+// ============================================================================
+
+int GetRuntimeSystemSdk() {
+  static const int kSdk = []() {
+    char buf[92] = {0};
+    if (__system_property_get("ro.build.version.sdk", buf) > 0) {
+      int v = std::atoi(buf);
+      if (v > 0) {
+        return v;
+      }
+    }
+    return 33;
+  }();
+  return kSdk;
+}
+
+binder_status_t RegisterSystemService(AIBinder *binder, const char *instance) {
+  using AddWithFlagsFn = binder_status_t (*)(AIBinder *, const char *, uint32_t);
+  static AddWithFlagsFn kAddWithFlags = reinterpret_cast<AddWithFlagsFn>(
+      dlsym(RTLD_DEFAULT, "AServiceManager_addServiceWithFlags"));
+  if (kAddWithFlags != nullptr) {
+    // ADD_SERVICE_ALLOW_ISOLATED = 1u（允许 WebView 等 isolated 进程访问）
+    return kAddWithFlags(binder, instance, 1u);
+  }
+  return AServiceManager_addService(binder, instance);
+}
+
+binder_status_t ResourceManagerOnTransact(AIBinder *, transaction_code_t code,
+                                          const AParcel *, AParcel *out) {
+  const int sdk = GetRuntimeSystemSdk();
+  if (sdk >= 36) {
+    // Android 16+: 3 新增 updateResource，reclaimResource 顺延至 +5，+14 为 getMediaResourceUsageReport
+    if (code == FIRST_CALL_TRANSACTION + 5) {
+      AParcel_writeBool(out, false);
+      return STATUS_OK;
+    }
+    if (code == FIRST_CALL_TRANSACTION + 14) {
+      AParcel_writeInt32(out, 0);
+      return STATUS_OK;
+    }
+    if (code >= FIRST_CALL_TRANSACTION && code <= FIRST_CALL_TRANSACTION + 20) {
+      return STATUS_OK;
+    }
+  } else {
+    // Android 13~15: reclaimResource 位于 +4，其余均为 void
+    if (code == FIRST_CALL_TRANSACTION + 4) {
+      AParcel_writeBool(out, false);
+      return STATUS_OK;
+    }
+    if (code >= FIRST_CALL_TRANSACTION && code <= FIRST_CALL_TRANSACTION + 16) {
+      return STATUS_OK;
+    }
+  }
+  return STATUS_UNKNOWN_TRANSACTION;
+}
+
+binder_status_t ResourceObserverOnTransact(AIBinder *, transaction_code_t code,
+                                           const AParcel *, AParcel *out) {
+  if (code == FIRST_CALL_TRANSACTION || code == FIRST_CALL_TRANSACTION + 1) {
+    return STATUS_OK;
+  }
+  if (code == FIRST_CALL_TRANSACTION + 16777214u) { // getInterfaceVersion
+    AParcel_writeInt32(out, 1);
+    return STATUS_OK;
+  }
+  if (code == FIRST_CALL_TRANSACTION + 16777213u) { // getInterfaceHash
+    AParcel_writeString(out, kResourceObserverHash,
+                        static_cast<int32_t>(std::strlen(kResourceObserverHash)));
+    return STATUS_OK;
+  }
+  return STATUS_UNKNOWN_TRANSACTION;
+}
+
 } // namespace
 
 int main() {
+  // 在打开 /dev/binder 之前先 fork 独立子进程承载 media.resource_manager 与
+  // media.resource_observer：避免父进程 cdh-mediaserver 内部通过 libmediandk.so
+  // / libstagefright.so 创建编码器时拿到同进程 Local AIBinder*，与系统
+  // libstagefright.so 自带的 IResourceManagerService::clazz 指针不等而触发
+  // "Class descriptors match during associateClass, but they are different class objects"。
+  const pid_t rmPid = fork();
+  if (rmPid == 0) {
+    prctl(PR_SET_PDEATHSIG, SIGTERM);
+    if (getppid() == 1) {
+      _exit(0);
+    }
+    ABinderProcess_setThreadPoolMaxThreadCount(4);
+    ABinderProcess_startThreadPool();
+
+    gResourceManagerClass = AIBinder_Class_define(
+        kDescResourceManagerService, ServiceOnCreate, ServiceOnDestroy,
+        ResourceManagerOnTransact);
+    gResourceObserverClass = AIBinder_Class_define(
+        kDescResourceObserverService, ServiceOnCreate, ServiceOnDestroy,
+        ResourceObserverOnTransact);
+
+    AIBinder *rmService = AIBinder_new(gResourceManagerClass, nullptr);
+    const binder_status_t rmSt =
+        RegisterSystemService(rmService, "media.resource_manager");
+    __android_log_print(ANDROID_LOG_INFO, kLogTag,
+                        "child registered media.resource_manager (sdk=%d): %d",
+                        GetRuntimeSystemSdk(), rmSt);
+
+    AIBinder *roService = AIBinder_new(gResourceObserverClass, nullptr);
+    const binder_status_t roSt =
+        RegisterSystemService(roService, "media.resource_observer");
+    __android_log_print(ANDROID_LOG_INFO, kLogTag,
+                        "child registered media.resource_observer: %d", roSt);
+
+    ABinderProcess_joinThreadPool();
+    _exit(0);
+  }
+
   ABinderProcess_setThreadPoolMaxThreadCount(8);
   ABinderProcess_startThreadPool();
 
@@ -1527,7 +1654,7 @@ int main() {
   AIBinder_Class_disableInterfaceTokenHeader(gRecorderClientProxyClass);
 
   AIBinder *service = AIBinder_new(gPlayerServiceClass, nullptr);
-  const binder_status_t st = AServiceManager_addService(service, "media.player");
+  const binder_status_t st = RegisterSystemService(service, "media.player");
   if (st != STATUS_OK) {
     __android_log_print(ANDROID_LOG_ERROR, kLogTag,
                         "failed to register media.player: %d", st);
