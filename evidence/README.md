@@ -19,7 +19,7 @@
 | `ss9380/` | Samsung Galaxy S25 Ultra（SM-S9380 / OneUI 16，国行 CHC） | 16 | #83~#87、#89~#95、#338、#339、#341、#362 | [ss9380/README.md](ss9380/README.md) |
 | `cph2797/` | OPPO Find X9（ColorOS 16.0.8.301 / MT6993） | 10 | #76~#82、#153、#165、#355 | [cph2797/README.md](cph2797/README.md) |
 | `pme110/` | OPPO Find X9s Pro（ColorOS 17.0 / MT6993 / Android 17，lineage-23.2 + kernel 6.12.69） | 1 | #356 | [pme110/README.md](pme110/README.md) |
-| `oriole/` | Google Pixel 6（lineage-21 / Android 14） | 18 | #101、#103~#106、#149、#150、#155、#159~#162、#164、#197、#198、#200、#201、#256 | [oriole/README.md](oriole/README.md) |
+| `oriole/` | Google Pixel 6（lineage-21 / Android 14） | 22 | #101、#103~#106、#149、#150、#155、#159~#162、#164、#197、#198、#200、#201、#256、#302~#304、#373 | [oriole/README.md](oriole/README.md) |
 | `popsicle/` | Xiaomi 17 Pro Max（HyperOS 3 & 4 / Android 16 & 17，lineage-23.2 + kernel 6.12.81） | 12 | #125、#126、#135、#136、#139、#140、#166、#169、#247、#248、#249、#372 | [popsicle/README.md](popsicle/README.md) |
 | `15r/` | OnePlus 15R（ColorOS 16.0.10.500_EX01 / 骁龙 SM8750 `canoe`，lineage-23.2 + kernel 6.12.81） | 10 | #127、#128、#129、#130、#131、#132、#133、#151、#158、#353 | [15r/README.md](15r/README.md) |
 | `pje110/` | OnePlus Ace 3（`oneplus/PJE110` / ColorOS 15.0 / 骁龙 8 Gen 2 `SM8550` / GRF vendor=13，system=15，lineage-20.0 + kernel 5.15） | 1 | #354 | [pje110/README.md](pje110/README.md) |

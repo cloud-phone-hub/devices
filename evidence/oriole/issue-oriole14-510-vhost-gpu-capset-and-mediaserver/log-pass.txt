@@ -1,0 +1,106 @@
+Warning: Permanently added '192.168.31.205' (ED25519) to the list of known hosts.
+orangepi@192.168.31.205's password: 
+IDX=6 ADB_PORT=5919
+>>> BOOT_COMPLETED IN qemu.log at ~31x3s! <<<
+=== qemu.log 摘要 ===
+[    0.000000][    T0] Linux version 5.10.270-4k-cdh (root@960050451f41) (Android (dev, NO PGO PROFILE, NO BOLT PROFILE, based on r487747) clang version 17.0.0 (https://android.googlesource.com/toolchain/llvm-project abf7f3400b057e0460f10da2a390e9d4f2523b09), LLD 17.0.0) #1 SMP PREEMPT Sat Nov 28 15:41:23 UTC 2026
+[    0.603601][    T1] [drm] pci: virtio-gpu-pci detected at 0000:00:01.0
+[    0.604797][    T1] [drm] features: +virgl +edid
+[    0.607419][    T1] [drm] number of scanouts: 1
+[    0.608309][    T1] [drm] number of cap sets: 3
+[    0.792309][    T1] [drm] cap set 0: id 1, max-version 1, max-size 308
+[    0.793540][    T1] [drm] cap set 1: id 2, max-version 2, max-size 1408
+[    0.794736][    T1] [drm] cap set 2 unavailable (id 0), keeping 2 cap sets
+[    0.796618][    T1] [drm] Initialized virtio_gpu 0.1.0 0 for virtio0 on minor 0
+[    1.554667][    T1] cdh_redirect: 已加载：11 条规则（/lib/modules/cdh_redirect.rules），内核未打补丁
+[   85.100719][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/hw/init.rc:1218)
+[   85.147158][    T1] init: processing action (sys.boot_completed=1 && sys.bootstat.first_boot_completed=0) from (/system/etc/init/bootstat.rc:67)
+[   85.166553][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/dmesgd.rc:4)
+[   85.170776][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/flags_health_check.rc:7)
+sf_sig6=0 zygote_sig9=0
+=== Guest 全维度验收 ===
+Linux localhost 5.10.198-android13-4-00050-g12f3388846c3-ab11920634 #1 SMP PREEMPT Mon Jun 3 20:51:42 UTC 2024 aarch64 Toybox
+1
+stopped
+running
+Enforcing
+Service media.player: found
+ ├─ Display 0 name="Built-in Screen"#3
+    activeMode=90.00 Hz (90.00 Hz(90.00 Hz))
+GLES: ARM, Mali-G78, OpenGL ES 3.2 v1.r47p0-01eac0.32ea38cfcac3afe9a9b43f4ca33f49a9
+    mSafeMode=false mSystemReady=true mSystemBooted=true
+  mCurrentFocus=Window{ab9d712 u0 Application Error: com.android.chrome}
+  mFocusedApp=ActivityRecord{727e995 u0 com.google.android.pixel.setupwizard/.user.WelcomeActivity t5}
+01-01 08:00:40.735   740   740 I boot_progress_start: 40735
+01-01 08:00:40.994   740   740 I boot_progress_preload_start: 40994
+01-01 08:00:41.786   740   740 I boot_progress_preload_end: 41786
+01-01 08:00:42.016   847   847 I boot_progress_system_run: 42016
+01-01 08:00:46.541   847   847 I boot_progress_pms_start: 46541
+01-01 08:00:46.610   847   847 I boot_progress_pms_system_scan_start: 46610
+01-01 08:00:48.699   847   847 I boot_progress_pms_data_scan_start: 48699
+01-01 08:00:52.701   847   847 I boot_progress_pms_scan_end: 52701
+01-01 08:00:52.886   847   847 I boot_progress_pms_ready: 52886
+08-16 04:56:42.984   847   847 I boot_progress_ams_ready: 80020
+08-16 04:56:47.606   847   877 I boot_progress_enable_screen: 84643
+08-16 04:56:47.970   819   824 I sf_stop_bootanim: 85006
+08-16 04:56:47.970   847   877 I wm_boot_animation_done: 85007
+-rw-r--r-- 1 orangepi orangepi 142K Nov 29 00:27 /home/orangepi/cpd/runtime/oriole14_510_pass2.png
+MemTotal:        7760724 kB
+MemAvailable:    4114492 kB
+SwapTotal:       6291452 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		31232		-2
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-43 107G 1.6G  105G   2% /data/user/0
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Charge counter: 3503467
+  status: 2
+  level: 80
+  enabled: true
+  state: ON
+  name: Pixel 6
+  time since enabled: 00:00:34.492
+Bluetooth crashed 0 times
+connection_manager state:
+mState=on
+ccmni1           UP             100.64.155.15/24 2408:8456:30:b52a:c31d:615:ed74:5e2c/64 fe80::c31d:615:ed74:5e2c/64 
+wlan0            DOWN           
+ccmni0           UNKNOWN        2408:8456:30:b52b:c31d:715:ed74:5fdf/64 fe80::c31d:715:ed74:5fdf/64 
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=3.98 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=0.689 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=1.47 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2028ms
+rtt min/avg/max/mdev = 0.689/2.051/3.986/1.405 ms
+Tasks: 471 total,   3 running, 468 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7368576K used,   392148K free,     7624K buffers
+ Swap:  6291452K total,    28160K used,  6263292K free,  4601376K cached
+800%cpu  24%user   0%nice  58%sys 494%idle  42%iow   9%irq   3%sirq 170%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 2831 u0_a216      10 -10  16G 244M 143M S 42.4   3.2   0:06.70 com.google.android.pixel.setupwizard
+  819 system       -3  -8  11G 189M  26M S 36.3   2.4   0:12.11 surfaceflinger
+  847 system       18  -2  22G 734M 553M S 21.2   9.6   1:20.60 system_server
+ 6412 u0_a231      20   0  16G 112M  60M S  9.0   1.4   0:02.82 .ShannonImsService
+  797 system       -3  -8  11G  12M  10M S  9.0   0.1   0:02.72 android.hardware.graphics.composer@2.4-service
+restarting:
+[init.svc.android-hardware-media-c2-hal]: [restarting]
+[init.svc.drm]: [restarting]
+[init.svc.edgetpu_app_service]: [restarting]
+[init.svc.vendor-dolby-media-c2-hal]: [restarting]
+=== 清理临时实例 #6 ===
+FINAL_TEST_DONE

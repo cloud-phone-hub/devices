@@ -1,0 +1,116 @@
+=== [Fail-1] 修复前 192.168.31.205 实例 #4 (5.10.272-4k-cdh) 关键故障摘要 ===
+[    0.519552][    T1] [drm] pci: virtio-gpu-pci detected at 0000:00:01.0
+[    0.520551][    T1] [drm] features: +virgl +edid
+[    0.522496][    T1] [drm] number of scanouts: 1
+[    0.523188][    T1] [drm] number of cap sets: 3
+[    0.725903][    T1] [drm] cap set 0: id 1, max-version 1, max-size 308
+[    0.726787][    T1] [drm] cap set 1: id 2, max-version 2, max-size 1408
+[    5.887837][    T1] [drm:virtio_gpu_get_capsets] *ERROR* timed out waiting for cap set 2
+[   41.886321][    T1] init: starting service 'surfaceflinger'...
+[   42.144000][    T1] init: Service 'surfaceflinger' (pid 805) received signal 6
+[   42.186387][    T1] init: Service 'zygote' (pid 724) received signal 9
+Instance #4 summary: NO boot_completed=1, surfaceflinger signal 6 count = 1053, cap set 2 timeout count = 3
+
+=== [Fail-2] 仅修 5.10 capset 补丁、未配 cdh-mediaserver 重定向时的 100s 启动超时与黑屏摘要 ===
+Warning: Permanently added '192.168.31.205' (ED25519) to the list of known hosts.
+orangepi@192.168.31.205's password: 
+IDX=6 ADB_PORT=5919
+>>> BOOT_COMPLETED IN qemu.log at ~64x3s! <<<
+=== 1. qemu.log 关键指标 ===
+[    0.000000][    T0] Linux version 5.10.270-4k-cdh (root@960050451f41) (Android (dev, NO PGO PROFILE, NO BOLT PROFILE, based on r487747) clang version 17.0.0 (https://android.googlesource.com/toolchain/llvm-project abf7f3400b057e0460f10da2a390e9d4f2523b09), LLD 17.0.0) #1 SMP PREEMPT Sat Nov 28 15:41:23 UTC 2026
+[    0.493113][    T1] [drm] pci: virtio-gpu-pci detected at 0000:00:01.0
+[    0.494944][    T1] [drm] features: +virgl +edid
+[    0.496456][    T1] [drm] number of scanouts: 1
+[    0.496992][    T1] [drm] number of cap sets: 3
+[    0.710223][    T1] [drm] cap set 0: id 1, max-version 1, max-size 308
+[    0.711353][    T1] [drm] cap set 1: id 2, max-version 2, max-size 1408
+[    0.712405][    T1] [drm] cap set 2 unavailable (id 0), keeping 2 cap sets
+[    0.714479][    T1] [drm] Initialized virtio_gpu 0.1.0 0 for virtio0 on minor 0
+[  183.508263][    T1] init: processing action (sys.boot_completed=1) from (/system/etc/init/hw/init.rc:1218)
+[  183.550739][    T1] init: processing action (sys.boot_completed=1 && sys.bootstat.first_boot_completed=0) from (/system/etc/init/bootstat.rc:67)
+sf_sig6=1 zygote_sig9=1
+=== 2. Guest 全维度验收 (boot_completed + 25s) ===
+Linux localhost 5.10.198-android13-4-00050-g12f3388846c3-ab11920634 #1 SMP PREEMPT Mon Jun 3 20:51:42 UTC 2024 aarch64 Toybox
+1
+stopped
+Enforcing
+ ├─ Display 0 name="Built-in Screen"#3
+    activeMode=60.00 Hz (60.00 Hz(60.00 Hz))
+GLES: ARM, Mali-G78, OpenGL ES 3.2 v1.r47p0-01eac0.32ea38cfcac3afe9a9b43f4ca33f49a9
+    mSafeMode=false mSystemReady=true mSystemBooted=true
+  mCurrentFocus=null
+  mFocusedApp=ActivityRecord{d714d24 u0 com.google.android.pixel.setupwizard/.user.WelcomeActivity t5}
+PNG 1080x2400 file_size=22294 raw_sample_avg=0.4 max=255
+--- 启动阶段耗时分布 (boot_progress / SystemServerTiming) ---
+01-01 08:00:38.557   738   738 I boot_progress_start: 38557
+01-01 08:00:38.814   738   738 I boot_progress_preload_start: 38814
+01-01 08:00:39.638   738   738 I boot_progress_preload_end: 39638
+01-01 08:00:39.868   857   857 I boot_progress_system_run: 39868
+01-01 08:00:45.517   998   998 I boot_progress_start: 45517
+01-01 08:00:45.646   998   998 I boot_progress_preload_start: 45646
+01-01 08:00:46.077   998   998 I boot_progress_preload_end: 46077
+01-01 08:00:46.277  1062  1062 I boot_progress_system_run: 46277
+01-01 08:00:49.289  1062  1062 I boot_progress_pms_start: 49289
+01-01 08:00:49.325  1062  1062 I boot_progress_pms_system_scan_start: 49325
+01-01 08:00:51.679  1062  1062 I boot_progress_pms_data_scan_start: 51679
+01-01 08:00:55.315  1062  1062 I boot_progress_pms_scan_end: 55315
+01-01 08:00:55.489  1062  1062 I boot_progress_pms_ready: 55489
+08-16 04:56:42.024  1062  1062 I boot_progress_ams_ready: 81590
+08-16 04:58:23.688  1062  1082 I boot_progress_enable_screen: 183253
+08-16 04:58:23.822  1008  1154 I sf_stop_bootanim: 183387
+08-16 04:58:23.822  1062  1082 I wm_boot_animation_done: 183388
+--- 内存 / ZRAM / 电池 / 蓝牙 / NFC / 网络 / CPU ---
+MemTotal:        7760724 kB
+MemAvailable:    4184260 kB
+SwapTotal:       6291452 kB
+Filename				Type		Size		Used		Priority
+/dev/block/zram0                        partition	6291452		37888		-2
+Filesystem       Size Used Avail Use% Mounted on
+/dev/block/dm-43 107G 1.6G  105G   2% /data/user/0
+  AC powered: true
+  USB powered: false
+  Wireless powered: false
+  Dock powered: false
+  Charge counter: 3508311
+  status: 5
+  level: 80
+  enabled: true
+  state: ON
+  name: Pixel 6
+  time since enabled: 00:02:11.242
+Bluetooth crashed 0 times
+connection_manager state:
+mState=on
+ccmni1           UP             100.64.155.15/24 
+wlan0            UP             192.168.1.100/24 fe80::a47d:deff:fed8:1238/64 
+ccmni0           UNKNOWN        2408:8456:30:b52b:c31d:715:ed74:5fdf/64 fe80::c31d:715:ed74:5fdf/64 
+ccmni10          DOWN           
+ccmni11          DOWN           
+ccmni12          DOWN           
+ccmni13          DOWN           
+ccmni14          DOWN           
+ccmni15          DOWN           
+ccmni16          DOWN           
+ccmni17          DOWN           
+ccmni18          DOWN           
+ccmni19          DOWN           
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=64 time=1.24 ms
+64 bytes from 223.5.5.5: icmp_seq=2 ttl=64 time=1.93 ms
+64 bytes from 223.5.5.5: icmp_seq=3 ttl=64 time=5.42 ms
+
+--- 223.5.5.5 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 1.248/2.867/5.423/1.829 ms
+Tasks: 470 total,   2 running, 468 sleeping,   0 stopped,   0 zombie
+  Mem:  7760724K total,  7295880K used,   464844K free,     7672K buffers
+ Swap:  6291452K total,    75776K used,  6215676K free,  4551140K cached
+800%cpu  38%user  86%nice 128%sys 534%idle   7%iow   3%irq   3%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 4689 u0_a139      16  -4  35G 504M 311M S 96.5   6.6   0:09.32 com.google.android.googlequicksearchbox:search
+ 1062 system       18  -2  21G 608M 481M S 68.9   8.0   1:11.66 system_server
+ 5610 u0_a177      20   0  17G 245M 168M S 13.7   3.2   0:02.96 com.google.android.apps.messaging
+ 4308 u0_a141      20   0  17G 210M 134M S 13.7   2.7   0:02.73 com.google.android.as
+ 9156 shell        20   0  10G 4.9M 3.9M R 10.3   0.0   0:00.05 top -b -n 1
+=== 3. 清理临时实例 #6 ===
+VERIFY_COMPLETE
