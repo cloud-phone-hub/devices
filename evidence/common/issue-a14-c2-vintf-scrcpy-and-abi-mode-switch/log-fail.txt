@@ -1,0 +1,37 @@
+=== 1. 初始失败现象：scrcpy 无视频/音频编码器 ===
+scrcpy -s 192.168.31.205:5919 --no-audio
+[server] INFO: Device: [Google] google Pixel 6 (Android 14)
+[server] ERROR: Could not create default video encoder for h264
+List of video encoders:
+[server] ERROR: Exception on thread Thread[video,5,main]
+java.lang.IllegalArgumentException: Failed to initialize video/avc, error 0xfffffffe (NAME_NOT_FOUND)
+
+=== 2. 根因一与根因二：media.c2.hal.selection=aidl + VINTF target-level=202404 屏蔽 max-level=8 ===
+/vendor/etc/vintf/manifest.xml:
+<manifest version="6.0" type="device" target-level="202404">
+    <sepolicy>
+        <version>202404</version>
+    </sepolicy>
+</manifest>
+
+/system/etc/vintf/manifest/manifest_media_c2_software_hidl.xml:
+<manifest version="8.0" type="framework">
+    <hal format="hidl" max-level="8">
+        <name>android.hardware.media.c2</name>
+        <transport>hwbinder</transport>
+        <fqname>@1.2::IComponentStore/software</fqname>
+    </hal>
+</manifest>
+
+官方 oriole vendor_a.img:/etc/vintf/manifest.xml:
+<manifest version="8.0" type="device" target-level="6">
+...
+    <sepolicy>
+        <version>202404</version>
+    </sepolicy>
+
+=== 3. 根因三：降回 target-level=6 列出编码器后，pioneer 域调 hwservicemanager 被 enforcing 拒绝 ===
+11-29 01:20:46.362  6269  6295 D CCodec  : allocate(c2.android.avc.encoder)
+11-29 01:20:46.401  6269  6295 F Codec2Client: client.cpp:1556] Check failed: serviceManager Hardware service manager is not running.
+11-29 01:20:46.402  6269  6295 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6295 (CodecLooper), pid 6269 (main)
+[   39.344080] [  T209] type=1400 audit(1795886426.044:768): avc:  denied  { transfer } for  comm="hwservicemanage" scontext=u:r:hwservicemanager:s0 tcontext=u:r:pioneer:s0 tclass=binder permissive=0

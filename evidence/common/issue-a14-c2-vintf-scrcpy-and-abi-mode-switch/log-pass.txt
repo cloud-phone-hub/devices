@@ -1,0 +1,49 @@
+=== 1. 开发板 192.168.31.205:5919 (oriole A14 #6, patch.img sha256=6ebb148911c5) 实测 ===
+=== BOOT COMPLETED in 45s ===
+/vendor/etc/vintf/manifest.xml:
+<manifest version="6.0" type="device" target-level="6">
+    <sepolicy>
+        <version>202404</version>
+    </sepolicy>
+</manifest>
+
+lshal C2:
+FM,FC ? android.hardware.media.c2@1.0::IComponentStore/software
+FM,FC ? android.hardware.media.c2@1.1::IComponentStore/software
+FM,FC ? android.hardware.media.c2@1.2::IComponentStore/software
+
+=== 2. scrcpy --list-encoders ===
+[server] INFO: Device: [Google] google Pixel 6 (Android 14)
+[server] INFO: List of video encoders:
+    --video-codec=h264 --video-encoder=c2.android.avc.encoder         (sw)
+    --video-codec=h264 --video-encoder=OMX.google.h264.encoder        (sw) (alias for c2.android.avc.encoder)
+    --video-codec=h265 --video-encoder=c2.android.hevc.encoder        (sw)
+    --video-codec=av1 --video-encoder=c2.android.av1.encoder          (sw)
+    --video-codec=vp8 --video-encoder=c2.android.vp8.encoder          (sw)
+    --video-codec=vp8 --video-encoder=OMX.google.vp8.encoder          (sw) (alias for c2.android.vp8.encoder)
+    --video-codec=vp9 --video-encoder=c2.android.vp9.encoder          (sw)
+    --video-codec=vp9 --video-encoder=OMX.google.vp9.encoder          (sw) (alias for c2.android.vp9.encoder)
+[server] INFO: List of audio encoders:
+    --audio-codec=opus --audio-encoder=c2.android.opus.encoder        (sw)
+    --audio-codec=aac --audio-encoder=c2.android.aac.encoder          (sw)
+    --audio-codec=aac --audio-encoder=OMX.google.aac.encoder          (sw) (alias for c2.android.aac.encoder)
+    --audio-codec=flac --audio-encoder=c2.android.flac.encoder        (sw)
+    --audio-codec=flac --audio-encoder=OMX.google.flac.encoder        (sw) (alias for c2.android.flac.encoder)
+
+=== 3. scrcpy H.264 5 秒端到端推流录制验证 ===
+INFO: Recording started to mp4 file: /Volumes/work/cloud-phone-hub/out/agent/tmp/scrcpy_verify_oriole14.mp4
+INFO: Time limit reached
+INFO: Recording complete to mp4 file: /Volumes/work/cloud-phone-hub/out/agent/tmp/scrcpy_verify_oriole14.mp4
+-rw-r--r--@ 1 cuimingqiang  staff   548K Nov 29 01:25 /Volumes/work/cloud-phone-hub/out/agent/tmp/scrcpy_verify_oriole14.mp4
+/Volumes/work/cloud-phone-hub/out/agent/tmp/scrcpy_verify_oriole14.mp4: ISO Media, MP4 Base Media v1 [ISO 14496-12:2003]
+
+=== 4. --abi-mode=arm64+arm32 干跑验证 ===
+pipeline device build oriole --manifest 14-AP2A.240905.003.F1-20240815 --abi-mode arm64+arm32 --only build_boot --dry-run
+    ABI 模式: arm64+arm32（保留 32 位支持，适配具备硬件 AArch32 EL0 的 ARM64 开发板）
+==> ABI 模式 arm64+arm32: 保留 32 位支持，跳过向 boot ramdisk 注入 ro.zygote=zygote64
+    zygote64:   不注入
+    缓存配方:   boot-4cdf95c4b5ac (原 boot-6cbc4937e50a)
+
+pipeline device build oriole --manifest 14-AP2A.240905.003.F1-20240815 --abi-mode arm64+arm32 --only build_vendor_boot --dry-run
+==> ABI 模式 arm64+arm32: 释放 1 条纯 64 位重定向替代规则（保留原厂 32 位程序）: /system/bin/mediaserver -> /mnt/vendorpatch/vendor/bin/hw/cdh-mediaserver
+    缓存配方:   vboot-a7c9fe62cf9d (原 vboot-a6ba5694e3c0)

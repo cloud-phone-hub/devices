@@ -117,6 +117,19 @@
 (allow mediametrics_{{vers}} pioneer (fifo_file (read write getattr)))
 (allow mediametrics_{{vers}} pioneer (binder (call transfer)))
 (allow mediametrics_{{vers}} pioneer (unix_stream_socket (getattr getopt ioctl read setopt shutdown write)))
+;; ---- pioneer 反向授权：hwservicemanager 与 mediaswcodec（scrcpy / lshal / HIDL Codec2）----
+;; adb shell 及其拉起的 scrcpy-server 运行于 pioneer 域；访问 HIDL media.swcodec 等服务时，
+;; enforcing 域 hwservicemanager 与 mediaswcodec 需向 pioneer 回传 binder/fd 并读取 /proc/<pid>/attr/current。
+;; 缺此组授权会导致 hwservicemanager 报 avc: denied { transfer } permissive=0，
+;; Codec2Client 误报 "Hardware service manager is not running." 并触发 SIGABRT。
+(allow hwservicemanager_{{vers}} pioneer (binder (call transfer)))
+(allow hwservicemanager_{{vers}} pioneer (dir (search)))
+(allow hwservicemanager_{{vers}} pioneer (file (read open)))
+(allow hwservicemanager_{{vers}} pioneer (process (getattr)))
+(allow mediaswcodec_{{vers}} pioneer (fd (use)))
+(allow mediaswcodec_{{vers}} pioneer (fifo_file (read write getattr)))
+(allow mediaswcodec_{{vers}} pioneer (binder (call transfer)))
+(allow mediaswcodec_{{vers}} pioneer (unix_stream_socket (getattr getopt ioctl read setopt shutdown write)))
 
 ;; ---- pioneer 网络 socket 基础授权（lineage 基底未展开 net_domain）----
 ;; engine 的 vendor_sepolicy.cil 基底取自 lineage（与 plat_pub_versioned.cil 同源，
