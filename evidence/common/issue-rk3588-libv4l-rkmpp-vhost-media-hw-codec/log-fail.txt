@@ -1,0 +1,31 @@
+=== Stage 1: Before daemon libv4l-rkmpp auto-detection ===
+scrcpy -s 192.168.31.207:5911 --no-audio --video-encoder=c2.v4l2.avc.encoder --max-fps=60
+[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException:
+        at android.media.MediaCodec.native_start(Native Method)
+(Guest /dev/video* absent; daemon only probed /sys/class/video4linux/video*)
+
+=== Stage 2: After attaching /dev/video-enc0 + v4l2convert.so ===
+E V4L2Encoder: Device does not support flushing (V4L2_ENC_CMD_STOP)
+E V4L2EncodeComponent: Failed to create V4L2Encoder (profile: h264 baseline)
+(libv4l-rkmpp returns ENOTTY for VIDIOC_TRY_ENCODER_CMD / VIDIOC_ENCODER_CMD / VIDIOC_SUBSCRIBE_EVENT(EOS);
+ /dev/video-enc0 default max-height=1080 clamped 1080x2400 -> 1088x1088)
+
+=== Stage 3: After emulating TRY_ENCODER_CMD ===
+[RKMPP] rkmpp_to_v4l2_buffer(235): ERR: wrong buffer planes: 8(expected: 2)
+[RKMPP] rkmpp_querybuf(501): ERR: failed to convert buffer
+E V4L2Device: VIDIOC_QUERYBUF failed
+
+=== Stage 4: After passing exact num_planes ===
+QUERYBUF rc=0 idx=0 type=10 flags=0x0 memory=0 length=2
+(libv4l-rkmpp keeps v4l2_buffer.memory=0 unless pre-populated; V4l2Buffer::try_from fails with UnknownMemoryType(0) -> EINVAL;
+ non-page-aligned offsets 0x90001 / 0x90002 rejected by guest sys_mmap)
+
+=== Stage 5: After fixing memory & page-aligned offsets (direct dma_heap EXPBUF -> QEMU SHMEM) ===
+[RKMPP] CAPTURE delivered=1 (73936 bytes = 0x120d0 H.264 keyframe)
+qemu.log: error: kvm run failed Bad address
+ PC=000000751f657594 X00=000000727e386000 X01=0000007283b96f80 X02=00000000000120d0
+(Rockchip 6.1 KVM cannot map /dev/dma_heap/system-uncached VM_PFNMAP VMA into Stage-2)
+
+=== Stage 6: Forcing CAPTURE USERPTR on rkmpp ===
+[RKMPP] rkmpp_dqbuf(624): ERR: failed to convert buffer
+(libv4l-rkmpp CAPTURE requires MMAP)

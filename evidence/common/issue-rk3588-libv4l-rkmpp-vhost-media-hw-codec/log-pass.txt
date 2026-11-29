@@ -1,0 +1,37 @@
+=== 1. Unit tests ===
+Go (daemon/backend + run):
+  TestProbeRockchipLibv4lTarget PASS
+  TestMergeLDPreloadEnv PASS
+  ok cloud-phone-hub/agent/modules/daemon/backend
+  ok cloud-phone-hub/agent/modules/daemon/run
+
+Rust (virtio-media v4l2_device_proxy):
+  test devices::v4l2_device_proxy::tests::coded_capture_sizeimage_filled_when_zero ... ok
+  test devices::v4l2_device_proxy::tests::unchecked_buffer_uses_exact_mplane_count ... ok
+  test devices::v4l2_device_proxy::tests::guest_mmap_offset_aligns_unaligned_rkmpp_offsets ... ok
+  test devices::v4l2_device_proxy::tests::rkmpp_mmap_shadow_sync_roundtrip ... ok
+  test result: ok. 30 passed; 0 failed; 0 ignored
+
+=== 2. Host 192.168.31.207 processes & /dev/video-enc0 ===
+/dev/video-enc0:
+  type=enc
+  codecs=H.264:VP8
+  max-width=4096
+  max-height=4096
+vhost-device-media --backend v4l2-proxy --v4l2-device /dev/video-dec0 --socket-path /tmp/stage-d92778c6/media-decoder.sock (LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libv4l/v4l2convert.so)
+vhost-device-media --backend v4l2-proxy --v4l2-device /dev/video-enc0 --socket-path /tmp/stage-d92778c6/media-encoder.sock (LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libv4l/v4l2convert.so)
+
+=== 3. Guest V4L2Encoder hardware encoding (explicit c2.v4l2.avc.encoder --max-fps=60) ===
+I V4L2Encoder: Created V4L2 input buffers using V4L2_MEMORY_USERPTR
+I V4L2Encoder: Created V4L2 output buffers using V4L2_MEMORY_MMAP
+INFO: Recording complete to mp4 file: 207-rkmpp-hw1.mp4 (750K)
+ffprobe: codec_name=h264 width=1080 height=2400 nb_frames=22 bit_rate=2331052
+
+=== 4. Default scrcpy reconnect (auto c2.v4l2.avc.encoder --max-fps=60) ===
+INFO: Recording complete to mp4 file: 207-rkmpp-auto.mp4 (370K)
+ffprobe: codec_name=h264 width=1080 height=2400 nb_frames=13 bit_rate=2197606
+
+=== 5. Idle CPU & errors ===
+  560 media  0.0% CPU  android.hardware.media.c2@1.2-service-v4l2-64
+logcat: 0 CodecException, 0 V4L2_ENC_CMD_START errors, 0 scrcpy IllegalStateException
+(Frame visually verified in rkmpp-hw-encode-frame.png: 1080x2400 crisp & color-accurate)

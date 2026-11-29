@@ -20,7 +20,13 @@ static int __init cdh_device_info_init(void)
 {
 	int ret;
 
-	// Init order mirrors teardown dependencies; failure branches unwind registered hooks/sysfs.
+	/*
+	 * 初始化顺序与回滚对称；cdh_cpu_display_init() 在 GKI >= 6.6 上会注册不可注销的
+	 * restricted vendor hook（android_rvh_cpuinfo_c_show / cpu_capacity_show），
+	 * 若其后任意子模块返回错误，内核 do_init_module() 会无视 __module_get 直接释放
+	 * 模块内存，留下悬空 tracepoint 指针并触发 kCFI Oops。因此必须将 cdh_cpu_display_init()
+	 * 置于所有可失败子模块之后（最后一步）执行。
+	 */
 	ret = cdh_uts_init();
 	if (ret)
 		return ret;
@@ -31,16 +37,8 @@ static int __init cdh_device_info_init(void)
 		return ret;
 	}
 
-	ret = cdh_cpu_display_init();
-	if (ret) {
-		cdh_meminfo_exit();
-		cdh_uts_exit();
-		return ret;
-	}
-
 	ret = cdh_cpu_topology_init();
 	if (ret) {
-		cdh_cpu_display_exit();
 		cdh_meminfo_exit();
 		cdh_uts_exit();
 		return ret;
@@ -49,7 +47,6 @@ static int __init cdh_device_info_init(void)
 	ret = cdh_cpu_midr_sysfs_init();
 	if (ret) {
 		cdh_cpu_topology_exit();
-		cdh_cpu_display_exit();
 		cdh_meminfo_exit();
 		cdh_uts_exit();
 		return ret;
@@ -59,7 +56,6 @@ static int __init cdh_device_info_init(void)
 	if (ret) {
 		cdh_cpu_midr_sysfs_exit();
 		cdh_cpu_topology_exit();
-		cdh_cpu_display_exit();
 		cdh_meminfo_exit();
 		cdh_uts_exit();
 		return ret;
@@ -70,7 +66,6 @@ static int __init cdh_device_info_init(void)
 		cdh_cpu_cache_sysfs_exit();
 		cdh_cpu_midr_sysfs_exit();
 		cdh_cpu_topology_exit();
-		cdh_cpu_display_exit();
 		cdh_meminfo_exit();
 		cdh_uts_exit();
 		return ret;
@@ -82,7 +77,6 @@ static int __init cdh_device_info_init(void)
 		cdh_cpu_cache_sysfs_exit();
 		cdh_cpu_midr_sysfs_exit();
 		cdh_cpu_topology_exit();
-		cdh_cpu_display_exit();
 		cdh_meminfo_exit();
 		cdh_uts_exit();
 		return ret;
@@ -95,7 +89,6 @@ static int __init cdh_device_info_init(void)
 		cdh_cpu_cache_sysfs_exit();
 		cdh_cpu_midr_sysfs_exit();
 		cdh_cpu_topology_exit();
-		cdh_cpu_display_exit();
 		cdh_meminfo_exit();
 		cdh_uts_exit();
 		return ret;
@@ -109,7 +102,20 @@ static int __init cdh_device_info_init(void)
 		cdh_cpu_cache_sysfs_exit();
 		cdh_cpu_midr_sysfs_exit();
 		cdh_cpu_topology_exit();
-		cdh_cpu_display_exit();
+		cdh_meminfo_exit();
+		cdh_uts_exit();
+		return ret;
+	}
+
+	ret = cdh_cpu_display_init();
+	if (ret) {
+		cdh_ethtool_exit();
+		cdh_thermal_sysfs_exit();
+		cdh_time_uptime_exit();
+		cdh_cpufreq_sysfs_exit();
+		cdh_cpu_cache_sysfs_exit();
+		cdh_cpu_midr_sysfs_exit();
+		cdh_cpu_topology_exit();
 		cdh_meminfo_exit();
 		cdh_uts_exit();
 		return ret;
@@ -128,6 +134,7 @@ static void __exit cdh_device_info_exit(void)
 	cdh_sched_proc_exit();
 	cdh_battery_sysfs_exit();
 	cdh_nfc_sysfs_exit();
+	cdh_cpu_display_exit();
 	cdh_ethtool_exit();
 	cdh_thermal_sysfs_exit();
 	cdh_time_uptime_exit();
@@ -135,7 +142,6 @@ static void __exit cdh_device_info_exit(void)
 	cdh_cpu_cache_sysfs_exit();
 	cdh_cpu_midr_sysfs_exit();
 	cdh_cpu_topology_exit();
-	cdh_cpu_display_exit();
 	cdh_meminfo_exit();
 	cdh_uts_exit();
 	pr_info("unloaded\n");

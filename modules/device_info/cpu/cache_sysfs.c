@@ -99,18 +99,23 @@ static void cdh_restore_cache_sysfs(unsigned int cpu)
 
 void cdh_cpu_cache_sysfs_exit(void)
 {
+	unsigned int max_cpus = min_t(unsigned int, CDH_CPU_COUNT, nr_cpu_ids);
 	unsigned int cpu;
 
 	if (!cdh_cache_registered)
 		return;
-	for (cpu = 0; cpu < CDH_CPU_COUNT; cpu++)
+	for (cpu = 0; cpu < max_cpus; cpu++) {
+		if (!cpu_possible(cpu))
+			continue;
 		cdh_restore_cache_sysfs(cpu);
+	}
 	cdh_cache_registered = false;
 	pr_info("restored cpu cache sysfs devices\n");
 }
 
 int cdh_cpu_cache_sysfs_init(void)
 {
+	unsigned int max_cpus = min_t(unsigned int, CDH_CPU_COUNT, nr_cpu_ids);
 	unsigned int cpu;
 	int ret;
 
@@ -118,8 +123,8 @@ int cdh_cpu_cache_sysfs_init(void)
 	if (ret)
 		return ret;
 
-	for (cpu = 0; cpu < CDH_CPU_COUNT; cpu++) {
-		if (!cpumask_test_cpu(cpu, cdh_cache_dev_map))
+	for (cpu = 0; cpu < max_cpus; cpu++) {
+		if (!cpu_possible(cpu) || !cpumask_test_cpu(cpu, cdh_cache_dev_map))
 			continue;
 		/*
 		 * cpu_cache_sysfs_exit() removes cpuN/cache/index* and the
@@ -133,6 +138,6 @@ int cdh_cpu_cache_sysfs_init(void)
 		cdh_cache_hidden[cpu] = true;
 	}
 	cdh_cache_registered = true;
-	pr_info("hid cpu cache sysfs devices for  Android15 profile\n");
+	pr_info("hid cpu cache sysfs devices for %u CPUs\n", max_cpus);
 	return 0;
 }

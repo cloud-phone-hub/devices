@@ -1,0 +1,33 @@
+=== Failure 1: RK3588 big.LITTLE KVM without CPU pinning (192.168.31.207) ===
+qemu-system-aarch64: Could not set register demuxed reg 6020000000110000 (index 0): Invalid argument
+qemu-system-aarch64: Failed to put registers after init: Invalid argument
+
+=== Failure 2: 32-bit zygote crash loop on arm64+arm32 image before fix ===
+F libEGL  : couldn't find an OpenGL ES implementation, make sure one of persist.graphics.egl, ro.hardware.egl and ro.board.platform is set
+F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid ... (main)
+  (32-bit /system/lib/libandroid_runtime.so loaded by zygote; ro.hardware.egl=meow, ro.hardware.vulkan=mali)
+
+=== Missing 32-bit SP-HAL files before 09_build_vendor fix ===
+vendor/lib/egl/:
+  gpu_id.cfg
+  libEGL_mesa.so
+  libGLESv1_CM_mesa.so
+  libGLESv2_mesa.so
+  (missing libEGL_meow.so, libGLESv1_CM_meow.so, libGLESv2_meow.so)
+
+vendor/lib/hw/:
+  android.hidl.memory@1.0-impl.so
+  audio.primary.default.so
+  gralloc.default.so
+  local_time.default.so
+  vibrator.default.so
+  vulkan.pastel.so
+  vulkan.virtio.so
+  (missing mapper.pixel.so, android.hardware.graphics.mapper@4.0-impl*.so, vulkan.mali.so; vendor/lib/libminigbm_gralloc.so deleted by staleFiles)
+
+=== Failure 3: Default scrcpy on RK3588 without /dev/video* ===
+[server] INFO: List of video encoders:
+    --video-codec=h264 --video-encoder=c2.v4l2.avc.encoder            (hw) [vendor]
+    --video-codec=h264 --video-encoder=c2.android.avc.encoder         (sw)
+[server] ERROR: Capture/encoding error: android.media.MediaCodec$CodecException:
+(Guest ls /dev/video*: No such file or directory; host uses Rockchip /dev/mpp_service)

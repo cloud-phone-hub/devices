@@ -27,7 +27,8 @@ struct cdh_topology_saved {
 };
 
 /* 卸载时恢复原始 topology，避免调试 rmmod 后把 guest 内核拓扑永久留在  画像。 */
-static struct cdh_topology_saved cdh_saved_topology[8];
+static struct cdh_topology_saved cdh_saved_topology[CDH_CPU_CORES_MAX];
+static bool cdh_topology_saved_flag[CDH_CPU_CORES_MAX];
 static bool cdh_topology_registered;
 
 static void cdh_save_cpu_topology(unsigned int cpu)
@@ -71,8 +72,10 @@ static void cdh_set_cluster_mask(cpumask_t *mask, unsigned int first, unsigned i
 	unsigned int cpu;
 
 	cpumask_clear(mask);
-	for (cpu = first; cpu <= last; cpu++)
-		cpumask_set_cpu(cpu, mask);
+	for (cpu = first; cpu <= last && cpu < nr_cpu_ids; cpu++) {
+		if (cpu_possible(cpu))
+			cpumask_set_cpu(cpu, mask);
+	}
 }
 
 static void cdh_apply_cpu_topology(unsigned int cpu)
@@ -111,27 +114,38 @@ static void cdh_apply_cpu_topology(unsigned int cpu)
 
 int cdh_cpu_topology_init(void)
 {
+	unsigned int max_cpus = min_t(unsigned int, ARRAY_SIZE(cdh_saved_topology), nr_cpu_ids);
+	unsigned int updated = 0;
 	unsigned int cpu;
 
 	(void)cdh_cpufreq_load_once(NULL);
 
-	for (cpu = 0; cpu < ARRAY_SIZE(cdh_saved_topology); cpu++) {
+	for (cpu = 0; cpu < max_cpus; cpu++) {
+		if (!cpu_possible(cpu))
+			continue;
 		cdh_save_cpu_topology(cpu);
+		cdh_topology_saved_flag[cpu] = true;
 		cdh_apply_cpu_topology(cpu);
+		updated++;
 	}
 	cdh_topology_registered = true;
-	pr_info("updated cpu_topology for  package and cluster ids\n");
+	pr_info("updated cpu_topology for %u/%u CPUs\n", updated, nr_cpu_ids);
 	return 0;
 }
 
 void cdh_cpu_topology_exit(void)
 {
+	unsigned int max_cpus = min_t(unsigned int, ARRAY_SIZE(cdh_saved_topology), nr_cpu_ids);
 	unsigned int cpu;
 
 	if (!cdh_topology_registered)
 		return;
-	for (cpu = 0; cpu < ARRAY_SIZE(cdh_saved_topology); cpu++)
+	for (cpu = 0; cpu < max_cpus; cpu++) {
+		if (!cdh_topology_saved_flag[cpu])
+			continue;
 		cdh_restore_cpu_topology(cpu);
+		cdh_topology_saved_flag[cpu] = false;
+	}
 	cdh_topology_registered = false;
 	pr_info("restored cpu_topology values\n");
 }

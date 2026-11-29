@@ -1,0 +1,25 @@
+=== 复测通过现场（2026-11-29 12:12~12:14，OrangePi 5 Plus / RK3588，192.168.31.207:5911） ===
+
+[1] 单元测试与镜像校验
+- C++ EncodeWorkMatcher 边界单测：ALL EncodeWorkMatcher v2 assertions PASSED!
+- 新版 patch.img (arm64+arm32) SHA256：a1cd4f4cc0ee7153487a793e5e37f9d1168002e7002ce3a1708eec5026f29977（本机与 207 远端逐字节一致）
+- 实例 #1 (PID 1819639) 冷启达 sys.boot_completed=1：30s
+
+[2] 端到端视频管线延迟实测（SurfaceFlinger CLOCK_MONOTONIC PTS -> Mac 收到完整 H.264 帧）
+Clock sync: best_rtt=14.6ms
+
+- 1080x2400 @ 60fps (8Mbps, c2.v4l2.avc.encoder, RUN1):
+  frames=131  fps=38.0 | pipe_ms: min=48.4  p50=78.7  p90=93.1  p95=100.3  max=118.8
+  sample 15 pipe_ms: [64.8, 58.6, 118.1, 110.0, 89.1, 84.4, 77.4, 53.9, 85.7, 67.4, 89.4, 87.3, 87.8, 70.0, 100.3]
+
+- 1080x2400 @ 60fps (8Mbps, c2.v4l2.avc.encoder, RUN2):
+  frames=132  fps=39.4 | pipe_ms: min=42.2  p50=81.0  p90=96.9  p95=104.2  max=119.1
+  sample 15 pipe_ms: [42.2, 67.5, 119.1, 83.0, 73.0, 92.9, 78.2, 87.0, 83.4, 68.3, 98.7, 93.2, 109.7, 95.3, 67.7]
+
+- 720x1600 @ 60fps (4Mbps, c2.v4l2.avc.encoder):
+  frames=189  fps=54.1 | pipe_ms: min=20.3  p50=34.7  p90=59.6  p95=67.5   max=96.0
+  sample 15 pipe_ms: [37.2, 72.8, 76.9, 27.6, 28.7, 20.3, 24.7, 37.3, 35.6, 28.3, 33.2, 38.0, 36.0, 32.8, 32.5]
+
+[3] 标准 scrcpy --video-encoder=c2.v4l2.avc.encoder --max-fps=60 录屏抽帧复核
+codec_name=h264 width=1080 height=2400 bit_rate=2810844 nb_read_frames=137 duration=5.503667
+frame-lowlat-1080p60.png (383K) 锐利清晰，无偏色、无花屏、零 MediaCodec 异常

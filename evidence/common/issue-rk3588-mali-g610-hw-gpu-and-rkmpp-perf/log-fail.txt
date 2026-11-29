@@ -1,0 +1,37 @@
+=== 故障现场（2026-11-29 11:18，OrangePi 5 Plus / RK3588，192.168.31.207） ===
+
+[1] vhost-user-gpu 退回 Mesa llvmpipe 软渲染（vhost-user-gpu.log 连续 64 行 DRI2 失败）
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: DRI2: failed to create screen
+... (共 64 行)
+
+[2] 优化前稳态/冷启表现
+- 实例 #1 冷启至 sys.boot_completed=1：82 s
+- vhost-user-gpu 稳态实时 CPU 占用：44.6% ~ 51.6%（Mesa llvmpipe 软渲染）
+- scrcpy --video-encoder=c2.v4l2.avc.encoder 录屏帧率偏低（8.4 ~ 9.5 fps），操作明显卡顿延迟
+
+[3] 第一步仅开启 Mali-G610（未拆离外层 taskset -c 4-7、QEMU 仍 -smp 8）时的核间争抢采样（11:32）
+--- 各物理核利用率 (0-3 A55 小核 vs 4-7 A76 大核) ---
+cpu0: 7.2% busy
+cpu1: 16.0% busy
+cpu2: 6.1% busy
+cpu3: 5.1% busy
+cpu4: 89.0% busy
+cpu5: 91.8% busy
+cpu6: 89.2% busy
+cpu7: 91.8% busy
+
+--- Guest 滚动编码期间实时进程 CPU ---
+800%cpu  91%user   1%nice 114%sys 385%idle   0%iow   7%irq   6%sirq 196%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  555 media        20   0  11G  57M  44M S 97.0   0.7   0:12.14 android.hardware.media.c2@1.2-service-v4l2-64
+  599 system       -3   0  11G 191M  27M R 62.0   2.5   0:29.20 surfaceflinger
+
+--- Settings 10s 滚动压测 ffprobe（全挤 4-7 大核） ---
+width=1080 height=2400
+avg_frame_rate=10125000/409051 (~24.75 fps)
+duration=9.090022
+bit_rate=2887621
+nb_read_frames=225

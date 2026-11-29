@@ -9,6 +9,7 @@
 #include <v4l2_codec2/components/EncodeComponent.h>
 
 #include <inttypes.h>
+#include <time.h>
 
 #include <algorithm>
 #include <utility>
@@ -465,10 +466,54 @@ void EncodeComponent::queueTask(std::unique_ptr<C2Work> work) {
     }
 
     // If conversion is required but no free buffers are available we queue the work item.
-    if (mInputFormatConverter && !mInputFormatConverter->isReady()) {
-        ALOGV("Input format convertor ran out of buffers");
-        mInputConverterQueue.push(std::move(work));
-        return;
+    // 实时屏幕/相机采集场景下，当编码器瞬时吞吐低于屏幕刷新率（如 1080x2400 @ 60Hz），
+    // 若无上限 FIFO 积压会导致 mInputConverterQueue 堆满 14+ 帧产生 400ms+ 操作延迟。
+    // 此处将实时在飞槽位收敛为 2（双流水线零气泡）且仅保留最新 1 帧待转换输入，将已过时的
+    // 排队普通帧立即释放 GraphicBuffer 并按原始 frameIndex 顺序带 FLAG_DROP_FRAME 归还，
+    // 离线转码（非单调时钟 PTS）不受影响。
+    if (mInputFormatConverter) {
+        struct timespec monoNow = {};
+        clock_gettime(CLOCK_MONOTONIC, &monoNow);
+        const int64_t nowUs =
+                static_cast<int64_t>(monoNow.tv_sec) * 1000000LL + monoNow.tv_nsec / 1000LL;
+        const bool incomingIsRealtime = isRealtimeFrameTimestampUs(nowUs, timestamp);
+        size_t inFlightInputs = 0;
+        for (const auto& w : mWorkQueue) {
+            if (!w->input.buffers.empty() && w->input.buffers.front() != nullptr) {
+                ++inFlightInputs;
+            }
+        }
+        if (shouldDeferRealtimeToConverterQueue(mInputFormatConverter->isReady(), mExtractCSD,
+                                                endOfStream, incomingIsRealtime, inFlightInputs)) {
+            while (!mInputConverterQueue.empty()) {
+                const C2Work& pending = *mInputConverterQueue.front();
+                const bool pendingHasInput =
+                        !pending.input.buffers.empty() && pending.input.buffers.front() != nullptr;
+                const bool pendingIsEOS =
+                        (pending.input.flags & C2FrameData::FLAG_END_OF_STREAM) != 0;
+                const bool pendingHasConfig = !pending.input.configUpdate.empty();
+                if (!canDropPendingRealtimeWork(mExtractCSD, pendingHasInput, pendingIsEOS,
+                                                pendingHasConfig, endOfStream,
+                                                incomingIsRealtime)) {
+                    break;
+                }
+                std::unique_ptr<C2Work> dropped = std::move(mInputConverterQueue.front());
+                mInputConverterQueue.pop();
+                dropped->input.buffers.clear();
+                dropped->worklets.front()->output.flags = static_cast<C2FrameData::flags_t>(
+                        dropped->worklets.front()->output.flags | C2FrameData::FLAG_DROP_FRAME);
+                mWorkQueue.push_back(std::move(dropped));
+            }
+            while (!mWorkQueue.empty() && isWorkDone(*mWorkQueue.front())) {
+                reportWork(std::move(mWorkQueue.front()));
+                mWorkQueue.pop_front();
+            }
+
+            ALOGV("Input format convertor deferred (pending=%zu, inFlight=%zu)",
+                  mInputConverterQueue.size(), inFlightInputs);
+            mInputConverterQueue.push(std::move(work));
+            return;
+        }
     }
 
     // If we have data to encode send it to the encoder. If conversion is required we will first
@@ -902,10 +947,14 @@ void EncodeComponent::onInputBufferDone(uint64_t index) {
             reportError(status);
             return;
         }
-        while (!mInputConverterQueue.empty() && mInputFormatConverter->isReady()) {
-            std::unique_ptr<C2Work> work = std::move(mInputConverterQueue.front());
+        // 每次 returnBlock 仅归还 1 个输入槽位；按当前排队快照最多推进原队列长度次，
+        // 避免实时在飞上限收敛为 2 时被重新 defer 回队尾引发自旋循环。
+        size_t pendingCount = mInputConverterQueue.size();
+        while (pendingCount-- > 0 && !mInputConverterQueue.empty() &&
+               mInputFormatConverter->isReady()) {
+            std::unique_ptr<C2Work> nextWork = std::move(mInputConverterQueue.front());
             mInputConverterQueue.pop();
-            queueTask(std::move(work));
+            queueTask(std::move(nextWork));
         }
     }
 
@@ -1008,7 +1057,11 @@ C2Work* EncodeComponent::getWorkByTimestamp(int64_t timestamp) {
     auto it = std::find_if(
             mWorkQueue.begin(), mWorkQueue.end(), [timestamp](const std::unique_ptr<C2Work>& w) {
                 const bool endOfStream = w->input.flags & C2FrameData::FLAG_END_OF_STREAM;
-                return shouldMatchEncodedOutput(endOfStream, !w->input.buffers.empty()) &&
+                const bool droppedFrame =
+                        !w->worklets.empty() &&
+                        (w->worklets.front()->output.flags & C2FrameData::FLAG_DROP_FRAME) != 0;
+                return shouldMatchEncodedOutput(endOfStream, !w->input.buffers.empty(),
+                                                droppedFrame) &&
                        w->input.ordinal.timestamp.peeku() == static_cast<uint64_t>(timestamp);
             });
     if (it == mWorkQueue.end()) {

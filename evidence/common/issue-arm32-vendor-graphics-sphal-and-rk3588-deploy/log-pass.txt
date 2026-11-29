@@ -1,0 +1,54 @@
+=== 1. Unit tests ===
+=== RUN   TestAlignVendorArm32GraphicsSphal
+--- PASS: TestAlignVendorArm32GraphicsSphal (0.02s)
+PASS
+ok  	cloud-phone-hub/agent/modules/pipeline/stages/09_build_vendor	0.906s
+
+=== 2. Rebuilt arm64+arm32 patch.img ===
+9e48ef8b61f502d42f20f778f5bcfb486c69e9ac956d155c7f7031c3b77eb1ef  patch.img
+
+=== 3. 192.168.31.207 Host & Instance #1 ===
+daemon PID: 1404921 (taskset -c 4-7, http://192.168.31.207:9051)
+qemu PID:   1438495 (current affinity list: 4-7)
+ADB:        192.168.31.207:5911
+VNC:        192.168.31.207:5912
+
+=== 4. Guest boot & ARM32 verification ===
+BOOT_COMPLETED_AT=41x2s (82s)
+uname: Linux localhost 5.10.198-android13-4-00050-g12f3388846c3-ab11920634 #1 SMP PREEMPT Mon Jun 3 20:51:42 UTC 2024 aarch64 Toybox
+boot_completed: 1
+ro.zygote: zygote64_32
+abilist: arm64-v8a,armeabi-v7a,armeabi
+abilist32: armeabi-v7a,armeabi
+abilist64: arm64-v8a
+egl: meow
+vulkan: mali
+boringssl_self_test32: OK (rc=0)
+
+Processes (stable > 3 min, zero restarts):
+  855     1 android.hardware.graphics.composer@2.4-service
+  983     1 media.swcodec
+ 1122     1 zygote
+ 1123     1 zygote64
+ 1126     1 surfaceflinger
+ 1214  1123 system_server
+ 1783  1122 webview_zygote
+ 2047  1123 com.google.android.apps.nexuslauncher
+
+32-bit SP-HAL symlinks & libs inside Guest:
+/vendor/lib/libminigbm_gralloc.so
+/vendor/lib/egl/libEGL_meow.so -> libEGL_mesa.so
+/vendor/lib/egl/libGLESv1_CM_meow.so -> libGLESv1_CM_mesa.so
+/vendor/lib/egl/libGLESv2_meow.so -> libGLESv2_mesa.so
+/vendor/lib/hw/mapper.pixel.so
+/vendor/lib/hw/android.hardware.graphics.mapper@4.0-impl.so -> mapper.pixel.so
+/vendor/lib/hw/android.hardware.graphics.mapper@4.0-impl-pixel.so -> mapper.pixel.so
+/vendor/lib/hw/vulkan.mali.so -> vulkan.virtio.so
+
+logcat fatal / libEGL / avc check: (empty, 0 matches)
+
+=== 5. scrcpy streaming & screencap verification ===
+Command: scrcpy -s 192.168.31.207:5911 --no-audio --video-encoder=c2.android.avc.encoder --no-window --time-limit=5 --record=.../207-verify-sw.mp4
+INFO: Recording complete to mp4 file
+ffprobe: codec_name=h264, width=1080, height=2400, size=64K
+screencap: 1080x2400 ("欢迎使用Pixel" setup wizard, see screen-pass.png)

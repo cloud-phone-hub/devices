@@ -1,0 +1,25 @@
+=== 故障现场（2026-11-29 11:49~11:52，OrangePi 5 Plus / RK3588，192.168.31.207:5911） ===
+
+[1] 端到端视频管线延迟（SurfaceFlinger CLOCK_MONOTONIC PTS -> Mac 收到完整 H.264 帧）
+- 1080x2400 @ 60fps (8Mbps, c2.v4l2.avc.encoder):
+  frames=114  fps=33.6 | pipe_ms: min=47.7  p50=414.8  p90=482.5  max=518.3
+- 1080x2400 @ 60fps (8Mbps, 前一轮):
+  frames=131  fps=38.1 | pipe_ms: min=209.5 p50=385.4  p90=441.6  max=505.7
+- 1080x2400 @ 60fps (c2.android.avc.encoder 软编对照):
+  frames=46   | pipe_ms: min=944.7 p50=1096.3 p90=1564.8 max=1588.1
+
+[2] 排队论相变对照（证明非 GPU/VPU/网络慢，而是 mInputConverterQueue 无界积压）
+- 720x1600 @ 60fps (4Mbps, c2.v4l2.avc.encoder):
+  frames=188  fps=56.5 | pipe_ms: min=13.4  p50=22.1   p90=42.8   max=96.7
+- 360x800  @ 60fps (2Mbps, c2.v4l2.avc.encoder):
+  frames=188  fps=55.6 | pipe_ms: min=5.1   p50=11.0   p90=22.8   max=52.7
+- 1080x2400 @ 35fps (8Mbps, c2.v4l2.avc.encoder):
+  frames=114  fps=32.7 | pipe_ms: min=44.1  p50=177.1  p90=225.2  max=252.7
+- 1080x2400 @ 30fps (8Mbps, c2.v4l2.avc.encoder):
+  frames=97   fps=28.8 | pipe_ms: min=24.7  p50=54.4   p90=87.4   max=119.4
+
+[3] 各独立环节基准延迟（均极低，排除硬件与网络嫌疑）
+- Mac -> 207 ICMP ping: avg 4.84 ms
+- Mac -> 207:5911 (adbd + QEMU SLIRP) 8Mbps 推流期间 RTT: p50=6.7 ms, max=11.3 ms
+- Guest Mali-G610 渲染 50th gpu percentile: 5 ms（90th=14 ms）
+- Host RK3588 VPU (fdbd0000.rkvenc-core) strace 单帧 1080x2400 硬编: 4.5 ~ 5.3 ms

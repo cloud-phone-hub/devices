@@ -1,0 +1,29 @@
+=== 1. Xiaomi 17 Pro Max (xiaomi/popsicle, 17-OS4.0.5.0.XPBCN) 207 Mali-G610 + RKMPP 验收 ===
+Local/Remote libvirglrenderer.so.1.11.0 SHA256: e90e0316f6bc82254701a346738f8f05cc8b165fc6dd292bf32128084a24b287
+Boot completed at 75s
+uname: Linux localhost 6.12.69-android16-6-g43b5ab7e247d-abogki558343811-4k #1 SMP PREEMPT Tue Sep  8 15:08:49 UTC 2026 aarch64 Toybox
+dlkm_loader_mainline: module load count is 11, exited with status 0 (0 Oops/CFI)
+/dev/video0, /dev/video1 online
+
+--- vhost-user-gpu.log (0 errors, 0 warnings) ---
+==== 2026-11-29 16:35:08 vhost-user-gpu 启动 (vendor=arm-mali) ====
+
+--- scrcpy 22s 60fps RKMPP 静止稳定性测试 ---
+SCRCPY_STILL_ALIVE_AFTER_22S=YES
+[server] INFO: Device: [Xiaomi] Xiaomi 2509FPN0BC (Android 17)
+codec_name=h264, width=1200, height=2608, duration=18.253589, nb_read_packets=219 (12M MP4)
+抽帧 xiaomi17_pass.png (1.1M): 全彩动态壁纸、天气组件、系统工具毛玻璃文件夹、12 枚桌面图标、状态栏与导航栏全部清晰锐利。
+
+=== 2. Redmi Note 13 5G (redmi/gold, 15-OS3.0.11.0.VNQCNXM) 207 Mali-G610 + RKMPP 验收与回归 ===
+Boot completed at 54s
+uname: Linux localhost 6.6.118-android15-8-ge56cf6b09cca-ab15511674-4k #1 SMP PREEMPT Thu May 28 07:48:46 UTC 2026 aarch64 Toybox
+ro.zygote=zygote64_32
+ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
+dlkm_loader: 11/11 模块全部加载成功, exited with status 0
+
+--- vhost-user-gpu.log (0 errors, 0 warnings) ---
+==== 2026-11-29 16:42:25 vhost-user-gpu 启动 (vendor=arm-mali) ====
+
+--- scrcpy 78.47s (含 >74s 静止) 60fps RKMPP 稳定性测试 ---
+0 次断开, 0 行 CAPTURE stalled / ETIMEDOUT, 263 帧 (4.9M MP4)
+抽帧/截屏 note13_pass.png (2.7M): HyperOS 3 完整桌面、彩色图标与渐变壁纸清晰锐利无花屏。

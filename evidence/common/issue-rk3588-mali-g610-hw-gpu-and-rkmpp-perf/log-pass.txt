@@ -1,0 +1,72 @@
+=== 复测通过现场（2026-11-29 11:38~11:40，OrangePi 5 Plus / RK3588，192.168.31.207） ===
+
+[1] 原生 Mali-G610 --probe-gpu 硬件离屏渲染探针
+{"gl_vendor": "ARM", "egl_vendor": "ARM", "gl_renderer": "Mali-G610", "gl_version": "OpenGL ES 3.2 v1.g24p0-00eac0.32ea38cfcac3afe9a9b43f4ca33f49a9", "fbo_status": 36053, "hardware": true, "gl_error": 0, "pixel_rgba": [255, 0, 0, 255]}
+
+[2] 运行态进程亲和性、-smp 4 与 Mali-G610 加载核验
+1726872  qemu-system-aar      pid 1726872's current affinity list: 4-7
+1726857  ld-linux-aarch6      pid 1726857's current affinity list: 0-7
+1726849  vhost-device-me      pid 1726849's current affinity list: 0-7
+1726854  vhost-device-me      pid 1726854's current affinity list: 0-7
+QEMU_SMP: -smp 4
+
+/proc/<vhost-user-gpu>/maps (mali/egl/virgl):
+  /dev/mali0
+  /home/orangepi/cloud-phone-hub/mali/libmali-valhall-g610-g24p0-gbm.so
+  /home/orangepi/cloud-phone-hub/qemu/dist/linux/lib/libvirglrenderer.so.1.11.0
+  (零 Mesa / llvmpipe / LLVM)
+
+vhost-user-gpu.log 末尾：
+==== 2026-11-29 11:38:33 vhost-user-gpu 启动 (vendor=arm-mali) ====
+(其后 0 行 DRI2 / EGL 报错)
+
+[3] 稳态 10 秒 Settings 连续滚动压测（scrcpy --video-encoder=c2.v4l2.avc.encoder --max-fps=60）
+--- Mali-G610 硬件 GPU 实时频率与利用率 (/sys/class/devfreq/fb000000.gpu) ---
+t=1 load=21@800000000Hz util=20
+t=2 load=24@700000000Hz util=21
+t=3 load=17@500000000Hz util=30
+t=4 load=24@600000000Hz util=17
+（前序 11:31 压测峰值达 load=37@1000000000Hz util=43）
+
+--- RK3588 VPU 硬件编码实时会话 (/proc/mpp_service/sessions-summary) ---
+session: pid=1726856 index=32
+ device: fdbd0000.rkvenc-core
+ memory: 10 MiB
+| session|  device|   width|  height|  format|  fps_in| fps_out| rc_mode| bitrate|gop_size|fps_calc| profile|
+|      32|  RKVENC|    1080|    2400|    h264|      53|      53|     cbr| 8000000|       0|   36.93|  baseli|
+
+--- 宿主机各核利用率与核心进程 CPU ---
+cpu0: 38.1% busy
+cpu1: 37.1% busy
+cpu2: 39.6% busy
+cpu3: 43.9% busy
+cpu4: 97.1% busy
+cpu5: 98.0% busy
+cpu6: 97.0% busy
+cpu7: 97.0% busy
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+1726872 orangepi  20   0   11.9g   5.5g   5.5g S 341.0  35.4   3:56.59 qemu-sy+
+1726857 orangepi  20   0   13.1g   1.8g   1.5g S  78.0  11.8   0:42.84 ld-linu+ (vhost-user-gpu)
+1726854 orangepi  20   0 8750076 787172 775036 S   9.0   4.8   0:01.59 vhost-d+ (video-enc0)
+
+--- Guest 稳态压测实时 CPU（steal time 较 -smp 8 下降 58%） ---
+400%cpu 105%user   3%nice 105%sys  90%idle   0%iow   6%irq   5%sirq  86%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+  538 media        20   0  11G  46M  34M S 49.0   0.5   0:03.56 android.hardware.media.c2@1.2-service-v4l2-64
+  578 system       -3   0  11G 191M  27M S 43.0   2.4   0:09.47 surfaceflinger
+ 6412 system       10 -10  16G 221M 155M S 33.0   2.7   0:01.24 com.android.settings
+
+--- ffprobe 录屏统计（4.5M MP4） ---
+codec_name=h264
+width=1080
+height=2400
+r_frame_rate=86/1
+avg_frame_rate=10050000/280741 (~35.80 fps; A/B split-core 峰值 37.02 fps / 362 frames)
+duration=9.358033
+bit_rate=4013438
+nb_read_frames=335
+
+[4] Go 单元测试结果
+ok  	cloud-phone-hub/agent/modules/daemon/backend	1.087s
+ok  	cloud-phone-hub/agent/modules/daemon/run	2.101s
