@@ -1,0 +1,58 @@
+=== 1. 宿主 192.168.31.205 原生 ARM Mali-G720-Immortalis GLES 3.2 硬件探针通过（零 Zink）===
+{"gl_vendor": "ARM", "schema": "cdh.gpu-probe.v1", "egl_vendor": "ARM", "gl_version": "OpenGL ES 3.2 v1.r53p0-00eac0.51e7b43a8ca32d45d7e15e03e4ee52d8", "fbo_status": 36053, "hardware": true, "gl_renderer": "Mali-G720-Immortalis", "gl_error": 0, "render_flags": 635, "pixel_rgba": [255, 0, 0, 255]}
+PROBE_EXIT=0
+
+运行态 /proc/<vhost-user-gpu-pid>/status & maps:
+State:  S (sleeping)
+VmRSS:  1726232 kB
+Threads: 7
+wchan=do_sys_poll
+vhost-user-gpu.log: 0 行报错（DEVICE LOST=0）
+7fdedaa00000-7fdedb3f7000 rw-s 7fdedaa00000 00:05 481 /dev/mali0
+
+=== 2. 宿主双 vhost-device-media 自动探测并挂载 Linlon VPU ===
+/home/orangepi/cpd/qemu/dist/linux/libexec/vhost-device-media --backend v4l2-proxy --v4l2-device /dev/video0 --socket-path .../channels/media-decoder.sock
+/home/orangepi/cpd/qemu/dist/linux/libexec/vhost-device-media --backend v4l2-proxy --v4l2-device /dev/video1 --socket-path .../channels/media-encoder.sock
+
+=== 3. Guest (oriole A14, 192.168.31.205:5919) 冷启 27s，V4L2 节点与双 HIDL Codec2 服务就绪 ===
+BOOT_COMPLETED after 27s
+crw-rw---- 1 media camera u:object_r:video_device:s0  81,   0 1970-01-01 08:00 /dev/video0
+crw-rw---- 1 media camera u:object_r:video_device:s0  81,   1 1970-01-01 08:00 /dev/video1
+
+u:r:mediacodec:s0   media      560 1 ... android.hardware.media.c2@1.2-service-v4l2-64
+u:r:mediaswcodec:s0 mediacodec 705 1 ... media.swcodec
+
+lshal | grep -i media.c2:
+DM,FC Y android.hardware.media.c2@1.0::IComponentStore/default               0/4        560
+FM,FC Y android.hardware.media.c2@1.0::IComponentStore/software              0/9        705
+DM,FC Y android.hardware.media.c2@1.1::IComponentStore/default               0/4        560
+FM,FC Y android.hardware.media.c2@1.1::IComponentStore/software              0/9        705
+DM,FC Y android.hardware.media.c2@1.2::IComponentStore/default               0/4        560
+FM,FC Y android.hardware.media.c2@1.2::IComponentStore/software              0/9        705
+
+11-29 02:05:48.327  1890  2218 I CCodec  : Created component [c2.v4l2.hevc.decoder]
+
+=== 4. scrcpy --list-encoders 与 c2.v4l2.avc.encoder (hw) 硬件编码实录 ===
+[server] INFO: List of video encoders:
+    --video-codec=h264 --video-encoder=c2.v4l2.avc.encoder            (hw) [vendor]
+    --video-codec=h264 --video-encoder=c2.android.avc.encoder         (sw)
+    ...
+
+连续两轮 scrcpy --video-encoder=c2.v4l2.avc.encoder --time-limit=5 硬件编码实录：
+Round 1: scrcpy_mali_hw_1.mp4 1.7M (codec_name=h264, 1080x2400, nb_frames=64)
+Round 2: scrcpy_mali_hw_2.mp4 1.3M (codec_name=h264, 1080x2400, nb_frames=80)
+录屏后复测 screencap c2_check.png: 298K 正常亮屏桌面
+
+=== 5. arm64+arm32 完整开发板盘集构建与逐项 32 位保留校验 ===
+产物目录: out/devices/dist-arm64+arm32/google/oriole/14-AP2A.240905.003.F1-20240815/
+  vda.img (13G) / patch.img (384M, sha256 c21e66a09ec7) / data.qcow2 (194K, 虚拟 107.12 GiB) / device.json (1.1K)
+[05 boot.img]        zygote64: false
+[06 vendor_boot.img] ABI 模式 arm64+arm32: 释放 1 条纯 64 位重定向替代规则: /system/bin/mediaserver -> /mnt/vendorpatch/vendor/bin/hw/cdh-mediaserver
+[07 odm.img]         ro.odm.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi / ro.odm.product.cpu.abilist32=armeabi-v7a,armeabi
+[09 vendor.img]      ro.zygote=zygote64_32 / ro.bionic.2nd_arch=arm / ro.vendor.product.cpu.abilist32=armeabi-v7a,armeabi
+[09 vendor.img HAL]  bin/hw/android.hardware.media.c2@1.2-service-v4l2-64 + lib64/android.hardware.media.c2@1.2.so + lib64/libcodec2_hidl@1.2.so (全部 41 项就位)
+
+=== 6. 单元测试回归 ===
+pipeline: 全部 32 包 go test ./... PASS
+daemon:   go test ./backend/... ./run/... PASS
+rom-main: sync-sources 同步 7 项成功 (7838ms)

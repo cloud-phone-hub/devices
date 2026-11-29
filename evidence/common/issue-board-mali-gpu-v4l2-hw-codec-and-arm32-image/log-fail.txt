@@ -1,0 +1,23 @@
+=== 1. 宿主 vhost-user-gpu 修复前退回软件渲染并报错 ===
+KMS: DRM_IOCTL_MODE_CREATE_DUMB failed: Permission denied
+libEGL warning: DRI2: failed to create screen
+{"gl_vendor": "Mesa", "hardware": false, "gl_renderer": "llvmpipe (LLVM 21.1.8, 128 bits)", "pixel_rgba": [0, 0, 0, 0]}
+
+=== 2. 宿主 cixgpu-compat Mesa 24.0.4 Zink 开启 glthread 时触发 Mali Vulkan DEVICE LOST ===
+MESA: warning: WARNING: Incorrect rendering will happen because the Vulkan device doesn't support the 'EXT_attachment_feedback_loop_layout' feature
+MESA: error: zink: DEVICE LOST!
+MESA: error: ZINK: vkQueueSubmit failed (VK_ERROR_DEVICE_LOST)
+
+=== 3. 首次编译 android.hardware.media.v412@hidl 后 09_build_vendor 未重刷 v412-runtime-libs.txt ===
+11-29 02:02:35.784 13805 13805 F linker  : CANNOT LINK EXECUTABLE "/vendor/bin/hw/android.hardware.media.c2@1.2-service-v4l2-64": library "android.hardware.media.c2@1.2.so" not found: needed by main executable
+
+=== 4. 两台开发板 CPU 架构差异实测 (lscpu) ===
+[192.168.31.205 OrangePi 6 Plus / CIX P1]
+Architecture:        aarch64
+CPU op-mode(s):      64-bit
+Model name:          Cortex-A520 / Cortex-A720
+
+[192.168.31.207 OrangePi 5 Plus / RK3588]
+Architecture:        aarch64
+CPU op-mode(s):      32-bit, 64-bit
+Model name:          Cortex-A55 / Cortex-A76
