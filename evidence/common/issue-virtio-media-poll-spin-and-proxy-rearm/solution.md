@@ -67,10 +67,11 @@ if (req_events & (EPOLLOUT | EPOLLWRNORM)) {
      - 严格对齐 Linux `v4l2_m2m_poll_for_data()`：`EPOLLOUT | EPOLLWRNORM` 仅在 `!list_empty(&output_queue->pending_dqbufs)` 时置位；`EPOLLIN | EPOLLRDNORM` 在 `!list_empty(&capture_queue->pending_dqbufs) || capture_queue->is_capture_last` 时置位；M2M 同时监听 IN/OUT 时仅当双队列均 `idle` 才返回 `EPOLLERR`。
    - [`devices/modules/virtio_media/virtio_media_ioctls.c`](../../../../modules/virtio_media/virtio_media_ioctls.c)
      - `virtio_media_streamon()` 与 `virtio_media_qbuf()` 修改 `streaming` / `queued_bufs` 时加 `session->queues_lock` 保护，消除与 `virtio_media_device_poll()` 的并发竞争。
-2. **修复宿主 `vhost-device-media` 漏调 `rearm_capture_poll()`**：
+2. **修复宿主 `vhost-device-media` 漏调 `rearm_capture_poll()` 与排空后 `V4L2_ENC_CMD_START` 兼容**：
    - [`qemu/backend/media-device-linux/device/src/devices/v4l2_device_proxy.rs`](../../../../qemu/backend/media-device-linux/device/src/devices/v4l2_device_proxy.rs)
      - 在 `qbuf(CAPTURE)` 使 `should_poll_capture()` 从 `false -> true` 时调用 `session.rearm_capture_poll()`；
-     - 在 `streamon(OUTPUT)`（且 CAPTURE 已就绪）、`queue_eos_input()` 及 `encoder_cmd(V4L2_ENC_CMD_START)` 重新启用 CAPTURE 监听时同步调用 `session.rearm_capture_poll()`。
+     - 在 `streamon(OUTPUT)`（且 CAPTURE 已就绪）、`queue_eos_input()` 及 `encoder_cmd(V4L2_ENC_CMD_START)` 重新启用 CAPTURE 监听时同步调用 `session.rearm_capture_poll()`；
+     - 当 `V4L2_ENC_CMD_STOP` 经 `queue_eos_input()` 模拟排空后、驱动（如 Linlon `mvxenc`）对随后的 `V4L2_ENC_CMD_START` 返回错误时，降级复位代理侧 `capture_reached_last` / `eos_out_index` 并返回 `Ok(cmd)`，避免 Guest `V4L2Encoder` 报 `0xe (C2_CORRUPTED)` 导致 `scrcpy` 释放编码器时触发 `IllegalStateException: releaseOutputBuffer() is valid only at Executing states`。
 3. **优化 `v4l2_codec2` 编码热路径消除单帧 36~44 ms 串行阻塞与队列积压**（同步修改 `devices/hardware-hidl/android.hardware.media.v412/src/v4l2_codec2/` 与 `devices/hardware/android.hardware.media.v412/src/v4l2_codec2/`）：
    - `common/{include/v4l2_codec2/common/FormatConverter.h,FormatConverter.cpp}`：内建 3 线程持久化条带工作池（+调用线程共 4 路偶数行并行 `libyuv::ABGRToI420 + MergeUVPlane`），让每条带临时 U/V 留在核心 L2 缓存；
    - `v4l2/{include/v4l2_codec2/v4l2/V4L2Encoder.h,V4L2Encoder.cpp}`：缓存 `mCachedInputFormat` / `mCachedOutputFormat`，消灭热路径每帧 3 次跨 VM `VIDIOC_G_FMT` ioctl（及对 `virtio_media` `vv->vlock` 的争用），步幅一致时改用单次整块 `memcpy`；
