@@ -802,13 +802,16 @@ bool V4L2Encoder::enqueueInputBuffer(std::unique_ptr<InputFrame> frame) {
     if (mInputMemory == V4L2_MEMORY_USERPTR || mInputMemory == V4L2_MEMORY_MMAP) {
         // virtio-media cannot import the client's graphic DMA-BUFs. Copy into transport-owned
         // MMAP planes when available and retain USERPTR staging for the fallback path.
-        const auto formatResult = mInputQueue->getFormat();
-        if (!formatResult.first || formatResult.second != 0) {
-            ALOGE("Failed to read input format for USERPTR staging.");
-            onError();
-            return false;
+        if (!mCachedInputFormat) {
+            const auto formatResult = mInputQueue->getFormat();
+            if (!formatResult.first || formatResult.second != 0) {
+                ALOGE("Failed to read input format for USERPTR staging.");
+                onError();
+                return false;
+            }
+            mCachedInputFormat = *formatResult.first;
         }
-        const v4l2_format& fmt = *formatResult.first;
+        const v4l2_format& fmt = *mCachedInputFormat;
         const size_t planeCount = buffer->planesCount();
         if (planeCount == 0 || planeCount > fmt.fmt.pix_mp.num_planes ||
             planeCount > planes.size() || fds.empty()) {
@@ -880,10 +883,15 @@ bool V4L2Encoder::enqueueInputBuffer(std::unique_ptr<InputFrame> frame) {
                 staging.emplace_back(dstSize, 0);
                 dst = staging.back().data();
             }
-            for (size_t r = 0; r < rows; ++r) {
-                const size_t srcPos = srcOffset + r * srcStride;
-                if (srcPos + copyRow > mapLen) break;  // never read past the source buffer
-                memcpy(dst + r * dstStride, base + srcPos, copyRow);
+            if (srcStride == dstStride && srcOffset < mapLen) {
+                const size_t totalCopy = std::min(dstSize, mapLen - srcOffset);
+                memcpy(dst, base + srcOffset, totalCopy);
+            } else {
+                for (size_t r = 0; r < rows; ++r) {
+                    const size_t srcPos = srcOffset + r * srcStride;
+                    if (srcPos + copyRow > mapLen) break;  // never read past the source buffer
+                    memcpy(dst + r * dstStride, base + srcPos, copyRow);
+                }
             }
             buffer->setPlaneSize(i, dstSize);
             buffer->setPlaneDataOffset(i, 0);
@@ -996,13 +1004,16 @@ bool V4L2Encoder::enqueueOutputBuffer() {
     if (mOutputMemory == V4L2_MEMORY_USERPTR || mOutputMemory == V4L2_MEMORY_MMAP) {
         // virtio-media cannot import the coded C2 linear block. Queue a transport-owned MMAP plane
         // when available, then copy the completed bitstream back after DQBUF.
-        const auto formatResult = mOutputQueue->getFormat();
-        if (!formatResult.first || formatResult.second != 0) {
-            ALOGE("Failed to read output format for USERPTR staging.");
-            onError();
-            return false;
+        if (!mCachedOutputFormat) {
+            const auto formatResult = mOutputQueue->getFormat();
+            if (!formatResult.first || formatResult.second != 0) {
+                ALOGE("Failed to read output format for USERPTR staging.");
+                onError();
+                return false;
+            }
+            mCachedOutputFormat = *formatResult.first;
         }
-        const size_t planeLength = formatResult.first->fmt.pix_mp.plane_fmt[0].sizeimage;
+        const size_t planeLength = mCachedOutputFormat->fmt.pix_mp.plane_fmt[0].sizeimage;
         if (planeLength == 0) {
             ALOGE("Output plane sizeimage is zero.");
             onError();
@@ -1146,14 +1157,17 @@ bool V4L2Encoder::dequeueOutputBuffer() {
         size_t sourceSize = 0;
         auto stagingIt = mOutputUserPtrStaging.end();
         if (mOutputMemory == V4L2_MEMORY_MMAP) {
-            const auto formatResult = mOutputQueue->getFormat();
-            if (!formatResult.first || formatResult.second != 0) {
-                ALOGE("Failed to read output format for MMAP copy.");
-                onError();
-                return false;
+            if (!mCachedOutputFormat) {
+                const auto formatResult = mOutputQueue->getFormat();
+                if (!formatResult.first || formatResult.second != 0) {
+                    ALOGE("Failed to read output format for MMAP copy.");
+                    onError();
+                    return false;
+                }
+                mCachedOutputFormat = *formatResult.first;
             }
             source = static_cast<const uint8_t*>(buffer->getPlaneMapping(0));
-            sourceSize = formatResult.first->fmt.pix_mp.plane_fmt[0].sizeimage;
+            sourceSize = mCachedOutputFormat->fmt.pix_mp.plane_fmt[0].sizeimage;
             if (!source || sourceSize == 0) {
                 ALOGE("Missing MMAP output mapping for bufferId %zu", buffer->bufferId());
                 onError();
@@ -1292,6 +1306,11 @@ bool V4L2Encoder::createInputBuffers() {
         return false;
     }
     mInputMemory = *inputMemory;
+    if (const auto fmtRes = mInputQueue->getFormat(); fmtRes.first && fmtRes.second == 0) {
+        mCachedInputFormat = *fmtRes.first;
+    } else {
+        mCachedInputFormat.reset();
+    }
     ALOGI("Created V4L2 input buffers using %s", V4L2Device::v4L2MemoryToString(mInputMemory));
 
     mInputBuffers.resize(mInputQueue->allocatedBuffersCount());
@@ -1319,6 +1338,11 @@ bool V4L2Encoder::createOutputBuffers() {
         return false;
     }
     mOutputMemory = *outputMemory;
+    if (const auto fmtRes = mOutputQueue->getFormat(); fmtRes.first && fmtRes.second == 0) {
+        mCachedOutputFormat = *fmtRes.first;
+    } else {
+        mCachedOutputFormat.reset();
+    }
     ALOGI("Created V4L2 output buffers using %s", V4L2Device::v4L2MemoryToString(mOutputMemory));
 
     mOutputBuffers.resize(mOutputQueue->allocatedBuffersCount());
@@ -1334,6 +1358,7 @@ void V4L2Encoder::destroyInputBuffers() {
     mInputQueue->deallocateBuffers();
     mInputBuffers.clear();
     mInputUserPtrStaging.clear();
+    mCachedInputFormat.reset();
 }
 
 void V4L2Encoder::destroyOutputBuffers() {
@@ -1345,6 +1370,7 @@ void V4L2Encoder::destroyOutputBuffers() {
     mOutputQueue->deallocateBuffers();
     mOutputBuffers.clear();
     mOutputUserPtrStaging.clear();
+    mCachedOutputFormat.reset();
 }
 
 void V4L2Encoder::onError() {

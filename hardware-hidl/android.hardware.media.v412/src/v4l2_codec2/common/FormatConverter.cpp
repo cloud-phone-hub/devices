@@ -84,6 +84,76 @@ std::unique_ptr<ImplDefinedToRGBXMap> ImplDefinedToRGBXMap::create(
             new ImplDefinedToRGBXMap(std::move(buf), addr, rowInc));
 }
 
+FormatConverter::~FormatConverter() {
+    stopStripWorkers();
+}
+
+void FormatConverter::startStripWorkers(size_t workerCount) {
+    mPoolWorkers.reserve(workerCount);
+    for (size_t i = 0; i < workerCount; ++i) {
+        const int stripIdx = static_cast<int>(i + 1);  // 调用线程负责 strip 0
+        mPoolWorkers.emplace_back([this, stripIdx]() {
+            uint64_t seenGen = 0;
+            while (true) {
+                StripJob job;
+                {
+                    std::unique_lock<std::mutex> lock(mPoolMutex);
+                    mPoolWorkCv.wait(lock, [&]() {
+                        return mStopWorkers || mJobGeneration != seenGen;
+                    });
+                    if (mStopWorkers) return;
+                    seenGen = mJobGeneration;
+                    job = mCurrentJob;
+                }
+                if (stripIdx < job.totalStrips) {
+                    convertAbgrToNv12Strip(job, stripIdx);
+                }
+                {
+                    std::lock_guard<std::mutex> lock(mPoolMutex);
+                    if (mPendingWorkers > 0 && --mPendingWorkers == 0) {
+                        mPoolDoneCv.notify_one();
+                    }
+                }
+            }
+        });
+    }
+}
+
+void FormatConverter::stopStripWorkers() {
+    {
+        std::lock_guard<std::mutex> lock(mPoolMutex);
+        mStopWorkers = true;
+    }
+    mPoolWorkCv.notify_all();
+    for (auto& t : mPoolWorkers) {
+        if (t.joinable()) t.join();
+    }
+    mPoolWorkers.clear();
+}
+
+void FormatConverter::convertAbgrToNv12Strip(const StripJob& job, int stripIndex) {
+    // 严格按偶数行切分，确保 4:2:0 色度子采样边界与单线程完全一致。
+    const int halfH = job.height / 2;
+    const int yHalfStart = (halfH * stripIndex) / job.totalStrips;
+    const int yHalfEnd = (halfH * (stripIndex + 1)) / job.totalStrips;
+    const int yStart = yHalfStart * 2;
+    const int yHeight = (yHalfEnd - yHalfStart) * 2;
+    if (yHeight <= 0) return;
+
+    const int tempStride = job.width / 2;
+    const size_t tempOffset = static_cast<size_t>(yHalfStart) * tempStride;
+    const uint8_t* src = job.srcRGB + static_cast<size_t>(yStart) * job.srcStrideRGB;
+    uint8_t* dstY = job.dstY + static_cast<size_t>(yStart) * job.dstStrideY;
+    uint8_t* dstUV = job.dstUV + static_cast<size_t>(yHalfStart) * job.dstStrideUV;
+    uint8_t* tmpU = mTempPlaneU.get() + tempOffset;
+    uint8_t* tmpV = mTempPlaneV.get() + tempOffset;
+
+    libyuv::ABGRToI420(src, job.srcStrideRGB, dstY, job.dstStrideY, tmpU, tempStride, tmpV,
+                       tempStride, job.width, yHeight);
+    libyuv::MergeUVPlane(tmpU, tempStride, tmpV, tempStride, dstUV, job.dstStrideUV, job.width / 2,
+                         yHeight / 2);
+}
+
 // static
 std::unique_ptr<FormatConverter> FormatConverter::create(VideoPixelFormat outFormat,
                                                          const ui::Size& visibleSize,
@@ -123,6 +193,11 @@ c2_status_t FormatConverter::initialize(VideoPixelFormat outFormat, const ui::Si
     if (status != C2_OK) {
         ALOGE("Failed to allocate buffers (error: %d)", status);
         return status;
+    }
+
+    // 大分辨率帧（>=256 行）启 3 个持久工作线程 + 当前线程共 4 路并行转 NV12。
+    if (mVisibleSize.height >= 256) {
+        startStripWorkers(3);
     }
 
     return C2_OK;
@@ -280,14 +355,39 @@ c2_status_t FormatConverter::convertBlock(uint64_t frameIndex,
                   videoPixelFormatToString(mOutFormat).c_str());
             return C2_CORRUPTED;
         }
-        // There is no libyuv function to convert ABGR to NV12. Therefore, we first convert to
-        // I420 on dst-Y plane and temporary U/V plane. Then we copy U and V pixels from
-        // temporary planes to dst-UV interleavedly.
-        const int tempStride = mVisibleSize.width / 2;
-        libyuv::ABGRToI420(srcRGB, srcStrideRGB, dstY, dstStrideY, mTempPlaneU.get(), tempStride,
-                           mTempPlaneV.get(), tempStride, mVisibleSize.width, mVisibleSize.height);
-        libyuv::MergeUVPlane(mTempPlaneU.get(), tempStride, mTempPlaneV.get(), tempStride, dstUV,
-                             dstStrideUV, mVisibleSize.width / 2, mVisibleSize.height / 2);
+        // 多线程按偶数行条带并行做 ABGR->I420->NV12，使每个条带的 U/V 临时块留在核心 L2 缓存内。
+        if (!mPoolWorkers.empty() && (mVisibleSize.height % 2) == 0 && mVisibleSize.height >= 256) {
+            StripJob job;
+            job.srcRGB = srcRGB;
+            job.srcStrideRGB = srcStrideRGB;
+            job.dstY = dstY;
+            job.dstStrideY = dstStrideY;
+            job.dstUV = dstUV;
+            job.dstStrideUV = dstStrideUV;
+            job.width = mVisibleSize.width;
+            job.height = mVisibleSize.height;
+            job.totalStrips = static_cast<int>(mPoolWorkers.size() + 1);
+            {
+                std::lock_guard<std::mutex> lock(mPoolMutex);
+                mCurrentJob = job;
+                mPendingWorkers = mPoolWorkers.size();
+                ++mJobGeneration;
+            }
+            mPoolWorkCv.notify_all();
+            convertAbgrToNv12Strip(job, 0);
+            {
+                std::unique_lock<std::mutex> lock(mPoolMutex);
+                mPoolDoneCv.wait(lock, [&]() { return mPendingWorkers == 0; });
+            }
+        } else {
+            const int tempStride = mVisibleSize.width / 2;
+            libyuv::ABGRToI420(srcRGB, srcStrideRGB, dstY, dstStrideY, mTempPlaneU.get(),
+                               tempStride, mTempPlaneV.get(), tempStride, mVisibleSize.width,
+                               mVisibleSize.height);
+            libyuv::MergeUVPlane(mTempPlaneU.get(), tempStride, mTempPlaneV.get(), tempStride,
+                                 dstUV, dstStrideUV, mVisibleSize.width / 2,
+                                 mVisibleSize.height / 2);
+        }
     } else {
         ALOGE("Unsupported input layout type");
         return C2_CORRUPTED;

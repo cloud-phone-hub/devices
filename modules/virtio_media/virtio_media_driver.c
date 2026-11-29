@@ -666,6 +666,10 @@ static __poll_t virtio_media_device_poll(struct file *file, poll_table *wait)
 	struct virtio_media_queue_state *output_queue =
 		&session->queues[output_type];
 	__poll_t req_events = poll_requested_events(wait);
+	bool want_in = !!(req_events & (EPOLLIN | EPOLLRDNORM));
+	bool want_out = !!(req_events & (EPOLLOUT | EPOLLWRNORM));
+	bool cap_idle;
+	bool out_idle;
 	__poll_t rc = 0;
 
 	poll_wait(file, &session->dqbuf_wait, wait);
@@ -673,20 +677,43 @@ static __poll_t virtio_media_device_poll(struct file *file, poll_table *wait)
 	if (virtio_media_session_has_failed(&session->lifecycle))
 		return EPOLLERR;
 
+	/*
+	 * 对齐 Linux v4l2_m2m_poll_for_data() 语义：
+	 * - streaming 模式下，EPOLLOUT 仅在 OUTPUT 队列存在待 DQBUF 的已完成 buffer
+	 *   时置位，不能用 queued_bufs < allocated_bufs（那是 vb2 fileio write() 语义，
+	 *   会导致 v4l2_codec2 编码器空闲时 poll() 0ns 死循环空转）；
+	 * - M2M 同时监听 IN/OUT 时，仅当两个队列都未流式传输或既无已入队又无待回收
+	 *   buffer 时才返回 EPOLLERR，避免单侧队列待机时触发假唤醒空转。
+	 */
 	mutex_lock(&session->queues_lock);
-	if (req_events & (EPOLLIN | EPOLLRDNORM)) {
-		if (!capture_queue->streaming ||
-		    (capture_queue->queued_bufs == 0 &&
-		     list_empty(&capture_queue->pending_dqbufs)))
+	cap_idle = !capture_queue->streaming ||
+		   (capture_queue->queued_bufs == 0 &&
+		    list_empty(&capture_queue->pending_dqbufs) &&
+		    !capture_queue->is_capture_last);
+	out_idle = !output_queue->streaming ||
+		   (output_queue->queued_bufs == 0 &&
+		    list_empty(&output_queue->pending_dqbufs));
+
+	if (want_in && want_out) {
+		if (cap_idle && out_idle) {
 			rc |= EPOLLERR;
-		else if (!list_empty(&capture_queue->pending_dqbufs))
+		} else {
+			if (!list_empty(&capture_queue->pending_dqbufs) ||
+			    capture_queue->is_capture_last)
+				rc |= EPOLLIN | EPOLLRDNORM;
+			if (!list_empty(&output_queue->pending_dqbufs))
+				rc |= EPOLLOUT | EPOLLWRNORM;
+		}
+	} else if (want_in) {
+		if (cap_idle)
+			rc |= EPOLLERR;
+		else if (!list_empty(&capture_queue->pending_dqbufs) ||
+			 capture_queue->is_capture_last)
 			rc |= EPOLLIN | EPOLLRDNORM;
-	}
-	if (req_events & (EPOLLOUT | EPOLLWRNORM)) {
-		if (!output_queue->streaming)
+	} else if (want_out) {
+		if (out_idle)
 			rc |= EPOLLERR;
-		else if (output_queue->queued_bufs <
-			 output_queue->allocated_bufs)
+		else if (!list_empty(&output_queue->pending_dqbufs))
 			rc |= EPOLLOUT | EPOLLWRNORM;
 	}
 	mutex_unlock(&session->queues_lock);

@@ -796,27 +796,35 @@ bool EncodeComponent::encodeLinear(const std::shared_ptr<C2LinearBlock>& block, 
 void EncodeComponent::adjustFramerate(int64_t timestamp) {
     ALOG_ASSERT(mEncoderTaskRunner->RunsTasksInCurrentSequence());
 
-    // Dynamically adjust framerate based on the frame's timestamp if required.
+    // Dynamically adjust framerate based on smoothed frame intervals, throttled so that per-frame
+    // jitter on virtualized V4L2 devices doesn't trigger expensive cross-VM VIDIOC_S_PARM ioctls.
     constexpr int64_t kMaxFramerateDiff = 5;
+    constexpr int64_t kMinFramerateUpdateIntervalUs = 500000;  // 500ms 节流窗口
     if (mLastFrameTime && (timestamp > *mLastFrameTime)) {
-        int64_t newFramerate = std::max(
-                static_cast<int64_t>(std::round(1000000.0 / (timestamp - *mLastFrameTime))),
-                static_cast<int64_t>(1LL));
-        // Clients using input surface may exceed the maximum allowed framerate for the given
-        // profile. One of such examples is android.media.codec.cts.MediaCodecTest#testAbruptStop.
-        // To mitigate that, value is clamped to the maximum framerate for the given level and
-        // current frame size.
-        // See: b/362902868
-        if (newFramerate > mMaxFramerate) {
-            ALOGW("Frames are coming too fast - new framerate (%" PRIi64
-                  ") would exceed the maximum value (%" PRIu32 ")",
-                  newFramerate, mMaxFramerate);
-            newFramerate = mMaxFramerate;
+        const double deltaUs = std::clamp(static_cast<double>(timestamp - *mLastFrameTime),
+                                          1000.0, 200000.0);
+        if (mSmoothedFrameIntervalUs <= 0.0) {
+            mSmoothedFrameIntervalUs = deltaUs;
+        } else {
+            mSmoothedFrameIntervalUs = mSmoothedFrameIntervalUs * 0.75 + deltaUs * 0.25;
         }
 
-        if (abs(mFramerate - newFramerate) > kMaxFramerateDiff) {
-            ALOGV("Adjusting framerate to %" PRId64 " based on frame timestamps", newFramerate);
-            mInterface->setFramerate(static_cast<uint32_t>(newFramerate));
+        const bool throttlePassed =
+                !mLastFramerateUpdateTime ||
+                (timestamp - *mLastFramerateUpdateTime) >= kMinFramerateUpdateIntervalUs;
+        if (throttlePassed) {
+            int64_t newFramerate = std::max(
+                    static_cast<int64_t>(std::round(1000000.0 / mSmoothedFrameIntervalUs)),
+                    static_cast<int64_t>(1LL));
+            if (newFramerate > mMaxFramerate) {
+                newFramerate = mMaxFramerate;
+            }
+            if (abs(static_cast<int64_t>(mFramerate) - newFramerate) > kMaxFramerateDiff) {
+                ALOGV("Adjusting framerate to %" PRId64 " based on smoothed frame timestamps",
+                      newFramerate);
+                mInterface->setFramerate(static_cast<uint32_t>(newFramerate));
+                mLastFramerateUpdateTime = timestamp;
+            }
         }
     }
     mLastFrameTime = timestamp;

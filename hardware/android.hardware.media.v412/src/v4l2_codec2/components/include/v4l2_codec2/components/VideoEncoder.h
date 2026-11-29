@@ -22,9 +22,9 @@ struct BitstreamBuffer;
 
 class VideoEncoder {
 public:
-    // Number of buffers on component delays.
-    static constexpr size_t kInputBufferCount = 2;
-    static constexpr size_t kOutputBufferCount = 2;
+    // Number of buffers on component delays. 3 格缓冲让格式转换与硬件 VPU 流水线重叠，避免双缓冲气泡。
+    static constexpr size_t kInputBufferCount = 3;
+    static constexpr size_t kOutputBufferCount = 3;
     static constexpr VideoPixelFormat kInputPixelFormat = VideoPixelFormat::NV12;
 
     // The peak bitrate in function of the target bitrate, used when the bitrate mode is VBR.

@@ -183,6 +183,9 @@ private:
     // transport MMAP buffers and fall back to USERPTR staging when MMAP is unavailable.
     enum v4l2_memory mInputMemory = V4L2_MEMORY_DMABUF;
     enum v4l2_memory mOutputMemory = V4L2_MEMORY_DMABUF;
+    // 缓存已协商的输入/输出 V4L2 格式，避免热路径每帧发起 3 次跨 VM VIDIOC_G_FMT ioctl。
+    std::optional<v4l2_format> mCachedInputFormat;
+    std::optional<v4l2_format> mCachedOutputFormat;
     // Staging planes keyed by the V4L2 buffer id, valid only while USERPTR buffers are queued.
     std::map<size_t, std::vector<std::vector<uint8_t>>> mInputUserPtrStaging;
     std::map<size_t, std::vector<uint8_t>> mOutputUserPtrStaging;

@@ -1,0 +1,101 @@
+=== [修复后 1] 静止推流 Guest c2 线程 top ===
+Threads: 9 total,   0 running,   9 sleeping,   0 stopped,   0 zombie
+800%cpu   4%user  14%nice  21%sys 711%idle   0%iow   4%irq   4%sirq  43%host
+  TID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ THREAD          PROCESS
+ 6000 media        20   0  11G  18M  15M S  0.0   0.2   0:00.01 V4L2DeviceThrea android.hardware.media.c2@1.2-service-v4l2-64
+ 5994 media        20   0  11G  18M  15M S  0.0   0.2   0:00.18 EncodeComponent android.hardware.media.c2@1.2-service-v4l2-64
+
+=== [修复后 2] 稳态静止 宿主机实时 top (192.168.31.205) ===
+%Cpu(s):  1.6 us,  1.1 sy,  0.0 ni, 95.2 id,  0.0 wa,  0.7 hi,  0.0 si,  0.0 st
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+ 204546 orangepi  20   0   11.5g   5.9g   5.7g S  25.7  19.1   3:13.89 qemu-system-aarch64
+
+=== [修复后 3] Settings 10s 连续滚动硬件编码实测 (c2.v4l2.avc.encoder) ===
+-rw-r--r--@ 1 cuimingqiang  staff   4.9M Nov 29 08:25 settings_hw_rearm.mp4
+codec_name=h264
+width=1080
+height=2400
+avg_frame_rate=570000/13253   (43.01 fps; 滑动段 0.336s~0.867s 36帧 = 67.8 fps)
+duration=8.835333
+bit_rate=4633881
+nb_read_packets=380
+
+软编对照 (c2.android.avc.encoder):
+avg_frame_rate=21960000/799187 (27.48 fps), nb_read_packets=244, duration=8.879856
+
+修复后滚动期 PTS (平滑连续，100ms 卡顿消失):
+0.336678,29366,___
+0.344356,906,___
+0.371422,3361,___
+0.395389,27210,___
+0.411633,28101,___
+0.415178,16957,___
+0.447856,10214,___
+0.459211,28371,___
+0.481011,34132,___
+0.485233,41252,___
+0.513233,2497,___
+0.518678,26191,___
+0.544189,22988,___
+0.548522,52070,___
+0.562256,1974,___
+0.589656,22367,___
+0.604933,3132,___
+0.609000,38439,___
+0.625322,1738,___
+0.663733,2861,___
+0.674633,26726,___
+0.678322,27706,___
+0.697422,288,___
+0.700622,29121,___
+0.711044,221,___
+0.735700,7164,___
+0.750100,52354,K__
+0.753744,1524,___
+0.769422,3791,___
+0.791322,12514,___
+0.794478,2542,___
+0.812556,40971,___
+0.822667,36523,___
+0.836078,3549,___
+0.862944,14334,___
+0.867856,1267,___
+
+Settings gfxinfo:
+Total frames rendered: 668
+Janky frames: 17 (2.54%)
+Janky frames (legacy): 158 (23.65%)
+50th percentile: 7ms
+90th percentile: 15ms
+95th percentile: 19ms
+99th percentile: 36ms
+50th gpu percentile: 3ms
+90th gpu percentile: 7ms
+95th gpu percentile: 10ms
+99th gpu percentile: 15ms
+
+滚动期宿主机实时 top:
+%Cpu(s): 14.8 us,  4.6 sy,  0.0 ni, 66.6 id
+204546 qemu-system-aarch64  222.8%
+204537 vhost-user-gpu        27.7%
+204535 vhost-device-media     5.0%
+  2755 mali-gpu               3.0%
+
+=== [修复后 4] 单元测试 ===
+cargo test --lib v4l2_device_proxy: 26 passed; 0 failed
+go test ./backend/... (daemon) & ./stages/{10_build_vendor_dlkm,11_build_patch,13_pack_vda}/... (pipeline): ok
+
+=== [修复后 5] v4l2_codec2 低延迟优化后 atrace & ffprobe (不限帧率 vs --max-fps=60) ===
+[不限帧率] settings_hw_opt.mp4: 9.6MB, 530 packets / 9.637s = 55.00 fps, 8.38 Mbps
+  convertBlock:             avg=8.90ms  p50=8.19ms  p90=12.61ms (优化前 avg=12.86ms)
+  lock:                     avg=4.40ms  p50=3.61ms  p90= 7.21ms
+  updateEncodingParameters: avg=0.02ms  p50=0.01ms  p90= 0.01ms (优化前单次 3.8ms)
+  encodeLinear:             avg=0.04ms  p50=0.02ms  p90= 0.03ms (优化前 avg=0.63ms)
+  V4L2 CAPTURE enqueued:    max=87.91ms (优化前 max=258.00ms)
+  Number Missed Vsync: 0
+
+[--max-fps=60] settings_hw_60.mp4: 376 packets / 6.956s = 54.05 fps, 10.10 Mbps
+  convertBlock:             avg=8.48ms  p50=7.86ms  p90=11.31ms
+  lock:                     avg=3.74ms  p50=3.47ms  p90= 4.91ms
+  V4L2 OUTPUT enqueued:     avg=12.42ms p50=9.90ms  max=38.86ms
+  V4L2 CAPTURE enqueued:    avg=21.72ms p50=22.61ms max=59.42ms

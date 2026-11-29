@@ -1,0 +1,52 @@
+=== [修复前] 静止推流 Guest top (192.168.31.205:5919) ===
+800%cpu  52%user   0%nice 128%sys 572%idle
+PID 562  android.hardware.media.c2@1.2-service-v4l2-64   148%~177% CPU (TIME+ 3m02s)
+  TID 6022 V4L2DeviceThrea  92.5% CPU  utime=1584 stime=7435
+  TID 6015 EncodeComponent  85.1% CPU  utime=3250 stime=7379
+宿主机 qemu-system-aarch64: ~250% CPU
+
+=== [仅修 virtio_media poll 后、未修 vhost-device-media rearm_capture_poll 前] Settings 10s 滚动录屏 ===
+-rw-r--r--@ 1 cuimingqiang  staff   2.9M Nov 29 08:19 settings_hw.mp4
+codec_name=h264
+width=1080
+height=2400
+avg_frame_rate=920000/45769   (20.10 fps)
+duration=9.153800
+bit_rate=2631451
+nb_read_packets=184
+
+Settings gfxinfo:
+Total frames rendered: 662
+Janky frames: 11 (1.66%)
+Janky frames (legacy): 393 (59.37%)
+50th percentile: 12ms
+90th percentile: 16ms
+50th gpu percentile: 3ms
+90th gpu percentile: 7ms
+99th gpu percentile: 24ms
+
+PTS 周期性 100ms 卡顿节律 (每 100ms 靠 CAPTURE_WATCHDOG_INTERVAL_MS 强拉 2 帧):
+0.629000,3381,___
+0.681200,49811,___
+0.695278,9237,___
+0.773433,53383,___
+0.784100,5138,___
+0.861778,68405,___
+0.876378,10514,___
+0.972244,51104,___
+0.983267,77735,K__
+1.072333,30923,___
+1.083422,6809,___
+1.278333,7726,___
+1.362156,3511,___
+1.372367,1408,___
+1.469233,39651,___
+1.483822,3339,___
+1.656200,64014,___
+1.676844,73129,___
+1.764233,43585,___
+1.776033,3818,___
+1.869333,34748,___
+1.876900,3339,___
+1.976444,2015,___
+1.989711,1405,___

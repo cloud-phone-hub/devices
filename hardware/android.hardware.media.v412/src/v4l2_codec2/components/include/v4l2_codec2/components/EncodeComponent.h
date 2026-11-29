@@ -175,6 +175,9 @@ protected:
     uint32_t mMaxFramerate = std::numeric_limits<uint32_t>::max();
     // The timestamp of the last frame encoded, used to dynamically adjust the framerate.
     std::optional<int64_t> mLastFrameTime;
+    // 上次下发动态帧率的时间戳与平滑帧间隔，避免因帧间隔抖动每帧触发跨 VM VIDIOC_S_PARM。
+    std::optional<int64_t> mLastFramerateUpdateTime;
+    double mSmoothedFrameIntervalUs = 0.0;
 
     // Whether we need to extract and submit CSD (codec-specific data, e.g. H.264 SPS).
     bool mExtractCSD = false;

@@ -5,8 +5,11 @@
 #ifndef ANDROID_V4L2_CODEC2_COMMON_FORMAT_CONVERTER_H
 #define ANDROID_V4L2_CODEC2_COMMON_FORMAT_CONVERTER_H
 
+#include <condition_variable>
 #include <limits>
+#include <mutex>
 #include <queue>
+#include <thread>
 #include <vector>
 
 #include <C2Buffer.h>
@@ -44,7 +47,7 @@ private:
 
 class FormatConverter {
 public:
-    ~FormatConverter() = default;
+    ~FormatConverter();
 
     FormatConverter(const FormatConverter&) = delete;
     FormatConverter& operator=(const FormatConverter&) = delete;
@@ -107,6 +110,31 @@ private:
     ui::Size mVisibleSize;
     // The video frame coded size.
     ui::Size mCodedSize;
+
+    // 持久化轻量级并行条带转换工作池（消除 1080x2400 ABGR->NV12 单线程 8~9ms 瓶颈）。
+    struct StripJob {
+        const uint8_t* srcRGB = nullptr;
+        int srcStrideRGB = 0;
+        uint8_t* dstY = nullptr;
+        int dstStrideY = 0;
+        uint8_t* dstUV = nullptr;
+        int dstStrideUV = 0;
+        int width = 0;
+        int height = 0;
+        int totalStrips = 1;
+    };
+    void startStripWorkers(size_t workerCount);
+    void stopStripWorkers();
+    void convertAbgrToNv12Strip(const StripJob& job, int stripIndex);
+
+    std::mutex mPoolMutex;
+    std::condition_variable mPoolWorkCv;
+    std::condition_variable mPoolDoneCv;
+    std::vector<std::thread> mPoolWorkers;
+    StripJob mCurrentJob;
+    uint64_t mJobGeneration = 0;
+    size_t mPendingWorkers = 0;
+    bool mStopWorkers = false;
 };
 
 }  // namespace android

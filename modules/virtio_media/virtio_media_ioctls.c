@@ -746,7 +746,9 @@ static int virtio_media_streamon(struct file *file, void *fh,
 	if (ret < 0)
 		return ret;
 
+	mutex_lock(&session->queues_lock);
 	session->queues[i].streaming = true;
+	mutex_unlock(&session->queues_lock);
 
 	return 0;
 }
@@ -988,7 +990,9 @@ static int virtio_media_qbuf(struct file *file, void *fh, struct v4l2_buffer *b)
 		return ret;
 	}
 
+	mutex_lock(&session->queues_lock);
 	queue->queued_bufs += 1;
+	mutex_unlock(&session->queues_lock);
 
 	return 0;
 }
