@@ -1,0 +1,38 @@
+{
+  "build-prop-sets": {
+    "gsm.version.baseband": "g5400i-251201-260127-B-14784805",
+    "ro.bionic.2nd_arch": "",
+    "ro.bionic.2nd_cpu_variant": "",
+    "ro.board.platform": "laguna",
+    "ro.hardware.egl": "mesa",
+    "ro.hardware.gatekeeper": "trusty",
+    "ro.hardware.gralloc": "minigbm",
+    "ro.hardware.vulkan": "virtio",
+    "ro.hw_timeout_multiplier": "10",
+    "ro.hwui.use_vulkan": "false",
+    "ro.sf.lcd_density": "390",
+    "ro.soc.manufacturer": "Google",
+    "ro.soc.model": "Tensor G5",
+    "ro.vendor.product.cpu.abilist": "arm64-v8a",
+    "ro.vendor.product.cpu.abilist32": "",
+    "ro.vendor.product.cpu.abilist64": "arm64-v8a",
+    "ro.zygote": "zygote64"
+  },
+  "build-prop-unsets": [
+    "ro.crypto.metadata_init_delete_all_keys.enabled",
+    "ro.frp.pst",
+    "ro.gfx.driver.0",
+    "ro.gfx.driver.1",
+    "ro.vndk.lite"
+  ],
+  "files": [],
+  "lib64-backfills": [],
+  "selinux-labels": {
+    "lib64/egl/libEGL_mesa.so": "u:object_r:same_process_hal_file:s0",
+    "lib64/egl/libGLESv1_CM_mesa.so": "u:object_r:same_process_hal_file:s0",
+    "lib64/egl/libGLESv2_mesa.so": "u:object_r:same_process_hal_file:s0"
+  },
+  "vintf-drop": [
+    "android.hardware.wifi-service.xml"
+  ]
+}

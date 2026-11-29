@@ -28,13 +28,17 @@
 // 运行在 system linker namespace，直接动态链接官方 /system/lib64/libc++.so；Android 14/15
 // 官方 libc++.so（LLVM 17）尚未导出 LLVM 18+ 头文件引用的 __libcpp_verbose_abort，
 // 此处提供进程内隐藏定义以保持跨代 ABI 自包含。
-#ifndef _LIBCPP_VERBOSE_ABORT_NOEXCEPT
-#define _LIBCPP_VERBOSE_ABORT_NOEXCEPT noexcept
+#ifdef _LIBCPP_VERBOSE_ABORT_NOEXCEPT
+#define CDH_LIBCPP_VERBOSE_ABORT_NOEXCEPT _LIBCPP_VERBOSE_ABORT_NOEXCEPT
+#elif defined(_LIBCPP_VERSION) && _LIBCPP_VERSION < 190000
+#define CDH_LIBCPP_VERBOSE_ABORT_NOEXCEPT noexcept
+#else
+#define CDH_LIBCPP_VERBOSE_ABORT_NOEXCEPT
 #endif
 #if !defined(__ANDROID_API__) || __ANDROID_API__ >= 35
 namespace std {
 inline namespace __1 {
-__attribute__((weak, noreturn)) void __libcpp_verbose_abort(const char* format, ...) _LIBCPP_VERBOSE_ABORT_NOEXCEPT {
+__attribute__((weak, noreturn)) void __libcpp_verbose_abort(const char* format, ...) CDH_LIBCPP_VERBOSE_ABORT_NOEXCEPT {
     (void)format;
     __builtin_trap();
 }
