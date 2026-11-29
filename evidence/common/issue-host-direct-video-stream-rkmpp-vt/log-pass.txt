@@ -1,0 +1,87 @@
+=== 1. RK3588 (192.168.31.207) Deployment Artifacts ===
+vhost-user-gpu.elf sha256: f3df9d643d9901568ca020a8e5614500d043e0f6ae72aef98dbcc6df3b4d7b1d
+daemon-linux-arm64 sha256: 1e8d0b1c2489d4bd22c95b1849273936c3085eeeb809c942b539d3b0ac64e391
+
+=== 2. RK3588 Redmi Note 13 5G (gold_15-OS3.0.11.0.VNQCNXM, 1080x2400) ===
+[Settings scroll @ --fps 60, Run 1]
+scroll-bench: fps=56.78 interval_ms(p50=16.3 p90=23.9) bitrate=5.61 Mbps
+[Settings scroll @ --fps 60, Run 2]
+scroll-bench: fps=58.03 interval_ms(p50=16.4 p90=23.5) bitrate=5.59 Mbps
+[Settings scroll @ --fps 120]
+scroll-bench: fps=54.26 - 62.30
+[Guest codec2 CPU during streaming]
+android.hardware.media.c2@1.2-service-v4l2-64: 0.0% CPU
+[60s Static Idle + Instant Wake]
+idle-test: duration=60.0s disconnects=0 silent_max=38.47s statusbar_ticks=9 avg_mbps=0.03 resume_ms=100.4
+vhost-user-gpu.log: encoder stopped (0% idle)
+[Frame verification]
+note13-settings.png (275K): 1080x2400 yuv420p tv bt709/bt709/bt709, upright y_0_top, sharp UI
+
+=== 3. RK3588 Xiaomi 17 Pro Max (popsicle_17-OS4.0.5.0.XPBCN, 1200x2608, Android 17 / HyperOS 4) ===
+[ADB-free QMP Input with persist.security.adbinput unset]
+persist.security.adbinput=[]
+tap(0.85, 0.71) -> MainSettings
+tap(item) + key(code=4 BACK) -> SubSettings
+key(code=3 HOME) -> Launcher
+logcat INJECT_EVENTS errors: 0
+[Settings scroll @ --fps 60, native 1200x2608]
+scroll-bench: fps=51.08 interval_ms(p50=17.7 p90=30.5 max=57.8) bitrate=6.53 Mbps
+[Settings scroll @ --fps 60, GPU hardware scaled max_side=1600 -> 736x1600]
+scroll-bench: fps=58.18 interval_ms(p50=17.0 p90=24.4) bitrate=7.40 Mbps
+[Guest codec2 CPU & vhost-user-gpu.log]
+android.hardware.media.c2@1.2-service-v4l2-64: 0.0% CPU
+vhost-user-gpu.log: 0 errors, 0 warnings, clean CTRL_STOP -> encoder stopped (0% idle)
+[Frame verification]
+xiaomi17-home.png (1.0M) & xiaomi17-settings.png (240K): upright, exact BT.709 colors, sharp HyperOS 4 UI
+
+=== 4. macOS Apple Silicon (oriole_14-AP2A.240905.003.F1-20240815, 1080x2400, IOSurface + VideoToolbox) ===
+[Settings 10s scroll benchmark @ --fps 60]
+connected: ws://127.0.0.1:9051/api/stream-ws?bitrate=8000000&fps=60&index=1&max_side=0&spec=oriole_14-AP2A.240905.003.F1-20240815 (handshake 24.5 ms)
+meta: 1080x2400 h264
+first-frame: 60.1 ms (type=2 bytes=41481)
+scroll-bench: duration=10.35s frames=568 fps=54.89 bitrate=7.75 Mbps
+summary: res=1080x2400 configs=1 frames=569 keyframes=5 bytes=10064596 elapsed=10.87s avg_fps=52.33 avg_mbps=7.40 interval_ms(p50=16.7 p90=30.1 max=499.6)
+[ffprobe]
+codec_name=h264
+width=1080
+height=2400
+pix_fmt=yuv420p
+color_range=tv
+color_space=bt709
+color_transfer=bt709
+color_primaries=bt709
+[Guest codec2 CPU]
+547 media 20 0 10G 13M 11M S 0.0 0.1 0:00.02 android.hardware.media.c2@1.2-service-v4l2-64
+[ADB-free QMP input]
+tap(0.500, 0.450) -> mCurrentFocus=Window{1cbd4d7 u0 com.android.settings/com.android.settings.SubSettings}
+key(code=4) -> mCurrentFocus=Window{30cceb5 u0 com.android.settings/com.android.settings.homepage.SettingsHomepageActivity}
+key(code=3) -> Home
+[10s static idle + instant wake]
+idle-test: idle_sec=10.0 idle_frames=229 resume_ms=35.0
+[qemu.log]
+qemu-system-aarch64: cgl-stream-vt: listening on /tmp/stage-0f4455c6/display-stream.sock
+qemu-system-aarch64: cgl-stream-vt: VideoToolbox H.264 encoder ready 1080x2400 @ 60fps 8000000 bps
+slow_frames_count=0
+[Frame verification]
+macos-vt-settings.png (415K): 1080x2400 upright dark-theme Settings, exact BT.709 colors
+
+=== 5. Automated Unit Tests, Frontend Build & Repo Hygiene ===
+$ (cd agent/modules/daemon && go test -count=1 ./backend/... ./run/...)
+ok  	cloud-phone-hub/agent/modules/daemon/backend	1.308s
+ok  	cloud-phone-hub/agent/modules/daemon/backend/bluetooth/bthci	1.601s
+ok  	cloud-phone-hub/agent/modules/daemon/backend/camera	4.209s
+ok  	cloud-phone-hub/agent/modules/daemon/backend/haptic	1.808s
+ok  	cloud-phone-hub/agent/modules/daemon/backend/nfc	2.154s
+ok  	cloud-phone-hub/agent/modules/daemon/backend/proxy	3.391s
+ok  	cloud-phone-hub/agent/modules/daemon/backend/tee	5.193s
+ok  	cloud-phone-hub/agent/modules/daemon/run	4.383s
+
+$ (cd agent/core && go test -count=1 ./internal/daemonctl/... ./internal/server/...)
+ok  	cloud-phone-hub/agent/internal/daemonctl	0.501s
+ok  	cloud-phone-hub/agent/internal/server	3.333s
+
+$ (cd agent/core/web && npm run build)
+tsc --noEmit && vite build => exit 0
+
+$ git -C qemu/external/virglrenderer status --short
+(empty - 100% clean)

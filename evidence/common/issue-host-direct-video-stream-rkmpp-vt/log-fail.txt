@@ -1,0 +1,15 @@
+=== Baseline before Host Direct Video Stream (scrcpy Guest Encode + VNC + MIUI INJECT_EVENTS) ===
+
+1. RK3588 (192.168.31.207) Guest scrcpy + v4l2_codec2 ceiling (from #379 / #380):
+   - Path: SurfaceFlinger -> Guest CPU RGBA->NV12 convertBlock (~8.9 ms) -> virtio-media -> vhost-device-media -> RKMPP VPU -> Guest -> ADB TCP -> Client
+   - 1080x2400 @ 60fps continuous scroll ceiling: ~38.0 - 39.4 fps
+   - End-to-end video pipeline latency (SF PTS -> Client recv): p50=78.7-81.0 ms, p90=93.1-96.9 ms, max=119 ms
+   - Requires adb server + scrcpy-server pushed into Guest + Guest android.hardware.media.c2@1.2-service-v4l2-64 active during streaming
+
+2. Xiaomi HyperOS (e.g. Xiaomi 17 Pro Max, persist.security.adbinput unset) ADB touch injection block:
+   - getprop persist.security.adbinput => []
+   - Guest-side InputManager.injectInputEvent() via ADB/scrcpy throws:
+     java.lang.SecurityException: Injecting to another application requires INJECT_EVENTS permission
+
+3. macOS Apple Silicon cgl-headless synchronous glReadPixels bottleneck:
+   - Without host direct IOSurface + VideoToolbox stream, cgl-headless runs synchronous glReadPixels on display updates, causing slow-frame warnings and tying display transport to VNC JPEG frames.
