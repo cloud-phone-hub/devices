@@ -1,0 +1,49 @@
+# 失败现象：daemon 注入来电后 guest framework 无反应（mCallState 恒为 0）
+# 机型：motorola/aito（16-W1UCS36H.96-35-8-9-20260801），时间 2026-11-30 23:5x
+
+## 1. 注入接口返回成功，但 provider 里看不到来电
+$ curl -X POST ".../api/daemon/modem/call?nodeId=local&spec=aito_...&index=1" \
+       -d '{"action":"call","number":"+8613900333444","slot":1}'
+{"ok":true,"result":{"calls_count":0,"id":1,"providerGen":1,"status":0}}
+
+$ curl ".../api/daemon/modem/status?nodeId=local&spec=aito_...&index=1"
+"calls":[]        # 注入后 8 秒，call 已消失
+
+## 2. framework 侧 mCallState 恒为 0
+$ adb -s 127.0.0.1:5911 shell "dumpsys telephony.registry | grep mCallState"
+    mCallState=0
+    mCallState=0
+
+## 3. mc 侧时序：call delta 发出后立即被 radioOff/On 覆盖（hal 去重修复前）
+[evt] recv kind=2 gen=1 seq=8 lastSeq=7
+[evt] sent kind=2 gen=1 seq=8 bytes=138     # calls 变化（138 字节）
+[evt] recv kind=2 gen=1 seq=9 lastSeq=8
+[evt] sent kind=2 gen=1 seq=9 bytes=330     # power 变化（330 字节）
+[evt] recv kind=2 gen=1 seq=10 lastSeq=9
+[evt] sent kind=2 gen=1 seq=10 bytes=330
+[evt] recv kind=2 gen=1 seq=11 lastSeq=10
+[evt] sent kind=2 gen=1 seq=11 bytes=361
+[evt] recv kind=2 gen=1 seq=12 lastSeq=11
+[evt] sent kind=2 gen=1 seq=12 bytes=361
+
+## 4. framework 侧：注入后 0.3 秒发起整套 Phone 重初始化，GET_CURRENT_CALLS 拿到空
+11-30 23:58:43.010 RILJ [0092]< GET_MODEM_STATUS true [PHONE0]
+11-30 23:58:43.121 RILJ [0109]> GET_USAGE_SETTING [PHONE0]
+11-30 23:58:43.128 RILJ [0110]> GET_SIM_STATUS [PHONE0]
+11-30 23:58:43.129 RILJ [0112]> DATA_REGISTRATION_STATE [PHONE0]
+11-30 23:58:43.130 RILJ [0115]> GET_CURRENT_CALLS [PHONE0]
+11-30 23:58:43.131 RILJ [0115]< GET_CURRENT_CALLS {} [PHONE0]   # 空
+11-30 23:58:43.132 RILJ [0118]> SET_UNSOLICITED_RESPONSE_FILTER 127 [PHONE0]
+
+## 5. radio 在注入后 0.01~0.16 秒内 OFF→ON
+12-01 00:01:08.057 SatelliteController: EVENT_RADIO_STATE_CHANGED: radioState=0
+12-01 00:01:08.120 Telephony: PstnIncomingCallNotifier: Registering: [0]
+12-01 00:01:08.233 SatelliteController: EVENT_RADIO_STATE_CHANGED: radioState=1
+12-01 00:01:08.255 SST [1] setPowerStateToDesired: mDesiredPowerState=true, getRadioState=0
+12-01 00:01:08.256 RILJ [UNSL]< UNSOL_RESPONSE_RADIO_STATE_CHANGED radioStateChanged: 1 [PHONE1]
+
+## 6. mc 进程被 kill 后不再恢复（P0）
+# kill 后 daemon 无任何重启动作；qemu 仍在跑但无人往 hvc4 写帧，
+# HAL 永远等不到 Hello，此后所有注入静默无效。
+[guest] 通道已断开
+cdh-modem-controller:Guest Radio通道已断开

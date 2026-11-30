@@ -1,0 +1,76 @@
+# 通过现象：注入来电 → provider 保留 calls → HAL/框架上报 → mCallState=1；mc 崩溃自动重启后链路仍可用
+# 机型：motorola/aito（16-W1UCS36H.96-35-8-9-20260801），时间 2026-12-01 00:03~00:05
+
+## 1. 注入后来电在 provider 中保留
+$ curl -X POST ".../api/daemon/modem/call?...&index=1" \
+       -d '{"action":"call","number":"+8613900444555","slot":1}'
+{"ok":true,"result":{"calls_count":0,"id":1,"providerGen":1,"status":0}}
+
+$ curl ".../api/daemon/modem/status?...&index=1"
+"calls":[{"direction":"inbound","number":"+8613900444555","state":"incoming","slot":1}]
+
+## 2. framework mCallState=1（slot 1 对应的 PHONE0）
+$ adb -s 127.0.0.1:5911 shell "dumpsys telephony.registry | grep mCallState"
+    mCallState=1
+    mCallState=0
+
+## 3. HAL 二进制与构建产物一致（确认新 HAL 已进镜像并运行）
+$ adb shell md5sum /vendor/bin/hw/android.hardware.radio-service
+37422b886157d957b895330d82c8e15c  /vendor/bin/hw/android.hardware.radio-service
+$ md5 -q out/devices/vendor/android14/mtk/bin/hw/android.hardware.radio-service
+37422b886157d957b895330d82c8e15c
+
+## 4. P0：kill modem-controller 后 daemon 自动原地重启，QEMU hvc4 不断
+$ OLD=$(pgrep -f vhost-modem-controller); kill -9 $OLD; sleep 6
+旧 mc PID=57213
+新 mc PID=57312
+✅ mc 已自动重启
+# daemon 日志：
+modem-controller 已重启：pid=57312
+
+## 5. 重启后 HAL 重新握手，注入依旧生效
+[evt] recv kind=2 gen=1 seq=2 lastSeq=1
+[evt] sent kind=2 gen=1 seq=2 bytes=312
+[evt] recv kind=2 gen=1 seq=3 lastSeq=2
+[evt] sent kind=2 gen=1 seq=3 bytes=517
+
+$ curl ".../api/daemon/modem/status?...&index=1"
+"calls":[{"direction":"inbound","number":"+8613900555666","state":"incoming","slot":1}]
+$ adb -s 127.0.0.1:5911 shell "dumpsys telephony.registry | grep mCallState"
+    mCallState=1
+    mCallState=0
+
+## 6. 构建产物
+$ ./out/agent/dist/pipeline device build aito --manifest 16-W1UCS36H.96-35-8-9-20260801 --from 08_build_hardware
+==> [步骤 13.7] 发布盘集守（patch.img / data.qcow2 / device.json）
+    [ok] patch.img -> out/devices/dist/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/patch.img
+         （384.0 MiB，sha256 e92b6e02b457）
+==> 构建报告: out/devices/devices/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/build-report.json
+[ok] 已完成
+
+## 7. 清理诊断日志后重编 mc，再 kill 一次验证（2026-12-01 00:04~00:08）
+$ strings out/qemu/dist/darwin/libexec/vhost-modem-controller | grep -cE '^\[(dbg|evt|reset|guest|ctl)'
+0
+$ kill 57312
+$ ps -Ao pid,etime,comm | awk '/modem-controller/'
+57720    00:07 /Volumes/work/cloud-phone-hub/out/qemu/dist/darwin/libexec/vhost-modem-controller
+$ grep -acE '^\[(dbg|evt|reset|guest|ctl)' <runtime>/modem-controller/controller.log
+686        # 均为清理前 57312 写的旧行，新进程 57720 未追加任何诊断行
+
+# RIL 链路在 mc 重启后自恢复
+$ adb -s 127.0.0.1:5911 shell 'pidof android.hardware.radio-service'
+631
+$ adb -s 127.0.0.1:5911 shell 'dumpsys telephony.registry | grep -m2 mServiceState='
+    mServiceState={mVoiceRegState=0(IN_SERVICE), ... mAlphaLong=中国联通 ... getRilVoiceRadioTechnology=14(LTE) ...}
+    mServiceState={mVoiceRegState=0(IN_SERVICE), ... mAlphaLong=中国移动 ... getRilVoiceRadioTechnology=14(LTE) ...}
+
+# 再次注入来电（干净二进制）
+$ curl -X POST ".../api/daemon/modem/call?..." -d '{"action":"call","number":"+8613900777666","slot":1}'
+{"ok":true,"result":{"id":79,"providerGen":1,"status":0}}
+$ adb -s 127.0.0.1:5911 shell "logcat -d -b radio -T '12-01 00:08:19.000' | grep -E 'CALL_STATE|GET_CURRENT_CALLS'"
+00:08:19.425 RILJ: [UNSL]< UNSOL_RESPONSE_CALL_STATE_CHANGED [PHONE0]
+00:08:26.784 RILJ: [0333]< GET_CURRENT_CALLS {[id=3,INCOMING,...] [id=4,INCOMING,...]}
+00:08:26.805 GsmCdmaCallTracker: [0] Notify new ring id=3,INCOMING,...
+$ adb -s 127.0.0.1:5911 shell 'dumpsys telephony.registry | grep -m2 mCallState='
+    mCallState=1
+    mCallState=0

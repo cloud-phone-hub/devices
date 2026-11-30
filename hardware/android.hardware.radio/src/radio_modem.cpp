@@ -274,8 +274,15 @@ public:
           if (indication == nullptr)
             return;
           const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
-          indication->radioStateChanged(type,
-                                        ToRadioState(snapshot->modem.power));
+          // 仅在 radio power 真正变化时上报。StateStore 的 Notify 覆盖通话/网络/数据
+          // 等全部字段，若无条件下发 radioStateChanged，framework 会误判 radio 状态
+          // 变化并触发 Phone 重初始化（含 enableModem(false)），把已建立的通话清掉。
+          const auto power = static_cast<std::int32_t>(snapshot->modem.power);
+          if (power != last_power_) {
+            last_power_ = power;
+            indication->radioStateChanged(type,
+                                          ToRadioState(snapshot->modem.power));
+          }
 #if !defined(CDH_ANDROID_VERSION) || CDH_ANDROID_VERSION >= 15
           const auto identity = DeviceIdentityFromSnapshot(*snapshot, this->slot());
           if (identity.has_value())
@@ -459,6 +466,9 @@ public:
     callbacks_.Set(response, indication);
     const auto snapshot = SnapshotState();
     const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
+    // 注册回调时上报一次初始状态，并同步去重基线，避免 observer 首次重复上报。
+    if (snapshot.has_value())
+      last_power_ = static_cast<std::int32_t>(snapshot->modem.power);
     auto status = indication->radioStateChanged(
         type, snapshot.has_value() ? ToRadioState(snapshot->modem.power)
                                    : modem::RadioState::UNAVAILABLE);
@@ -509,6 +519,8 @@ private:
   ResponseFunctions<modem::IRadioModemResponse, modem::IRadioModemIndication>
       callbacks_;
   StateObserver observer_;
+  // 上次已上报的 modem power（-1 表示尚未上报），用于 radioStateChanged 去重。
+  std::int32_t last_power_ = -1;
 };
 
 } // namespace
