@@ -1,0 +1,14 @@
+# 失败态取证（2026-11-30 12:13 全新实例首启，修复前）
+
+## 1. Moto EnableDisableApps 判定时 ro.vendor.mot.hw.lid 为空
+11-30 12:13:57.810   770 12674 D EnableDisableCriteria: getAction target prop = 'ro.vendor.mot.hw.lid', target value = '1', actual value = ''
+
+## 2. 三个应用 DISABLED（enabled=2）与禁用者
+com.android.dialer            enabled=2  lastDisabledCaller: EnableDisableApps_2
+com.google.android.apps.bard  enabled=2  lastDisabledCaller: com.google.android.partnersetup
+com.google.android.videos     enabled=2  lastDisabledCaller: com.google.android.partnersetup
+
+## 3. adb shell 无权恢复启用态
+$ adb shell pm enable --user 0 com.android.dialer
+Exception occurred while executing 'enable':
+java.lang.SecurityException: Shell cannot change component state for null to 1

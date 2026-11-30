@@ -361,6 +361,74 @@ cmd deviceidle disable 2>/dev/null
 pm disable com.android.provision 2>/dev/null || true
 pm disable com.miui.bugreport 2>/dev/null || true
 am force-stop com.android.provision 2>/dev/null || true
+
+# ---- Motorola（Razr 2024 aito / arcfox）OOBE 跳过 ----
+# Moto 的 com.motorola.setup（主 OOBE，含 CATEGORY_HOME + DEVICE_SETUP intent-filter）
+# 与 com.motorola.setupwizard.controller/phoneservice/devicesetup 会在 device_provisioned=0 阶段被
+# PackageManager 优先解析为 HOME 任务，即便 boot_completed 后置位 provision flag 也不会自动退出，
+# 必须 force-stop + pm disable 后重新触发 HOME 才能让 Launcher 接管。
+if pm path com.motorola.setup >/dev/null 2>&1 || pm path com.motorola.setupwizard.controller >/dev/null 2>&1; then
+    moto_oobe_active=0
+    if [ "$was_provisioned" != "1" ]; then
+        moto_oobe_active=1
+    fi
+    # 先 force-stop 所有可能的 Moto / AOSP setup 包（setup、setupwizard、controller、phoneservice、devicesetup、provider）
+    for moto_pkg in \
+        com.motorola.setup \
+        com.motorola.setupwizard \
+        com.motorola.setupwizard.controller \
+        com.motorola.setupwizard.phoneservice \
+        com.motorola.setupwizard.devicesetup \
+        com.motorola.android.provisioning \
+        com.google.android.setupwizard; do
+        if pm path "$moto_pkg" >/dev/null 2>&1; then
+            am force-stop "$moto_pkg" 2>/dev/null || true
+            pm disable-user --user 0 "$moto_pkg" 2>/dev/null || pm disable "$moto_pkg" 2>/dev/null || true
+            am force-stop "$moto_pkg" 2>/dev/null || true
+        fi
+    done
+    # 某些 Moto carrier 定制版（com.motorola.setup.overlay.*）本身已处于 disabled，无需处理
+    # 重写 provision 标志位（boot_completed 后 Moto setup 后台 service 可能把 provisioned 置回 0）
+    settings put secure user_setup_complete 1 2>/dev/null || true
+    settings put global device_provisioned 1 2>/dev/null || true
+    # Moto Launcher 桌面/抽屉布局来自 /product/app/LauncherConfig 的 res/xml
+    # （home: gms_v2 / coreapps_v2 / commonapps_v2 / desktop_shortcut，Dock: hotseat_v2），
+    # 抽屉文件夹来自 retail.global 这个 RRO —— 它在 enable-disable-*.xml 里是
+    # carrierBased + default_action="enable"，出厂零售态就是启用。云机没有任何运营商渠道配置，
+    # 只要不被误禁就与真机一致，因此这里只做幂等启用，不再禁用任何 launcher overlay。
+    if pm path com.motorola.android.launcher.overlay.retail.global >/dev/null 2>&1; then
+        pm enable --user 0 com.motorola.android.launcher.overlay.retail.global >/dev/null 2>&1 || true
+    fi
+    # 恢复出厂预置应用的启用态：云机无 SIM、无运营商渠道（ro.carrier 为空），也没有 bootloader
+    # 下发的 ro.boot.hardware.sku，Moto EnableDisableApps 与 Google partnersetup 在首启把出厂
+    # 桌面/抽屉里预置的 电话(com.android.dialer)、Gemini(com.google.android.apps.bard)、
+    # Google TV(com.google.android.videos) 判成 DISABLED，表现为 Dock 少"电话"、首屏第二行少
+    # Gemini（其余应用整体左移）、Google 文件夹少 Google TV。
+    # 注意：adb shell(uid 2000) 改不了系统应用的启用态（SecurityException: Shell cannot change
+    # component state），本服务以 user root 运行才允许 pm enable。
+    for moto_app_pkg in com.android.dialer com.google.android.apps.bard com.google.android.videos; do
+        pm path "$moto_app_pkg" >/dev/null 2>&1 || continue
+        moto_app_state="$(dumpsys package "$moto_app_pkg" 2>/dev/null | sed -n 's/.*User 0: .*enabled=\([0-9]\).*/\1/p' | head -n 1)"
+        case "$moto_app_state" in
+            2|3)
+                if pm enable --user 0 "$moto_app_pkg" >/dev/null 2>&1; then
+                    log -t cdh_provision "restore factory app state: $moto_app_pkg (was enabled=$moto_app_state)"
+                fi
+                ;;
+        esac
+    done
+    # 桌面默认布局只在 launcher.db 为空时按"当前已启用应用"生成，而 partnersetup 的禁用
+    # 晚于本脚本，所以"清库重建"统一交给延迟服务 vendor.restore_factory_apps
+    # （/vendor/bin/cph-restore-factory-apps）在首启窗口过去后做一次。
+    # 强制拉起 Launcher 桌面（仅首次冷启动，避免重启后用户停留的 sub-settings 被打断）
+    if [ "$moto_oobe_active" = "1" ]; then
+        cmd window dismiss-keyguard 2>/dev/null || true
+        am force-stop com.motorola.launcher3 2>/dev/null || true
+        am force-stop com.android.launcher3 2>/dev/null || true
+        am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
+    fi
+fi
+
 # 解锁兜底（非按键；已解锁时为无副作用 no-op）
 cmd window dismiss-keyguard 2>/dev/null
 if [ "$hn_need_launcher_refresh" = "1" ]; then

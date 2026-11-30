@@ -1,0 +1,15 @@
+# 通过态取证（2026-11-30 12:20 全新实例，12:32 重启后复测）
+
+## 1. 三个出厂预置应用均已启用
+com.android.dialer enabled=1
+com.google.android.apps.bard enabled=0
+com.google.android.videos enabled=0
+
+## 2. 桌面首屏（home-pass.png）：Dock 四格=电话/信息/Chrome/相机；第二行=Gemini/Google One/Meet/Play 商店
+## 3. Google 文件夹 11 项（google-folder-pass.png）：Google/Gmail/地图/YouTube/云端硬盘/YT Music/Google TV/相册/通讯录/日历/文件极客
+
+## 4. 布局来源（出厂 LauncherConfig v2 默认布局，非 overlay 覆盖）
+partner_default_layout_v2 = productapps_v2 + gms_v2 + hotseat_v2 + coreapps_v2 + commonapps_v2
+gms_v2: Google 文件夹 (0,4)；Gemini (0,5)、Google One (1,5)、Meet (2,5)、Play 商店 (3,5)
+coreapps_v2: Moto 文件夹 (3,4)；设置位于第二屏 (3,5)
+hotseat_v2: 电话/信息/Chrome/相机
