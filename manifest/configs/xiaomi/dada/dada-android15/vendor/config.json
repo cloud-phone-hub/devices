@@ -1,0 +1,168 @@
+{
+  "build-prop-sets": {
+    "bluetooth.profile.bap.broadcast.assist.enabled": "false",
+    "bluetooth.profile.bap.broadcast.source.enabled": "false",
+    "bluetooth.profile.bap.unicast.client.enabled": "false",
+    "bluetooth.profile.bas.client.enabled": "false",
+    "bluetooth.profile.ccp.server.enabled": "false",
+    "bluetooth.profile.csip.set_coordinator.enabled": "false",
+    "bluetooth.profile.hap.client.enabled": "false",
+    "bluetooth.profile.mcp.server.enabled": "false",
+    "bluetooth.profile.tbs.client.enabled": "false",
+    "bluetooth.profile.vcp.controller.enabled": "false",
+    "debug.media.video.chipset": "0",
+    "debug.sf.disable_blur": "1",
+    "persist.radio.multisim.config": "dsds",
+    "persist.sys.background_blur_setting": "0",
+    "persist.sys.background_blur_status_default": "false",
+    "persist.sys.background_blur_supported": "false",
+    "persist.sys.boot_audio.enabled": "0",
+    "persist.sys.gradient_blur_ddk": "false",
+    "persist.sys.impeller.glass.legacy_render": "true",
+    "persist.sys.rtc.onscreen_backdrop": "false",
+    "qcom.hw.aac.encoder": "false",
+    "ro.bionic.2nd_arch": "",
+    "ro.bionic.2nd_cpu_variant": "",
+    "ro.bluetooth.a2dp_offload.supported": "false",
+    "ro.camera.enableLazyHal": "false",
+    "ro.hardware.egl": "mesa",
+    "ro.hardware.gralloc": "minigbm",
+    "ro.hardware.vulkan": "mali",
+    "ro.hw_timeout_multiplier": "10",
+    "ro.hwui.use_vulkan": "false",
+    "ro.kernel.qemu.vulkan.base": "pastel",
+    "ro.kernel.qemu.vulkan.name": "Adreno (TM) 830",
+    "ro.soc.manufacturer": "Qualcomm",
+    "ro.soc.model": "SM8750",
+    "ro.surface_flinger.supports_background_blur": "0",
+    "ro.surface_flinger.use_content_detection_for_refresh_rate": "false",
+    "ro.telephony.iwlan_operation_mode": "legacy",
+    "ro.vendor.audio.dolby.dax.support": "false",
+    "ro.vendor.audio.dolby.surround.enable": "false",
+    "ro.vendor.audio.dolby.vision.support": "false",
+    "ro.vendor.audio.fweffect": "false",
+    "ro.vendor.boot_security_patch": "2026-08-01",
+    "ro.vendor.build.security_patch": "2026-08-01",
+    "ro.vendor.cdh.device.market_name": "Xiaomi 15",
+    "ro.vendor.cdh.gpu.gl_renderer": "Adreno (TM) 830",
+    "ro.vendor.cdh.gpu.gl_sl_version": "OpenGL ES GLSL ES 3.20",
+    "ro.vendor.cdh.gpu.gl_vendor": "Qualcomm",
+    "ro.vendor.cdh.gpu.gl_version": "OpenGL ES 3.2 V@0781.0 (GIT@8e9c1b2, I3a4f7c8910) (Date:06/04/26)",
+    "ro.vendor.cdh.vulkan.base": "pastel",
+    "ro.vendor.cdh.vulkan.driver_name": "Adreno (TM) 830",
+    "ro.vendor.cdh.vulkan.name": "Adreno (TM) 830",
+    "ro.vendor.cdh.vulkan.vendor_id": "0x5143",
+    "ro.vendor.product.cpu.abilist": "arm64-v8a",
+    "ro.vendor.product.cpu.abilist32": "",
+    "ro.vendor.product.cpu.abilist64": "arm64-v8a",
+    "ro.vendor.qti.soc_name": "sun",
+    "ro.vendor.soc.manufacturer": "Qualcomm",
+    "ro.vendor.soc.model": "SM8750",
+    "ro.vendor.soc.model_ready": "1",
+    "ro.zygote": "zygote64",
+    "vendor.audio.compress_capture.aac": "false",
+    "vendor.audio.dolby.control.support": "false",
+    "vendor.audio.dolby.vision.support": "false",
+    "vendor.audio.effect_policy.support": "false",
+    "vendor.camera.support.mivi": "false",
+    "vendor.display.enable_dpps_dynamic_fps": "0"
+  },
+  "build-prop-unsets": [
+    "ro.crypto.metadata_init_delete_all_keys.enabled",
+    "ro.frp.pst",
+    "ro.gfx.driver.0",
+    "ro.gfx.driver.1",
+    "ro.vndk.lite",
+    "ro.vendor.audio.soundfx.type",
+    "ro.vendor.seriallogging",
+    "ro.vendor.seriallogging.logcat_buffer"
+  ],
+  "files": [
+    {
+      "from": "official",
+      "optional": true,
+      "source": "lib64/libpng.so"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_c2_audio.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_dolby_audio.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_google_audio.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_google_c2.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_google_c2_audio.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_google_c2_video.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_google_telephony.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_mi_c2_audio.xml"
+    },
+    {
+      "from": "official",
+      "optional": true,
+      "source": "etc/media_codecs_vendor_audio.xml"
+    },
+    {
+      "mode": "delete",
+      "source": "etc/init/vendor.dolby.media.c2-default-service-dax.rc"
+    },
+    {
+      "mode": "delete",
+      "source": "etc/vintf/manifest/manifest_media_c2_default.xml"
+    },
+    {
+      "mode": "delete",
+      "source": "etc/vintf/manifest/vendor.dolby.media.c2-default-service-dax.xml"
+    },
+    {
+      "mode": "delete",
+      "source": "etc/init/tablet2multitouch.rc"
+    },
+    {
+      "mode": "delete",
+      "source": "etc/permissions/android.hardware.biometrics.face.xml"
+    },
+    {
+      "mode": "delete",
+      "source": "etc/permissions/android.hardware.fingerprint.xml"
+    }
+  ],
+  "lib64-backfills": [],
+  "selinux-labels": {
+    "bin/cph_dada_setup.sh": "u:object_r:vendor_file:s0",
+    "lib64/egl/libEGL_mesa.so": "u:object_r:same_process_hal_file:s0",
+    "lib64/egl/libGLESv1_CM_mesa.so": "u:object_r:same_process_hal_file:s0",
+    "lib64/egl/libGLESv2_mesa.so": "u:object_r:same_process_hal_file:s0"
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "external": [
+    "cdh_redirect",
+    "device_info",
+    "input_identity",
+    "kernelsu",
+    "virtio_media"
+  ],
+  "input_identity": {
+    "aligns": [
+      {
+        "keys": [
+          "KEY_VOLUMEUP",
+          "KEY_VOLUMEDOWN"
+        ],
+        "name": "gpio-keys"
+      }
+    ],
+    "devices": [
+      {
+        "abs": [
+          {
+            "axis": "ABS_Z",
+            "flat": 0,
+            "fuzz": 0,
+            "max": 255,
+            "min": 0
+          }
+        ],
+        "bus": 6,
+        "keys": [
+          "KEY_UP",
+          "KEY_LEFT",
+          "KEY_RIGHT",
+          "KEY_DOWN"
+        ],
+        "name": "uinput-goodix",
+        "product": 2184,
+        "vendor": 1638,
+        "version": 0
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_POWER",
+          "KEY_WAKEUP"
+        ],
+        "msc": [
+          "MSC_SCAN"
+        ],
+        "name": "goodix_fp_irq"
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_PLAYPAUSE",
+          "BTN_1",
+          "BTN_2",
+          "KEY_VOICECOMMAND"
+        ],
+        "name": "sun-snd-card Headset Jack",
+        "phys": "ALSA",
+        "switches": [
+          "SW_HEADPHONE_INSERT",
+          "SW_MICROPHONE_INSERT",
+          "SW_LINEOUT_INSERT",
+          "SW_JACK_PHYSICAL_INSERT"
+        ]
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_POWER",
+          "KEY_WAKEUP"
+        ],
+        "name": "pm8550_pwrkey",
+        "product": 1,
+        "vendor": 1,
+        "version": 1
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_VOLUMEUP",
+          "KEY_VOLUMEDOWN"
+        ],
+        "name": "gpio-keys",
+        "product": 1,
+        "vendor": 1,
+        "version": 1
+      }
+    ],
+    "goodix_fp": true,
+    "touch_major": true
+  },
+  "redirect": [
+    {
+      "from": "/vendor/etc",
+      "to": "/mnt/vendorpatch/vendor/etc",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/bin",
+      "to": "/mnt/vendorpatch/vendor/bin",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib",
+      "to": "/mnt/vendorpatch/vendor/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib64",
+      "to": "/mnt/vendorpatch/vendor/lib64",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/build.prop",
+      "to": "/mnt/vendorpatch/vendor/build.prop",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/ueventd.rc",
+      "to": "/mnt/vendorpatch/vendor/ueventd.rc",
+      "type": "file"
+    },
+    {
+      "from": "/vendor_dlkm/lib",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/odm",
+      "to": "/odm",
+      "type": "file"
+    },
+    {
+      "from": "/odm",
+      "to": "/mnt/vendorpatch/odm",
+      "type": "dir"
+    },
+    {
+      "from": "/system/lib/modules",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib/modules",
+      "type": "dir"
+    },
+    {
+      "from": "/system/bin/update_verifier",
+      "to": "/mnt/vendorpatch/system/bin/update_verifier",
+      "type": "file"
+    }
+  ],
+  "input": {
+    "keyboard": {
+      "bus": 25,
+      "name": "gpio-keys",
+      "product": 1,
+      "vendor": 1,
+      "version": 1
+    },
+    "tablet": false,
+    "touch": {
+      "abs-to-mt": true,
+      "abs-x-max": 19200,
+      "abs-xy": true,
+      "abs-y-max": 42720,
+      "bus": 24,
+      "mt-pressure": false,
+      "mt-slots": 10,
+      "name": "goodix_ts",
+      "product": 257,
+      "touch-keys": [
+        116,
+        143
+      ],
+      "vendor": 10182,
+      "version": 256
+    }
+  },
+  "cpufreq": {
+    "available-governors": [
+      "schedutil",
+      "performance",
+      "powersave",
+      "userspace",
+      "ondemand",
+      "conservative"
+    ],
+    "bogo-mips": "38.40",
+    "driver": "qcom-cpufreq-hw",
+    "governor": "schedutil",
+    "package-per-cluster": true,
+    "policies": [
+      {
+        "available-frequencies": [
+          3532800,
+          3404800,
+          3225600,
+          3136000,
+          2956800,
+          2841600,
+          2688000,
+          2572800,
+          2400000,
+          2265600,
+          2112000,
+          2016000,
+          1804800,
+          1632000,
+          1440000,
+          1286400,
+          1113600,
+          960000,
+          748800,
+          556800
+        ],
+        "capacity": 969,
+        "cpus": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "cur-freq": 1286400,
+        "implementer": "0x51",
+        "max-freq": 3532800,
+        "midr": "0x00000000511f0010",
+        "min-freq": 556800,
+        "part": "0x001",
+        "policy": 0,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 15
+      },
+      {
+        "available-frequencies": [
+          4320000,
+          4224000,
+          4032000,
+          3916800,
+          3724800,
+          3532800,
+          3340800,
+          3148800,
+          2956800,
+          2764800,
+          2572800,
+          2400000,
+          2208000,
+          2016000,
+          1824000,
+          1632000,
+          1440000,
+          1248000,
+          1056000
+        ],
+        "capacity": 1024,
+        "cpus": [
+          6,
+          7
+        ],
+        "cur-freq": 1824000,
+        "implementer": "0x51",
+        "max-freq": 4320000,
+        "midr": "0x00000000511f0010",
+        "min-freq": 1056000,
+        "part": "0x001",
+        "policy": 6,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 15
+      }
+    ],
+    "scaling-readable": true,
+    "transition-latency": 2000
+  },
+  "thermal": {
+    "zones": [
+      {
+        "base-temp-mc": 28500,
+        "jitter-mc": 120,
+        "type": "battery"
+      },
+      {
+        "base-temp-mc": 33200,
+        "jitter-mc": 380,
+        "type": "cpu-0-0-usr"
+      },
+      {
+        "base-temp-mc": 32800,
+        "jitter-mc": 350,
+        "type": "cpu-1-0-usr"
+      },
+      {
+        "base-temp-mc": 31800,
+        "jitter-mc": 300,
+        "type": "gpuss-0-usr"
+      },
+      {
+        "base-temp-mc": 34200,
+        "jitter-mc": 420,
+        "type": "socd"
+      },
+      {
+        "base-temp-mc": 29400,
+        "jitter-mc": 160,
+        "type": "skin-therm"
+      },
+      {
+        "base-temp-mc": 30600,
+        "jitter-mc": 240,
+        "type": "pa-therm0"
+      },
+      {
+        "base-temp-mc": 30100,
+        "jitter-mc": 190,
+        "type": "quiet-therm"
+      },
+      {
+        "base-temp-mc": 29700,
+        "jitter-mc": 150,
+        "type": "wlan-therm"
+      }
+    ]
+  },
+  "display": {
+    "refresh-rates": [
+      30,
+      60,
+      90,
+      120
+    ]
+  }
+}
