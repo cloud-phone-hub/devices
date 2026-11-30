@@ -202,8 +202,11 @@ public:
   ::ndk::ScopedAStatus enableUiccApplications(int32_t serial,
                                               bool enable) override {
     applications_enabled_.store(enable);
-    return RespondLocal(
+    auto status = RespondLocal(
         serial, &sim::IRadioSimResponse::enableUiccApplicationsResponse);
+    if (!status.isOk())
+      return status;
+    return NotifyApplicationsEnabled(enable);
   }
 
   ::ndk::ScopedAStatus getAllowedCarriers(int32_t serial) override {
@@ -562,6 +565,23 @@ private:
     indication->subscriptionStatusChanged(type, snapshot.subscription.active);
     indication->uiccApplicationsEnablementChanged(type,
                                                   applications_enabled_.load());
+  }
+
+  // NotifyApplicationsEnabled 在 enableUiccApplications 成功后补发状态类 indication。
+  // 框架侧 Phone.mUiccApplicationsEnabled 只在 areUiccApplicationsEnabled 的响应里更新，
+  // enableUiccApplications 的成功回调不刷新它，导致下一次 reapply 认为「已是目标值」而跳过，
+  // 表现为关/开 pSIM 空操作。android14/16 的 IRadioSimIndication 没有 cardStatusChanged，
+  // 因此改发 uiccApplicationsEnablementChanged + simStatusChanged，让 UiccSlot/Phone
+  // 重新 getIccCardStatus 与 areUiccApplicationsEnabled 对齐。
+  ::ndk::ScopedAStatus NotifyApplicationsEnabled(bool enable) {
+    const auto indication = callbacks_.IndicationCallback();
+    if (indication == nullptr)
+      return ::ndk::ScopedAStatus::ok();
+    const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
+    auto status = indication->uiccApplicationsEnablementChanged(type, enable);
+    if (!status.isOk())
+      return status;
+    return indication->simStatusChanged(type);
   }
 
   ::ndk::ScopedAStatus RespondLocal(int32_t serial, SimpleResponse method) {
