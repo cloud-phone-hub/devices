@@ -1,0 +1,32 @@
+== 来电崩溃（改前）==
+E AndroidRuntime: FATAL EXCEPTION: main
+E AndroidRuntime: Process: com.android.phone, PID: ...
+E AndroidRuntime: java.lang.NullPointerException: Device does not support CLI
+E AndroidRuntime:  at com.android.internal.telecom.ITelecomService$Stub$Proxy.addNewIncomingCall
+E AndroidRuntime:  at android.telecom.TelecomManager.addNewIncomingCall
+E AndroidRuntime:  at com.android.services.telephony.PstnIncomingCallNotifier.sendIncomingCallIntent
+E AndroidRuntime:  at com.android.services.telephony.PstnIncomingCallNotifier.handleNewRingingConnection
+E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+E AndroidRuntime:  at java.util.Objects.requireNonNull(Objects.java:259)
+E AndroidRuntime:  at motorola.core_services.cli.CLIManager.getDeviceState(CLIManager.java:714)
+E AndroidRuntime:  at com.motorola.phone.common.CommonUtils.getDeviceCLIState(CommonUtils.java:1166)
+E AndroidRuntime:  at com.android.server.telecom.CallsManager.processIncomingCallIntent(CallsManager.java:2007)
+
+== system_server 读不到属性（改前）==
+D EnableDisableCriteria: getAction target prop = 'ro.vendor.mot.hw.lid', target value = '1', actual value = ''
+W libc    : Access denied finding property "ro.vendor.mot.hw.lid"   (pid = system_server)
+
+# getprop -Z ro.vendor.mot.hw.lid
+u:object_r:vendor_default_prop:s0
+
+# service check climanager
+Service climanager: not found
+
+== 外呼被拒（改前）==
+D RILJ    : [0394]> DIAL [PHONE0]
+D RILJ    : [0394]< DIAL error 53
+D GsmCdmaPhone: Pending MO dropped before poll fg state:DIALING
+（modem 侧 calls 为空，中继无 dial 事件）
+
+== 短信无上行事件（改前）==
+（App 发送成功 Status=Success，但 daemon 中继 trace 无 sms / sms-no-route 任何记录；MC emitGuestEvent 因 DecodeSubmitText 失败提前 return）

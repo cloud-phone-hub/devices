@@ -1,3 +1,10 @@
 # Motorola 硬件能力只读属性（如 ro.vendor.hw.dualsim / ro.vendor.hw.fps）需由 system_server 与 idmap2
 # 读取以激活 MotoFrameworkResOverlayHWDualSim.apk（config_num_physical_slots=2），映射为公共可读属性。
 ro.vendor.hw.              u:object_r:exported_config_prop:s0
+# ro.vendor.mot.hw.* 是 Motorola CLI（折叠屏能力）开关：Build.IS_CLI_SUPPORTED 在 system_server 里
+# 读 ro.vendor.mot.hw.lid==1 决定是否启动 CliManagerService，进而注册系统服务 "climanager"。
+# 该属性默认落入 plat 的 ro.vendor. -> vendor_default_prop，system_server 无读权限（实测
+# "Access denied finding property"，读到空串 -> IS_CLI_SUPPORTED=false -> climanager 缺失），
+# 来电时 CLIManager.getDeviceState() 的 requireNonNull(mService) 直接 NPE，令 com.android.phone 崩溃。
+# 与 ro.vendor.hw. 同理映射为公共可读属性，让 system_server 能读到真实值。
+ro.vendor.mot.hw.          u:object_r:exported_config_prop:s0

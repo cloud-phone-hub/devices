@@ -1,0 +1,40 @@
+== 属性上下文 / climanager（改后，实例 1）==
+# getprop -Z ro.vendor.mot.hw.lid
+u:object_r:exported_config_prop:s0
+
+# service check climanager
+Service climanager: found
+
+== 来电不再崩溃 ==
+（注入 +8613900222333 后）
+# pidof com.android.phone
+1230
+# dumpsys telecom | grep state=
+[Call id=TC@1, state=RINGING, ...]
+
+== 中继端点注册 ==
+$ curl /api/daemon/relay/status
+endpoints:
+  aito_16-W1UCS36H.96-35-8-9-20260801/1   0:+8613215555910 1:+8613215565910
+  XPLORE_X1_15-AP3A.240905.015.A2-20251126/2  0:+8613215555918 1:+8613215565918
+
+== 跨实例通话（实例1 拨 实例2）==
+trace: dial  aito.../1 -> XPLORE.../2  +8613215555918  caller=1 callee=1
+XPLORE/2 dumpsys telecom: [Call id=TC@1, state=RINGING]
+（实例2 接听 input keyevent 5 后）
+XPLORE/2: state=ACTIVE      aito/1: state=ACTIVE
+trace: answer XPLORE.../2 -> aito.../1
+（实例2 挂断后）
+aito/1: 无活动通话；trace: hangup XPLORE.../2 -> aito.../1；calls=[]
+
+== 跨实例短信（实例1 -> 实例2）==
+trace: sms  aito.../1 -> XPLORE.../2  +8613215555918
+XPLORE/2:
+# content query --uri content://sms/inbox --projection body:address
+Row: 0 body=relay-sms-3, address=+8613215565910
+Row: 1 body=relay-sms-3, address=+8613215565910
+
+== 单测 ==
+$ go test ./simulated/... ./protocol/... ./model/...   → ok
+$ go test ./run/ -run 'TestRelay|TestCanonicalNumber' → ok  (含 TestRelayLocalNumberMatchesE164)
+（component 包 TestEventGap/TestSnapErrors 为 HEAD 既有红，与本改动无关）
