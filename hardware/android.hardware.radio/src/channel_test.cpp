@@ -17,6 +17,17 @@
 #include <unistd.h>
 #include <vector>
 
+namespace cdh::radio {
+// channel.cpp 在 CDH_RADIO_CHANNEL_HOST_TEST 下导出的编解码包装。
+bool EncodeCommandForTest(std::uint64_t id, std::uint64_t provider_generation,
+                          const Command &command, std::uint16_t version,
+                          std::vector<std::uint8_t> *payload,
+                          std::string *error);
+bool DecodeResultForTest(const std::vector<std::uint8_t> &payload,
+                         std::uint64_t *id, std::uint64_t *provider_generation,
+                         CommandResult *result, std::string *error);
+} // namespace cdh::radio
+
 namespace {
 
 void PutU16(std::vector<std::uint8_t> *out, std::uint16_t v) {
@@ -166,9 +177,136 @@ std::vector<std::uint8_t> BuildHelloFrame(std::uint64_t session_id,
   return frame;
 }
 
+void TlvBytes(std::vector<std::uint8_t> *out, std::uint16_t tag,
+              const std::vector<std::uint8_t> &val) {
+  PutU16(out, tag);
+  PutU16(out, 7);
+  PutU32(out, static_cast<std::uint32_t>(val.size()));
+  out->insert(out->end(), val.begin(), val.end());
+}
+
+std::uint16_t GetU16(const std::uint8_t *data) {
+  return static_cast<std::uint16_t>((data[0] << 8) | data[1]);
+}
+
+std::uint32_t GetU32(const std::uint8_t *data) {
+  return (static_cast<std::uint32_t>(data[0]) << 24) |
+         (static_cast<std::uint32_t>(data[1]) << 16) |
+         (static_cast<std::uint32_t>(data[2]) << 8) |
+         static_cast<std::uint32_t>(data[3]);
+}
+
+// TestApduWire 校验 APDU 命令/结果与宿主 wire 定义的 tag 布局一致：
+// 命令 APDU 必须落在外层 tag 11（10 是 SIM 号码），结果 APDU 在外层 tag 6。
+void TestApduWire() {
+  cdh::radio::Command command;
+  command.kind = cdh::radio::CommandKind::kTransmitApdu;
+  command.slot_id = 1;
+  command.apdu.channel = 1;
+  command.apdu.cla = 0x80;
+  command.apdu.ins = 0xE2;
+  command.apdu.p1 = 0x91;
+  command.apdu.p2 = 0;
+  command.apdu.p3 = 3;
+  command.apdu.data = {0xBF, 0x22, 0x00};
+
+  std::vector<std::uint8_t> payload;
+  std::string err;
+  assert(cdh::radio::EncodeCommandForTest(7, 9, command, 2, &payload, &err));
+
+  bool has_apdu = false;
+  bool has_simnum = false;
+  for (std::size_t offset = 0; offset + 8 <= payload.size();) {
+    const std::uint16_t tag = GetU16(payload.data() + offset);
+    const std::uint16_t type = GetU16(payload.data() + offset + 2);
+    const std::uint32_t length = GetU32(payload.data() + offset + 4);
+    offset += 8 + length;
+    if (tag == 11 && type == 8) {
+      has_apdu = true;
+    }
+    if (tag == 10) {
+      has_simnum = true;
+    }
+  }
+  assert(has_apdu);
+  assert(!has_simnum);
+
+  std::vector<std::uint8_t> result_payload;
+  TlvU64(&result_payload, 1, 7);
+  TlvU64(&result_payload, 2, 9);
+  PutU16(&result_payload, 3);
+  PutU16(&result_payload, 3); // kTypeUint16
+  PutU32(&result_payload, 2);
+  PutU16(&result_payload, 0); // Status::kOk
+  std::vector<std::uint8_t> apdu;
+  TlvU8(&apdu, 1, 0x90);
+  TlvU8(&apdu, 2, 0x00);
+  TlvBytes(&apdu, 3, {0xBF, 0x22, 0x05, 0x82, 0x03, 0x02, 0x02, 0x00});
+  TlvObj(&result_payload, 6, apdu);
+
+  std::uint64_t id = 0;
+  std::uint64_t generation = 0;
+  cdh::radio::CommandResult decoded;
+  err.clear();
+  assert(cdh::radio::DecodeResultForTest(result_payload, &id, &generation,
+                                         &decoded, &err));
+  assert(id == 7 && generation == 9);
+  assert(decoded.status == cdh::radio::Status::kOk);
+  assert(decoded.apdu.has_value());
+  assert(decoded.apdu->sw1 == 0x90 && decoded.apdu->sw2 == 0x00);
+  assert(decoded.apdu->data.size() == 8);
+}
+
+// TestSlotMapWire 校验 slot 映射落在宿主 cmdTagRadioCfg(9) 的对象里：
+// 子标签 2 = radioCfgTagSlot，按「逻辑槽下标 → 物理卡位」顺序出现两项。
+void TestSlotMapWire() {
+  cdh::radio::Command command;
+  command.kind = cdh::radio::CommandKind::kSetSimSlotMap;
+  command.slot_id = 0;
+  command.physical_slots = {0, 1};
+
+  std::vector<std::uint8_t> payload;
+  std::string err;
+  assert(cdh::radio::EncodeCommandForTest(8, 9, command, 2, &payload, &err));
+
+  std::vector<std::int32_t> slots;
+  bool has_radio_cfg = false;
+  for (std::size_t offset = 0; offset + 8 <= payload.size();) {
+    const std::uint16_t tag = GetU16(payload.data() + offset);
+    const std::uint16_t type = GetU16(payload.data() + offset + 2);
+    const std::uint32_t length = GetU32(payload.data() + offset + 4);
+    const std::uint8_t *value = payload.data() + offset + 8;
+    offset += 8 + length;
+    if (tag != 9 || type != 8)
+      continue;
+    has_radio_cfg = true;
+    for (std::size_t inner = 0; inner + 8 <= length;) {
+      const std::uint16_t inner_tag = GetU16(value + inner);
+      const std::uint16_t inner_type = GetU16(value + inner + 2);
+      const std::uint32_t inner_length = GetU32(value + inner + 4);
+      if (inner_tag == 2 && inner_type == 5 && inner_length == 4) {
+        slots.push_back(static_cast<std::int32_t>(
+            GetU32(value + inner + 8)));
+      }
+      inner += 8 + inner_length;
+    }
+  }
+  assert(has_radio_cfg);
+  assert(slots.size() == 2);
+  assert(slots[0] == 0 && slots[1] == 1);
+
+  // 重复物理卡位必须被拒绝。
+  command.physical_slots = {1, 1};
+  err.clear();
+  assert(!cdh::radio::EncodeCommandForTest(9, 9, command, 2, &payload, &err));
+}
+
 } // namespace
 
 int main() {
+  TestApduWire();
+  TestSlotMapWire();
+
   int fds[2] = {-1, -1};
   assert(socketpair(AF_UNIX, SOCK_STREAM, 0, fds) == 0);
 

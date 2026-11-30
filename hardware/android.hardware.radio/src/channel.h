@@ -38,6 +38,10 @@ enum class CommandKind : std::uint16_t {
   kHoldCall = 10,
   kRejectCall = 11,
   kHangupCall = 12,
+  // 与宿主 model.CmdSetSIMSlotMap 对齐：把「逻辑槽 → 物理卡位」映射下发给宿主。
+  kSetSimSlotMap = 15,
+  // 与宿主 model.CmdTransmitApdu 对齐；中间 kind 13..16 由宿主侧命令占用。
+  kTransmitApdu = 17,
 };
 
 struct DataCallRequest {
@@ -56,6 +60,22 @@ struct CallRequest {
   std::string number;
 };
 
+struct ApduRequest {
+  std::int32_t channel = 0;
+  std::int32_t cla = 0;
+  std::int32_t ins = 0;
+  std::int32_t p1 = 0;
+  std::int32_t p2 = 0;
+  std::int32_t p3 = 0;
+  std::vector<std::uint8_t> data;
+};
+
+struct ApduResult {
+  std::uint8_t sw1 = 0;
+  std::uint8_t sw2 = 0;
+  std::vector<std::uint8_t> data;
+};
+
 struct Command {
   CommandKind kind = CommandKind::kGetSnapshot;
   std::int32_t slot_id = 0;
@@ -63,11 +83,15 @@ struct Command {
   DataCallRequest data_call;
   SmsRequest sms;
   CallRequest call;
+  ApduRequest apdu;
+  // kSetSimSlotMap：下标为逻辑槽号，值为物理卡位号。
+  std::vector<std::int32_t> physical_slots;
 };
 
 struct CommandResult {
   Status status = Status::kInternalError;
   std::optional<DataCall> data_call = std::nullopt;
+  std::optional<ApduResult> apdu = std::nullopt;
 };
 
 class Channel {

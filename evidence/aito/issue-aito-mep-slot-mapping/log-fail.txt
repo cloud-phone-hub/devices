@@ -1,0 +1,41 @@
+aito MEP/RadioConfig slot mapping —— 改前失败证据（2026-11-30，实例 1）
+
+[1] 设置里切 eSIM 开关失败（#385 遗留观测，logcat）
+  EuiccGoogle: EuiccServiceImpl.onSwitchToSubscriptionWithPort:
+      onSwitchToSubscriptionInternal: isAnyEuiccSlotPresent = true, multiSimEnabled = true,
+      allowSlotSwitchInMultiPsimEsimMode = false
+  EuiccController: onSwitchComplete: result=117440512        -> 0x07000000（LPA 错误码 7 左移 24 位）
+  EuiccController: - android.telephony.euicc.extra.EMBEDDED_SUBSCRIPTION_OPERATION_CODE = 7
+  后果: pSIM 的「允许使用此 SIM 卡」被置 0（dumpsys isub id=2 areUiccApplicationsEnabled=0），
+        需在 UI 重新打开；设置弹「无法切换 SIM 卡 / 出了点问题」。
+
+[2] 停用 profile 时宿主会话致命退出（controller.log 末行原文）
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 14 len=20 data=BF 32 ... -> 9000 len=6
+  cdh-modem-controller:编码provider事件失败：delta SIM状态无效
+  之后 Guest 侧:
+  cdh-modem-controller:Guest Radio通道已断开
+  宿主 vhost-modem-controller 进程已不在（ps 无该进程），后续 APDU 全部 6F00:
+      ApduException: null (apduStatus=6f00)
+      EuiccCardController: switchToProfile callback onException ...
+      EuiccController: onSwitchComplete: result=-1
+
+  根因: eUICC 停用当前 profile 后槽位是「在位 + 状态未知」（Present=true / State=Unknown，
+  #385 确立的槽模型）。宿主 model.Snapshot.Validate 已放行该组合，但 protocol.validateDelta
+  仍按旧规则把 UNKNOWN 拒掉，delta 编码失败 → session 返回错误 → 宿主退出。
+
+[3] Guest HAL 的 setSimSlotsMapping 是空实现（radio_config.cpp 原文）
+    // 单物理卡位（portId 0）映射到 1..kLogicalModemCount 个逻辑槽。
+    const bool valid =
+        !mapping.empty() && mapping.size() <= kLogicalModemCount &&
+        std::all_of(mapping.begin(), mapping.end(), [](const auto &entry) {
+          return entry.physicalSlotId == 0 && entry.portId == 0;
+        });
+    return RespondSimple(..., valid ? NONE : INVALID_ARGUMENTS, ...);
+  本机是物理槽 0（pSIM）/1（eSIM），框架真实映射形如 [{0,0},{1,0}]，
+  按上式每次都被判 INVALID_ARGUMENTS；且即使通过也不落地、不下发宿主、
+  不发 simSlotsStatusChanged。框架侧 LPA 的端口激活检查因此拿不到有效映射。
+
+[4] Guest 侧快照校验也与槽模型矛盾（state.cpp）
+    (snapshot.sim.present && (state == kAbsent || state == kUnknown)) -> invalid
+  宿主已放行的 Present+Unknown delta 到 Guest 会被 ApplyDelta 判 kInvalid，
+  槽位状态与框架视图分叉。

@@ -718,8 +718,9 @@ bool ValidateSnapshot(const Snapshot &snapshot, std::string *error) {
     return Fail(error, "invalid modem state");
   }
   if (snapshot.sim.state > SimState::kError ||
-      (snapshot.sim.present && (snapshot.sim.state == SimState::kAbsent ||
-                                snapshot.sim.state == SimState::kUnknown)) ||
+      // PRESENT + UNKNOWN 表示 eUICC 在位但没有已启用 profile（停用当前 profile
+      // 后就是这一态）；宿主 model.Validate 已按同口径放行，Guest 侧不能更严。
+      (snapshot.sim.present && snapshot.sim.state == SimState::kAbsent) ||
       (!snapshot.sim.present && snapshot.sim.state != SimState::kAbsent &&
        snapshot.sim.state != SimState::kUnknown)) {
     return Fail(error, "inconsistent SIM presence and state");

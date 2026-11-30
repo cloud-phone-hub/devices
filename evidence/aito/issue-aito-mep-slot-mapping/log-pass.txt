@@ -1,0 +1,59 @@
+aito MEP/RadioConfig slot mapping —— 改后通过证据（2026-11-30，实例 1，端口 5911）
+
+环境：宿主 vhost-modem-controller 重建（含 protocol.validateDelta 修正），
+Guest HAL 重建并重出 patch.img（radio_config.cpp / channel.{h,cpp} / state.cpp），
+宿主/ Guest 单测见下。
+
+[1] 设置里「已下载的 SIM」→ 中国移动 eSIM：关 → 开 各一轮，均成功
+  11-30 17:44:54.021 EuiccGoogle: onSwitchToSubscription errorCode: 0, mapped to: 0
+  11-30 17:44:54.021 EuiccController: onSwitchComplete: result=0
+  11-30 17:44:54.021 EuiccController: onSwitchComplete: sendResult(0)
+  11-30 17:45:17.125 EuiccGoogle: ensurePortIsEuiccAndActive: slotId = 1, portIndex = 0,
+      forceDeactivateSim = true, isSlotPortSwitchNeeded = true
+  11-30 17:45:17.128 EuiccGoogle: ensurePortIsEuiccAndActive: Passed in slotId=1; portIndex=0;
+      euiccIsActive=true; targetSlotIsRemovable=false; portIsActive=true; forceDeactivateSim=true.
+  11-30 17:45:18.013 EuiccGoogle: onSwitchToSubscription errorCode: 0, mapped to: 0
+  11-30 17:45:18.014 EuiccController: onSwitchComplete: result=0
+  11-30 17:45:18.014 EuiccController: onSwitchComplete: sendResult(0)
+  -> 不再出现 result=117440512 / result=-1；设置无「无法切换 SIM 卡」弹窗。
+
+[2] 槽位状态指示（HAL 下发、框架接收）
+  11-30 17:34:30.103 RadioConfigIndicationAidl: [UNSL]< UNSOL_SIM_SLOT_STATUS_CHANGED
+    [IccSlotStatus {CARDSTATE_PRESENT,atr=3B9F96801FC78031E073FE211B66D0017A0801000073,eid=,num_ports=1,
+       IccSimPortInfo-0{iccid=898601000[****],logicalSlotIndex=0,portActive=true}, SupportedMepMode=NONE},
+     IccSlotStatus {CARDSTATE_PRESENT,atr=3B802F8216,eid=[****],num_ports=1,
+       IccSimPortInfo-0{iccid=898600000[****],logicalSlotIndex=1,portActive=true}, SupportedMepMode=NONE}]
+  停用 profile 后同一指示变为 slot1 iccid=""（在位、无启用 profile），框架接受：
+  11-30 17:36:36.763 RadioConfigIndicationAidl: [UNSL]< UNSOL_SIM_SLOT_STATUS_CHANGED
+    [... IccSimPortInfo-0{iccid=,logicalSlotIndex=1,portActive=true} ...]
+
+[3] 卡状态上报（物理槽随 phone 变化，且 profile 停用后 APPSTATE_UNKNOWN 而非整槽消失）
+  11-30 17:39:51.010 RILJ: responseIccCardStatus: IccCardState {CARDSTATE_PRESENT,...,APPSTATE_READY,
+    iccid=898601000[****],eid=,SlotPortMapping={physicalSlotIndex=0, portIndex=0}} [PHONE0]
+  11-30 17:39:51.017 RILJ: responseIccCardStatus: IccCardState {CARDSTATE_PRESENT,...,APPSTATE_READY,
+    iccid=898600000[****],eid=[****],SlotPortMapping={physicalSlotIndex=1, portIndex=0}} [PHONE1]
+  停用当下（17:36:36.771）：PHONE1 {CARDSTATE_PRESENT,APPSTATE_UNKNOWN,iccid=,eid=[****]}
+
+[4] 最终状态（改后，pSIM 未被连累）
+  $ adb shell getprop gsm.sim.state
+  LOADED,LOADED
+  $ adb shell dumpsys isub
+    Logical SIM slot 0: subId=2        # pSIM
+    Logical SIM slot 1: subId=1        # eSIM
+    slot 0: 898601000[****]
+    slot 1: 898600000[****]
+    Embedded subscriptions: [1]
+    id=1 iccId=898600000[****] areUiccApplicationsEnabled=1
+    id=2 iccId=898601000[****] areUiccApplicationsEnabled=1
+  $ ps aux | grep vhost-modem
+  50043 .../libexec/vhost-modem-controller            # 宿主进程存活（改前在停用时退出）
+  $ esim-state.json
+  "iccid": "89860000000000159104", "state": "enabled"
+
+[5] 单测
+  宿主: cd qemu/backend/modem-host-controller && go test ./...  -> 全部 ok
+        （新增 TestDeltaPresentSIMWithoutProfile：Present=true + State=Unknown 的 delta 可编码/解码）
+  Guest: c++ -DCDH_RADIO_CHANNEL_HOST_TEST src/{channel.cpp,state.cpp,channel_test.cpp}
+        -> PASS: channel_test
+        （新增 TestSlotMapWire：slot 映射落在 cmdTagRadioCfg(9) 对象、子标签 2 依次为 0/1；
+          重复物理卡位被拒绝）

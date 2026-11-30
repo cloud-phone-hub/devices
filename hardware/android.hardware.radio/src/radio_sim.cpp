@@ -27,6 +27,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -38,6 +39,11 @@ namespace sim = ::aidl::android::hardware::radio::sim;
 namespace config = ::aidl::android::hardware::radio::config;
 
 constexpr char kUsimAid[] = "A0000000871002FF86FFFF89FFFFFFFF";
+
+// ISD-R 逻辑通道固定为 channel 1；select 响应返回 eUICC 版本 2.2.0
+// （E0 05 82 03 02 02 00，框架 EuiccSpecVersion.fromOpenChannelResponse 取 E0/82 三字节）。
+constexpr std::int32_t kEuiccLogicalChannel = 1;
+constexpr std::uint8_t kEuiccSelectResponse[] = {0xE0, 0x05, 0x82, 0x03, 0x02, 0x02, 0x00};
 
 int AppState(SimState state) {
   switch (state) {
@@ -111,6 +117,43 @@ sim::CardStatus ToCardStatus(const Snapshot &snapshot, bool card_power_up,
     });
   }
   return card;
+}
+
+// DecodeApduData 还原 APDU 数据：isEs10=true 时 SimApdu.data 是十六进制字符串
+// （一字节两个字符），否则按原始字节字符串直通。
+std::vector<std::uint8_t> DecodeApduData(const sim::SimApdu &apdu) {
+  std::vector<std::uint8_t> data;
+  if (!apdu.isEs10) {
+    data.assign(apdu.data.begin(), apdu.data.end());
+    return data;
+  }
+  auto nibble = [](char c) -> std::uint8_t {
+    if (c >= '0' && c <= '9')
+      return static_cast<std::uint8_t>(c - '0');
+    if (c >= 'A' && c <= 'F')
+      return static_cast<std::uint8_t>(c - 'A' + 10);
+    if (c >= 'a' && c <= 'f')
+      return static_cast<std::uint8_t>(c - 'a' + 10);
+    return 0;
+  };
+  data.reserve(apdu.data.size() / 2);
+  for (std::size_t i = 0; i + 1 < apdu.data.size(); i += 2) {
+    data.push_back(static_cast<std::uint8_t>((nibble(apdu.data[i]) << 4) |
+                                             nibble(apdu.data[i + 1])));
+  }
+  return data;
+}
+
+// EncodeHex 把字节串编码为大写十六进制：AIDL 的 IccIoResult.simResponse 是
+// Java String，框架用 IccUtils.hexStringToBytes 还原，不能塞原始字节。
+std::string EncodeHex(const std::vector<std::uint8_t> &data) {
+  static constexpr char kHex[] = "0123456789ABCDEF";
+  std::string encoded(data.size() * 2, '0');
+  for (std::size_t index = 0; index < data.size(); ++index) {
+    encoded[index * 2] = kHex[data[index] >> 4];
+    encoded[index * 2 + 1] = kHex[data[index] & 0x0F];
+  }
+  return encoded;
 }
 
 class RadioSim final : public sim::BnRadioSim, private RadioServiceState {
@@ -251,8 +294,12 @@ public:
   }
 
   ::ndk::ScopedAStatus iccCloseLogicalChannel(int32_t serial,
-                                              int32_t) override {
-    return RespondUnsupported(
+                                              int32_t channel) override {
+    {
+      std::lock_guard<std::mutex> lock(channel_mutex_);
+      open_channels_.erase(channel);
+    }
+    return RespondLocal(
         serial, &sim::IRadioSimResponse::iccCloseLogicalChannelResponse);
   }
 
@@ -288,21 +335,30 @@ public:
     const auto response = callbacks_.ResponseCallback();
     if (response == nullptr)
       return MissingResponseFunctions();
+    {
+      std::lock_guard<std::mutex> lock(channel_mutex_);
+      open_channels_.insert(kEuiccLogicalChannel);
+    }
     return response->iccOpenLogicalChannelResponse(
-        ResponseInfo(serial, aidl_radio::RadioError::REQUEST_NOT_SUPPORTED), -1,
-        {});
+        ResponseInfo(serial, aidl_radio::RadioError::NONE), kEuiccLogicalChannel,
+        std::vector<std::uint8_t>(
+            kEuiccSelectResponse,
+            kEuiccSelectResponse + sizeof(kEuiccSelectResponse)));
   }
 
   ::ndk::ScopedAStatus
-  iccTransmitApduBasicChannel(int32_t serial, const sim::SimApdu &) override {
-    return RespondIccIo(
-        serial, &sim::IRadioSimResponse::iccTransmitApduBasicChannelResponse);
+  iccTransmitApduBasicChannel(int32_t serial, const sim::SimApdu &apdu) override {
+    return TransmitApdu(
+        serial, 0, apdu,
+        &sim::IRadioSimResponse::iccTransmitApduBasicChannelResponse);
   }
 
   ::ndk::ScopedAStatus
-  iccTransmitApduLogicalChannel(int32_t serial, const sim::SimApdu &) override {
-    return RespondIccIo(
-        serial, &sim::IRadioSimResponse::iccTransmitApduLogicalChannelResponse);
+  iccTransmitApduLogicalChannel(int32_t serial,
+                                const sim::SimApdu &apdu) override {
+    return TransmitApdu(
+        serial, apdu.sessionId, apdu,
+        &sim::IRadioSimResponse::iccTransmitApduLogicalChannelResponse);
   }
 
   ::ndk::ScopedAStatus reportStkServiceIsRunning(int32_t serial) override {
@@ -537,6 +593,36 @@ private:
         sim::IccIoResult{});
   }
 
+  // TransmitApdu 把一次 APDU 摆渡给宿主 ISD-R 仿真；宿主只回状态字与数据，
+  // 卡内状态全部在宿主侧维护。
+  ::ndk::ScopedAStatus TransmitApdu(int32_t serial, std::int32_t channel,
+                                    const sim::SimApdu &apdu,
+                                    IccIoResponse method) {
+    const auto response = callbacks_.ResponseCallback();
+    if (response == nullptr)
+      return MissingResponseFunctions();
+    Command command;
+    command.kind = CommandKind::kTransmitApdu;
+    command.apdu.channel = channel;
+    command.apdu.cla = apdu.cla;
+    command.apdu.ins = apdu.instruction;
+    command.apdu.p1 = apdu.p1;
+    command.apdu.p2 = apdu.p2;
+    command.apdu.p3 = apdu.p3;
+    command.apdu.data = DecodeApduData(apdu);
+    const CommandResult result = Execute(command);
+    if (result.status != Status::kOk || !result.apdu.has_value()) {
+      return ((*response).*method)(
+          ResponseInfo(serial, aidl_radio::RadioError::REQUEST_NOT_SUPPORTED),
+          sim::IccIoResult{});
+    }
+    return ((*response).*method)(
+        ResponseInfo(serial, aidl_radio::RadioError::NONE),
+        sim::IccIoResult{.sw1 = result.apdu->sw1,
+                         .sw2 = result.apdu->sw2,
+                         .simResponse = EncodeHex(result.apdu->data)});
+  }
+
   ResponseFunctions<sim::IRadioSimResponse, sim::IRadioSimIndication>
       callbacks_;
   std::atomic_bool applications_enabled_{true};
@@ -545,6 +631,8 @@ private:
   std::map<std::string, bool> facility_locks_;
   std::mutex sim_identity_mutex_;
   std::string last_msisdn_;
+  std::mutex channel_mutex_;
+  std::set<std::int32_t> open_channels_;
   StateObserver observer_;
 };
 

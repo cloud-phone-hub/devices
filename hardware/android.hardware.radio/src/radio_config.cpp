@@ -201,17 +201,62 @@ public:
   ::ndk::ScopedAStatus setSimSlotsMapping(
       int32_t serial,
       const std::vector<config::SlotPortMapping> &mapping) override {
-    // 单物理卡位（portId 0）映射到 1..kLogicalModemCount 个逻辑槽。
-    const bool valid =
-        !mapping.empty() && mapping.size() <= kLogicalModemCount &&
-        std::all_of(mapping.begin(), mapping.end(), [](const auto &entry) {
-          return entry.physicalSlotId == 0 && entry.portId == 0;
-        });
-    return RespondSimple(
-        callbacks_.ResponseCallback(), serial,
-        valid ? aidl_radio::RadioError::NONE
-              : aidl_radio::RadioError::INVALID_ARGUMENTS,
-        &config::IRadioConfigResponse::setSimSlotsMappingResponse);
+    const auto response = callbacks_.ResponseCallback();
+    if (response == nullptr)
+      return MissingResponseFunctions();
+    const auto respond = [&](aidl_radio::RadioError error) {
+      return RespondSimple(
+          response, serial, error,
+          &config::IRadioConfigResponse::setSimSlotsMappingResponse);
+    };
+
+    // 本机是「每个物理卡位一个端口」的双卡机型：mapping 的下标即逻辑槽，
+    // physicalSlotId ∈ [0, kLogicalModemCount)、portId 恒为 0、物理卡位互异。
+    // 早期实现只允许 physicalSlotId==0，而真机映射是 [{0,0},{1,0}]，
+    // 框架的每次切换都被误判成 INVALID_ARGUMENTS。
+    std::vector<std::int32_t> physical_slots;
+    for (std::size_t index = 0; index < mapping.size(); ++index) {
+      const std::int32_t physical = mapping[index].physicalSlotId;
+      if (physical < 0 || physical >= kLogicalModemCount ||
+          mapping[index].portId != 0 ||
+          std::find(physical_slots.begin(), physical_slots.end(), physical) !=
+              physical_slots.end()) {
+        return respond(aidl_radio::RadioError::INVALID_ARGUMENTS);
+      }
+      physical_slots.push_back(physical);
+    }
+    // 没有端口可映射时无需改动宿主拓扑。
+    if (physical_slots.empty())
+      return respond(aidl_radio::RadioError::NONE);
+
+    const auto snapshot = FullState();
+    if (!snapshot.has_value() ||
+        physical_slots.size() != snapshot->slots.size())
+      return respond(aidl_radio::RadioError::INVALID_ARGUMENTS);
+
+    // 已是目标映射就直接成功，避免每次上报槽位状态都打一拍宿主命令。
+    bool unchanged = true;
+    for (std::size_t index = 0; unchanged && index < physical_slots.size();
+         ++index) {
+      std::int32_t logical = -1;
+      for (const SlotSnapshot &slot : snapshot->slots) {
+        if (slot.physical_slot_id == physical_slots[index]) {
+          logical = slot.logical_slot_id;
+          break;
+        }
+      }
+      unchanged = logical == static_cast<std::int32_t>(index);
+    }
+    if (unchanged)
+      return respond(aidl_radio::RadioError::NONE);
+
+    // 下发宿主重排 logical slot；宿主提交快照后经 StateObserver 触发
+    // simSlotsStatusChanged，框架据此更新 mPhoneIdToSlotId 与端口状态。
+    Command command;
+    command.kind = CommandKind::kSetSimSlotMap;
+    command.physical_slots = physical_slots;
+    const CommandResult result = Execute(std::move(command));
+    return respond(ToRadioError(result.status));
   }
 
 #if !defined(CDH_ANDROID_VERSION) || CDH_ANDROID_VERSION >= 15

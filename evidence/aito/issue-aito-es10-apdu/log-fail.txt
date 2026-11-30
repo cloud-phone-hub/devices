@@ -1,0 +1,56 @@
+aito eSIM ES10 APDU —— 失败/中间态证据（拉起顺序：wire tag → AIDL 格式 → BCD → 简单结果 → 槽模型 → delta 提交）
+
+[1] 逻辑通道未实现（#384 结束时的状态，方案起点）
+  LPA: EuiccOtaException: Error reading Euicc version number
+  dumpsys isub: Embedded subscriptions: []
+  Guest Radio HAL: iccOpenLogicalChannel / iccTransmitApduLogicalChannel 返回 unsupported
+
+[2] wire tag 撞车：guest 用 tag 10 承载 APDU，宿主 tag 10 是 SIMNum
+  设备侧: AdpuException: apduStatus=6f00
+  宿主: 解码 command 失败 → HAL 回 REQUEST_NOT_SUPPORTED
+  修正: guest 改 tag 11（`TestApduWire` 断言外层 tag 11 存在、tag 10 不存在）
+
+[3] HAL AIDL 数据格式：SimApdu.data 是 hex 字符串，响应 simResponse 也必须是大写 hex
+  设备侧: apduStatus=6a80
+  原因: 把 "BF2D…" 当原始字节发给宿主，ES10 解析失败
+  修正: `DecodeApduData`（isEs10 → hex 解码）+ `EncodeHex`（大写 hex 响应）
+
+[4] ICCID 的 BCD 半字节顺序写反（应为低半字节优先）
+  设备侧订阅库残留错误 ICCID：
+  [SubscriptionInfoInternal: id=3 iccId=986800000[****] simSlotIndex=-1 portIndex=-1 isEmbedded=0
+   isRemovableEmbedded=0 carrierId=-1 displayName=中国移动 eSIM ...]
+  期望: 89860000000000159104（响应 5A = 98 68 00 00 00 00 00 51 19 40）
+  修正: `bcdBytes`/`bcdString` 改为低半字节优先
+
+[5] ES10 简单结果用了子 tag 0x81，框架只认 0x80（INTEGER）
+  设备侧: TagNotFoundException: tag=128
+  Motorola 设置里删除 eSIM 报错码 527615
+  修正: `simpleResult` = {80 INTEGER 0}，错误 = {80 INTEGER 1|2}
+  （1 = ICCID/AID 不存在，2 = 状态不符；删除启用中 profile 返回 2）
+
+[6] 无启用 profile 时误置 Present=false → eSIM 槽整体消失、LPA 无法再激活端口
+  设备侧: dumpsys isub / gsm.sim.state 中 slot1 直接不存在
+  修正: Present=true + State=Unknown + 无身份/无活动订阅，并放宽 Snapshot.Validate
+
+[7] 启用 profile 后宿主 delta 提交失败（本轮实测，controller.log 原文）
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 14 len=20 data=BF 31 11 A0 0C 5A 0A 98 68 00 00 00 00 00 51 19 40 81 01 FF -> 9000 len=6
+  cdh-modem-controller:编码Radio result失败：失败result不能携带APDU结果
+  cdh-modem-controller:delta校验失败：logical slot 1状态无效：注册运营商字段不完整
+  cdh-modem-controller:delta校验失败：logical slot 1状态无效：注册运营商字段不完整
+  ...
+  cdh-modem-controller:delta校验失败：logical slot 1状态无效：已注册网络与radio或provider能力不一致
+  cdh-modem-controller:编码Radio result失败：失败result不能携带APDU结果
+  原因: 停用 profile 时该逻辑槽 modem 被关电；再次启用时重建了「已注册网络」但 modem 仍为
+        PowerOff（另一条是 PowerOn 但身份为空时报「注册运营商字段不完整」）
+  修正: `applyEnabledProfile` 启用后置 `Modem.Power=RadioPowerOn / PhoneType=GSM`；
+        `setRadioPower` 仅在 `SIMReady` 时登记网络，否则保持 unregistered；
+        delta 提交失败时按卡片错误码 `6F00` 返回，不再让失败 result 携带 APDU
+
+[8] 附带：Settings 的 eSIM 开关在部分路径走 switchToSubscription（非本轮范围）
+  logcat: EuiccServiceImpl.onSwitchToSubscriptionWithPort: onSwitchToSubscriptionInternal:
+          isAnyEuiccSlotPresent = true, multiSimEnabled = true,
+          allowSlotSwitchInMultiPsimEsimMode = false
+  logcat: EuiccController: onSwitchComplete: result=117440512
+  logcat: EuiccController: - android.telephony.euicc.extra.EMBEDDED_SUBSCRIPTION_OPERATION_CODE = 7
+  后果: pSIM「允许使用此 SIM 卡」被置 0（areUiccApplicationsEnabled=0），需在 UI 重新打开
+  归入遗留（MEP/RadioConfig slot mapping 未支持）

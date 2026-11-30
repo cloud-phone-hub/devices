@@ -484,7 +484,7 @@ bool EncodeCommand(std::uint64_t id, std::uint64_t provider_generation,
                    std::vector<std::uint8_t> *payload, std::string *error) {
   if (id == 0 || provider_generation == 0 ||
       command.kind < CommandKind::kGetSnapshot ||
-      command.kind > CommandKind::kHangupCall) {
+      command.kind > CommandKind::kTransmitApdu) {
     *error = "invalid command identity or kind";
     return false;
   }
@@ -547,10 +547,78 @@ bool EncodeCommand(std::uint64_t id, std::uint64_t provider_generation,
     builder.Object(7, value);
     break;
   }
+  case CommandKind::kTransmitApdu: {
+    if (command.apdu.data.size() > 261) {
+      *error = "APDU data exceeds protocol bounds";
+      return false;
+    }
+    TlvBuilder nested;
+    nested.Int32(1, command.apdu.channel);
+    nested.Int32(2, command.apdu.cla);
+    nested.Int32(3, command.apdu.ins);
+    nested.Int32(4, command.apdu.p1);
+    nested.Int32(5, command.apdu.p2);
+    nested.Int32(6, command.apdu.p3);
+    nested.Bytes(7, command.apdu.data);
+    std::vector<std::uint8_t> value;
+    if (!nested.Finish(&value, error))
+      return false;
+    // tag 11 = 宿主 protocol.cmdTagAPDU（1=ID 2=ProvGen 3=Kind 4=Power 5=Data
+    // 6=SMS 7=Call 8=SlotID 9=RadioCfg 10=SIMNum 11=APDU）。
+    builder.Object(11, value);
+    break;
+  }
+  case CommandKind::kSetSimSlotMap: {
+    // 宿主 RadioCfgRequest.PhysicalSlots：下标=逻辑槽，值=物理卡位，要求恰好两项且互异。
+    if (command.physical_slots.size() != 2) {
+      *error = "invalid SIM slot mapping size";
+      return false;
+    }
+    for (std::size_t index = 0; index < command.physical_slots.size(); ++index) {
+      const std::int32_t physical = command.physical_slots[index];
+      if (physical < 0 || physical >= static_cast<std::int32_t>(2) ||
+          (index == 1 && physical == command.physical_slots[0])) {
+        *error = "invalid SIM slot mapping";
+        return false;
+      }
+    }
+    TlvBuilder nested;
+    for (const std::int32_t physical : command.physical_slots)
+      nested.Int32(2, physical);
+    std::vector<std::uint8_t> value;
+    if (!nested.Finish(&value, error))
+      return false;
+    // tag 9 = 宿主 protocol.cmdTagRadioCfg；其子标签 2 = radioCfgTagSlot。
+    builder.Object(9, value);
+    break;
+  }
   case CommandKind::kGetSnapshot:
     break;
   }
   return builder.Finish(payload, error);
+}
+
+bool DecodeApduResultPayload(const std::vector<std::uint8_t> &payload,
+                             ApduResult *result, std::string *error) {
+  std::vector<Record> records;
+  if (!ParseRecords(payload, &records, error))
+    return false;
+  const Record *sw1 = Single(records, 1, kTypeUint8, true, error);
+  const Record *sw2 = Single(records, 2, kTypeUint8, true, error);
+  if (sw1 == nullptr || sw2 == nullptr || sw1->value.size() != 1 ||
+      sw2->value.size() != 1) {
+    if (error->empty())
+      *error = "invalid APDU status length";
+    return false;
+  }
+  const Record *data = Single(records, 3, kTypeBytes, false, error);
+  if (!error->empty())
+    return false;
+  result->sw1 = sw1->value[0];
+  result->sw2 = sw2->value[0];
+  if (data != nullptr)
+    result->data = data->value;
+  return true;
 }
 
 bool DecodeResult(const std::vector<std::uint8_t> &payload, std::uint64_t *id,
@@ -581,6 +649,7 @@ bool DecodeResult(const std::vector<std::uint8_t> &payload, std::uint64_t *id,
   }
   result->status = static_cast<Status>(status);
   result->data_call.reset();
+  result->apdu.reset();
   const Record *data_call = Single(records, 4, kTypeObject, false, error);
   if (!error->empty())
     return false;
@@ -594,6 +663,20 @@ bool DecodeResult(const std::vector<std::uint8_t> &payload, std::uint64_t *id,
       return false;
     }
     result->data_call = std::move(decoded);
+  }
+  const Record *apdu = Single(records, 6, kTypeObject, false, error);
+  if (!error->empty())
+    return false;
+  if (apdu != nullptr) {
+    if (result->status != Status::kOk) {
+      *error = "failed result carries an APDU result";
+      return false;
+    }
+    ApduResult decoded;
+    if (!DecodeApduResultPayload(apdu->value, &decoded, error)) {
+      return false;
+    }
+    result->apdu = std::move(decoded);
   }
   return true;
 }
@@ -652,6 +735,22 @@ bool ReadGuestToken(std::uint64_t *token, std::string *error) {
 }
 
 } // namespace
+
+#ifdef CDH_RADIO_CHANNEL_HOST_TEST
+// 宿主测试专用导出：匿名命名空间内的编解码供 channel_test 校验 wire tag 布局。
+bool EncodeCommandForTest(std::uint64_t id, std::uint64_t provider_generation,
+                          const Command &command, std::uint16_t version,
+                          std::vector<std::uint8_t> *payload,
+                          std::string *error) {
+  return EncodeCommand(id, provider_generation, command, version, payload, error);
+}
+
+bool DecodeResultForTest(const std::vector<std::uint8_t> &payload,
+                         std::uint64_t *id, std::uint64_t *provider_generation,
+                         CommandResult *result, std::string *error) {
+  return DecodeResult(payload, id, provider_generation, result, error);
+}
+#endif
 
 class Channel::Impl {
 public:

@@ -1,0 +1,113 @@
+aito eSIM ES10 APDU —— 通过证据（实例 1，2026-11-30 17:0x）
+
+一、宿主 APDU 控制日志（`<instDir>/runtime/modem-controller/controller.log`，定位期临时打印）
+
+  # 打开逻辑通道后 SGP.22 读 spec version：select ISD-R 响应 E0 05 82 03 02 02 00
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 80 CA FF 40 00 len=0 data= -> 6D00 len=0
+    （GET DATA 在 ISD-R 上不支持，框架按约定走 ES10，不影响）
+
+  # ES10 GetProfiles
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 1E len=30 data=BF 2D 1B A0 0C 5A 0A 98 68 00 00 00 00 00 51 19 40 5C 0B 5A 90 91 92 B7 9F 70 95 99 BF 76 -> 9000 len=78
+
+  # ES10 EnableProfile（89860000000000159104，refresh=FF）
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 14 len=20 data=BF 31 11 A0 0C 5A 0A 98 68 00 00 00 00 00 51 19 40 81 01 FF -> 9000 len=6
+
+  # ES10 DisableProfile（同一 ICCID）
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 14 len=20 data=BF 32 11 A0 0C 5A 0A 98 68 00 00 00 00 00 51 19 40 81 01 FF -> 9000 len=6
+
+  # ES10 ListNotifications / GetEuiccInfo / 取消通知
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 07 len=7 data=BF 28 04 81 02 04 F0 -> 9000 len=5
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 03 len=3 data=BF 22 00 -> 9000 len=8
+
+  # ES10 DeleteProfile：Motorola 自带测试 profile 89000123456789012341 已不存在 → 错误码 1
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 1E len=30 data=BF 2D 1B A0 0C 5A 0A 98 00 10 32 54 76 98 10 32 14 5C 0B 5A 90 91 92 B7 9F 70 95 99 BF 76 -> 9000 len=5
+  cdh-modem-controller:eSIM APDU slot=1 ch=1 81 E2 91 00 0F len=15 data=BF 33 0C 5A 0A 98 00 10 32 54 76 98 10 32 14 -> 9000 len=6
+
+二、系统属性 / 订阅（adb shell）
+
+  # 启用前：eUICC 在位但没有 enabled profile
+  $ getprop gsm.sim.state
+  LOADED,NOT_READY
+
+  # 启用后
+  $ getprop gsm.sim.state
+  LOADED,LOADED
+  # 重启（持久化生效）后
+  READY,READY
+
+  $ dumpsys isub | grep -A3 "Active subscriptions"
+  Active subscriptions:
+    [SubscriptionInfoInternal: id=1 iccId=898600000[****] simSlotIndex=1 portIndex=0 isEmbedded=1
+     isRemovableEmbedded=0 carrierId=1435 displayName=中国移动 eSIM carrierName=中国移动 ...
+     profileClass=2 type=LOCAL_SIM ... cardString=890490320[****] ...]
+    [SubscriptionInfoInternal: id=2 iccId=898601000[****] simSlotIndex=0 portIndex=0 isEmbedded=0
+     ... displayName=中国联通 ...]
+
+  $ dumpsys isub | grep "Embedded subscriptions"
+  Embedded subscriptions: [1]
+
+  # 启用后两槽都在 LTE 注册（语音 + 数据 HOME）
+  $ dumpsys telephony.registry | grep -E "mServiceState"
+  mServiceState={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), ... mOperatorAlphaLong=中国联通,
+    ... getRilVoiceRadioTechnology=14(LTE), ... mMcc=460 mMnc=01 ...}
+  mServiceState={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE), ... mOperatorAlphaLong=中国移动,
+    ... getRilVoiceRadioTechnology=14(LTE), ... mMcc=460 mMnc=00 ...}
+
+  # LPA 的 GetEuiccProfileInfoList（控制台加卡 + 重启后，两个 profile）
+  2026-11-30T17:06:54.925149 - updateEmbeddedSubscriptions: cardId=0,
+    result=[GetEuiccProfileInfoListResult: result=OK, isRemovable=false, mProfiles=[
+      EuiccProfileInfo (nickname=中国移动 eSIM, serviceProviderName=中国移动, profileName=中国移动 eSIM,
+        profileClass=2, state=1, iccid=898600000[****]),
+      EuiccProfileInfo (nickname=中国电信 eSIM, serviceProviderName=中国电信, profileName=中国电信 eSIM,
+        profileClass=2, state=0, iccid=898611000[****])]]
+
+  # 设置里删除「中国电信 eSIM」后
+  2026-11-30T17:09:11.949184 - updateEmbeddedSubscriptions: cardId=0,
+    result=[GetEuiccProfileInfoListResult: result=OK, isRemovable=false, mProfiles=[
+      EuiccProfileInfo (nickname=中国移动 eSIM, serviceProviderName=中国移动, profileName=中国移动 eSIM,
+        profileClass=2, state=1, iccid=898600000[****])]]
+
+三、持久化（`<instDir>/esim-state.json`，由宿主写入、agent 合并后清除）
+
+  # 启用后
+  {
+    "version": 1, "eid": "89049032005008882600012345675910",
+    "profiles": [{ "id": "esim-cmcc-1", "name": "中国移动 eSIM",
+      "iccid": "89860000000000159104", "imsi": "460000000005910",
+      "number": "+8613215565910", "operatorNumeric": "46000", "operatorAlpha": "中国移动",
+      "nationalNumber": "13215565910", "class": 2, "state": "enabled", "slotId": 1 }]
+  }
+
+  # 控制台写入 sim-config 后该文件被删除（ClearESIMRuntimeState），重启后由 sim-config 直接生效
+  $ ls <instDir>/esim-state.json
+  esim-state.json 不存在
+
+四、控制面加卡（cdha Web API，实例 #1）
+
+  POST /api/daemon/sim/config?spec=aito_16-W1UCS36H.96-35-8-9-20260801&index=1
+  {"action":"esim_add","operatorNumeric":"46011","operatorAlpha":"中国电信",
+   "profileName":"中国电信 eSIM","countryCode":"86","slotId":1,"activate":false}
+
+  → {"note":"已添加 eSIM Profile「中国电信 eSIM」","ok":true,"requiresRestart":false,
+     "config":{"esim":{"profiles":[
+       {"id":"esim-cmcc-1","iccid":"89860000000000159104","state":"enabled","slotId":1},
+       {"id":"esim-1796029576942","name":"中国电信 eSIM","iccid":"89861100000000359107",
+        "imsi":"460110000025910","number":"+8613315535910","operatorAlpha":"中国电信",
+        "operatorNumeric":"46011","state":"disabled","slotId":1}]}}}
+
+五、界面（截图为实测）
+
+  settings-esim-enabled.png        「已下载的 SIM」：中国移动 eSIM +86 132 1556 5910，开关为开；
+                                   SIM 卡：中国联通 +86 132 1555 5910，开关为开
+  settings-esim-two-profiles.png   控制台加卡后：中国移动 eSIM（开）+ 中国电信 eSIM（未使用）
+
+六、单测
+
+  $ cd qemu/backend/modem-host-controller && go test ./...
+  ok .../component  ok .../linux  ok .../model  ok .../protocol
+  ok .../provider   ok .../simulated  ok .../startup
+
+  $ cd agent && go test ./...
+  ok（含 daemon config 的 ESIMRuntimeState 合并/清除用例）
+
+  HAL：`channel_test` 通过（TestApduWire），交叉编译通过。
