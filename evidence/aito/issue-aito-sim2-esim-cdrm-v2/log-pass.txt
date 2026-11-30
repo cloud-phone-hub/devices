@@ -1,0 +1,85 @@
+================================================================
+改后实测（2026-11-30，实例 aito_16-W1UCS36H.96-35-8-9-20260801/#1，
+新 patch.img + 新 HAL + 新 daemon/controller + sim-config protocolVersion=2）
+================================================================
+
+$ adb -s 127.0.0.1:5911 shell getprop persist.radio.multisim.config
+dsds
+
+$ adb -s 127.0.0.1:5911 shell getprop gsm.sim.state
+LOADED,LOADED
+
+$ adb -s 127.0.0.1:5911 shell getprop gsm.operator.alpha
+中国联通,中国移动
+
+$ adb -s 127.0.0.1:5911 shell getprop gsm.operator.numeric
+46001,46000
+
+$ adb -s 127.0.0.1:5911 shell getprop gsm.network.type
+LTE,LTE
+
+$ adb -s 127.0.0.1:5911 shell dumpsys isub
+SubscriptionManagerService:
+Active modem count=2
+Logical SIM slot sub id mapping:
+  Logical SIM slot 0: subId=1
+  Logical SIM slot 1: subId=2
+ICCID:
+  slot 0: 898601000[****]
+  slot 1: 898600000[****]
+...
+Active subscriptions:
+  [.. id=1 iccId=898601000[****] simSlotIndex=0 isEmbedded=0 displayName=中国联通
+       carrierName=中国联通 cardString=898601000[****] cardId=0 mcc=460 mnc=01 ...]
+  [.. id=2 iccId=898600000[****] simSlotIndex=1 isEmbedded=0 displayName=中国移动
+       carrierName=中国移动 cardString=890490320[****] cardId=1 mcc=460 mnc=00 ...]
+Embedded subscriptions: []
+Euicc enabled=false
+Local log:
+  15:01:25.436248 - insertSubscriptionInfo: subId=2, slotIndex=1, iccId=898600000[****]
+  15:01:25.436752 - updateSubscription: current mapping [slot 0: subId=1, slot 1: subId=2]
+  15:01:28.154592 - setCarrierName: subId=1, carrierName=中国联通
+
+    注：subId=2 的 cardId=1 / cardString=890490320…（EID）来自
+    EuiccCard.getCardId()，说明框架已把槽 1 判为 eUICC 并建了 EuiccCard。
+
+$ adb -s 127.0.0.1:5911 shell dumpsys telephony.registry
+  Phone Id=0
+    mServiceState={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE),
+      getRilVoiceRadioTechnology=14(LTE), getRilDataRadioTechnology=14(LTE),
+      mOperatorAlphaLong=中国联通, ... rRplmn=46001 ...}
+  Phone Id=1
+    mServiceState={mVoiceRegState=0(IN_SERVICE), mDataRegState=0(IN_SERVICE),
+      getRilVoiceRadioTechnology=14(LTE), getRilDataRadioTechnology=14(LTE),
+      mOperatorAlphaLong=中国移动, ... rRplmn=46000 ...}
+
+$ adb -s 127.0.0.1:5911 shell ip -4 addr show
+    inet 100.64.155.15/24 scope global ccmni1     # 默认数据卡（subId=1）已建 PDN
+
+$ adb -s 127.0.0.1:5911 shell logcat -b radio -d | grep -i updateEmbeddedSubscriptions
+11-30 15:01:28.219  1212  1384 E SMSVC : updateEmbeddedSubscriptions: eUICC not enabled
+
+$ adb -s 127.0.0.1:5911 shell pm has-feature android.hardware.telephony.euicc; echo $?
+255          # false
+
+$ adb -s 127.0.0.1:5911 shell grep -rn 'telephony.euicc' /product/etc/permissions
+/product/etc/permissions/android.hardware.telephony.euicc.xml:3: <feature name="android.hardware.telephony.euicc" />
+/product/etc/permissions/android.hardware.telephony.euicc.mep.xml:3: <feature name="android.hardware.telephony.euicc.mep" />
+
+$ adb -s 127.0.0.1:5911 shell pm query-services -a android.service.euicc.EuiccService
+（无任何服务，ROM 未预置 LPA）
+
+$ adb -s 127.0.0.1:5911 shell strings /vendor/bin/hw/android.hardware.radio-service | grep -c 'eUICC SIM is missing its EID'
+1            # 跑的是新编 HAL
+
+----------------------------------------------------------------
+构建/落盘
+----------------------------------------------------------------
+$ out/agent/dist/pipeline device build aito --from build_vendor --skip pack_super --skip pack_vda
+[ok] 09 build_vendor / 10 build_vendor_dlkm / 11 build_patch 全部完成
+patch-info 记录：radio@mtk 由 4 项变 5 项（新增 vendor/etc/permissions/
+android.hardware.telephony.euicc.xml），HAL 二进制为本次源码指纹新编。
+
+$ cp out/devices/devices/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/img/patch.img \
+     out/devices/dist/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/patch.img
+（旧 patch.img 备份在 out/tmp/aito-patch-old.img）

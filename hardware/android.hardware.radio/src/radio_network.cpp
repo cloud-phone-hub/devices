@@ -206,16 +206,19 @@ class RadioNetwork final : public network::BnRadioNetwork,
 public:
   RadioNetwork(Channel &channel, StateStore &state_store, std::int32_t slot)
       : RadioServiceState(channel, state_store, slot),
-        observer_(state_store, [this](const Snapshot &snapshot) {
+        observer_(state_store, [this](const Snapshot &) {
+          const auto snapshot = SnapshotState();
+          if (!snapshot.has_value())
+            return;
           const auto indication = callbacks_.IndicationCallback();
           if (indication == nullptr)
             return;
           const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
           indication->currentSignalStrength(
-              type, ToSignalStrength(snapshot.network.signal));
+              type, ToSignalStrength(snapshot->network.signal));
           indication->voiceRadioTechChanged(
-              type, ToRadioTechnology(snapshot.network.voice_registration.rat));
-          indication->cellInfoList(type, ToCellInfoList(snapshot));
+              type, ToRadioTechnology(snapshot->network.voice_registration.rat));
+          indication->cellInfoList(type, ToCellInfoList(*snapshot));
           indication->networkStateChanged(type);
         }) {}
 

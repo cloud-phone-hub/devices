@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 云机 eSIM：Guest Radio HAL 用 eUICC ATR + EID 向框架声明内嵌 eUICC。
+     补这条特性声明后 PackageManager.hasSystemFeature("android.hardware.telephony.euicc")
+     为 true，EuiccManager 与「添加 eSIM」入口才可见。 -->
+<permissions>
+    <feature name="android.hardware.telephony.euicc" />
+</permissions>

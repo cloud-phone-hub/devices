@@ -1,0 +1,51 @@
+================================================================
+改前快照（同一实例 aito_16-W1UCS36H.96-35-8-9-20260801/#1，
+改动前由上一窗口实测；patch.img 与 HAL 均为 v1 单卡版本）
+================================================================
+
+$ adb -s 127.0.0.1:5911 shell getprop persist.radio.multisim.config
+dsds
+
+$ adb -s 127.0.0.1:5911 shell getprop gsm.sim.state
+LOADED,ABSENT          <- 槽 1 恒为 ABSENT，第二张卡（eSIM）根本没起来
+
+$ adb -s 127.0.0.1:5911 shell dumpsys isub
+Active modem count=2
+Logical SIM slot sub id mapping:
+  Logical SIM slot 0: subId=1
+  Logical SIM slot 1: subId=-1        <- 槽 1 无订阅
+Active subscriptions:
+  [SubscriptionInfoInternal: id=1 iccId=898601000[****] simSlotIndex=0 ...]
+All subscriptions: 仅 1 条
+
+$ adb -s 127.0.0.1:5911 shell pm list features | grep -i telephony
+...
+feature:android.hardware.telephony.gsm
+feature:android.hardware.telephony.messaging
+（无 android.hardware.telephony.euicc）
+
+----------------------------------------------------------------
+根因侧证据（源码/反编译，改动前）
+----------------------------------------------------------------
+1) Guest HAL `devices/hardware/android.hardware.radio/src/channel.cpp`
+   constexpr std::uint16_t kVersion = 1;      // 只接受 v1 帧头
+   → 宿主即便按 DSDS 发 v2 快照，也会被判 “magic or version mismatch”。
+
+2) `src/state.h` 的 Snapshot 只有单卡字段（sim/subscription/network），无槽位维度。
+
+3) `src/radio_service.h` SnapshotState() 对 slot != 0 硬编码清空：
+   snapshot->sim = Sim{}; sim.state = ABSENT; ...
+   → 槽 1 永远 ABSENT。
+
+4) `src/radio_sim.cpp` ToCardStatus()：
+   .atr = "3B9F96801FC78031E073FE211B66D0017A0801000073"（pSIM ATR）
+   .eid = ""                                       // EID 恒空
+   → 框架 UiccSlot 判不出 eUICC。
+
+5) 宿主 `qemu/backend/modem-host-controller`：v2 快照已就绪，但 model.SIM /
+   telephony.SimulatedSIM 没有 eSIM 字段；`agent/modules/daemon/backend/modem.go`
+   的 DSDS 门闸要求 sim-config `protocolVersion==2`，而实例默认 1，故只发单卡。
+
+6) `agent/modules/daemon/runtime/.../sim-config.json` 不存在 → 取默认
+   cn-dsds-esim（slot0 pSIM 联通 46001，slot1 eSIM 移动 46000，
+   EID 89049032005008882600012345675910），但 protocolVersion=1。

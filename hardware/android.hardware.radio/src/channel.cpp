@@ -48,7 +48,9 @@ namespace cdh::radio {
 namespace {
 
 constexpr std::uint32_t kMagic = 0x4344524d;
-constexpr std::uint16_t kVersion = 1;
+// 兼容 v1（单卡）与 v2（按 logical slot 组织的 DSDS），以 Hello 帧版本为准。
+constexpr std::uint16_t kVersionV1 = 1;
+constexpr std::uint16_t kVersionV2 = 2;
 constexpr std::size_t kHeaderSize = 64;
 // Linux hvc_console / tty_port 翻转缓冲上限为 64 KiB，外加 virtio in_vq 预投缓冲，
 // 放宽同步滑窗至 128 KiB 以确保排空启动窗口内全部半截帧与终端回显噪声。
@@ -76,6 +78,7 @@ enum class FrameKind : std::uint16_t {
 };
 
 struct FrameHeader {
+  std::uint16_t version = 0;
   FrameKind kind = FrameKind::kHello;
   std::uint16_t flags = 0;
   Status status = Status::kOk;
@@ -242,7 +245,8 @@ private:
 
 bool DecodeFrameHeader(const std::uint8_t *bytes, FrameHeader *header,
                        std::string *error) {
-  if (GetU32(bytes) != kMagic || GetU16(bytes + 4) != kVersion) {
+  const std::uint16_t version = GetU16(bytes + 4);
+  if (GetU32(bytes) != kMagic || (version != kVersionV1 && version != kVersionV2)) {
     *error = "Radio frame magic or version mismatch";
     return false;
   }
@@ -261,6 +265,7 @@ bool DecodeFrameHeader(const std::uint8_t *bytes, FrameHeader *header,
     return false;
   }
   *header = FrameHeader{
+      .version = version,
       .kind = static_cast<FrameKind>(kind),
       .flags = 0,
       .status = static_cast<Status>(status),
@@ -329,7 +334,8 @@ bool WriteFrame(int file_descriptor, const Frame &frame, std::string *error) {
   }
   std::uint8_t bytes[kHeaderSize] = {};
   PutU32(bytes, kMagic);
-  PutU16(bytes + 4, kVersion);
+  PutU16(bytes + 4,
+         frame.header.version == 0 ? kVersionV1 : frame.header.version);
   PutU16(bytes + 6, static_cast<std::uint16_t>(frame.header.kind));
   PutU16(bytes + 8, frame.header.flags);
   PutU16(bytes + 10, static_cast<std::uint16_t>(frame.header.status));
@@ -474,8 +480,8 @@ const Record *Single(const std::vector<Record> &records, std::uint16_t tag,
 }
 
 bool EncodeCommand(std::uint64_t id, std::uint64_t provider_generation,
-                   const Command &command, std::vector<std::uint8_t> *payload,
-                   std::string *error) {
+                   const Command &command, std::uint16_t version,
+                   std::vector<std::uint8_t> *payload, std::string *error) {
   if (id == 0 || provider_generation == 0 ||
       command.kind < CommandKind::kGetSnapshot ||
       command.kind > CommandKind::kHangupCall) {
@@ -486,6 +492,10 @@ bool EncodeCommand(std::uint64_t id, std::uint64_t provider_generation,
   builder.Uint64(1, id);
   builder.Uint64(2, provider_generation);
   builder.Uint16(3, static_cast<std::uint16_t>(command.kind));
+  if (version >= kVersionV2) {
+    // v2 命令必须带 logical slot，宿主据此路由到对应 provider slot。
+    builder.Int32(8, command.slot_id);
+  }
   switch (command.kind) {
   case CommandKind::kSetRadioPower:
     if (command.radio_power != RadioPower::kOff &&
@@ -806,8 +816,13 @@ public:
     const std::uint64_t request_id = next_request_id_.fetch_add(1);
     std::vector<std::uint8_t> payload;
     std::string error;
-    if (!EncodeCommand(request_id, provider_generation, command, &payload,
-                       &error)) {
+    std::uint16_t version = kVersionV1;
+    {
+      std::lock_guard<std::mutex> lock(status_mutex_);
+      version = version_;
+    }
+    if (!EncodeCommand(request_id, provider_generation, command, version,
+                       &payload, &error)) {
       return CommandResult{.status = Status::kInvalidArgument,
                            .data_call = std::nullopt};
     }
@@ -980,7 +995,8 @@ private:
       return false;
     }
     Snapshot snapshot;
-    if (!DecodeSnapshot(frame.payload, &snapshot, error) ||
+    if (!DecodeSnapshot(frame.payload, frame.header.version, &snapshot,
+                        error) ||
         snapshot.generation != frame.header.provider_generation ||
         snapshot.sequence != frame.header.sequence) {
       if (error->empty())
@@ -1017,6 +1033,7 @@ private:
     const Frame response{
         .header =
             FrameHeader{
+                .version = frame.header.version,
                 .kind = FrameKind::kHelloResponse,
                 .session_id = frame.header.session_id,
                 .boot_generation = frame.header.boot_generation,
@@ -1031,17 +1048,23 @@ private:
         store->Reset();
       return false;
     }
-    if (unchanged)
+    if (unchanged) {
+      std::lock_guard<std::mutex> lock(status_mutex_);
+      version_ = frame.header.version;
       return true;
+    }
     {
       std::lock_guard<std::mutex> lock(status_mutex_);
       session_id_ = frame.header.session_id;
       boot_generation_ = frame.header.boot_generation;
       provider_generation_ = frame.header.provider_generation;
       sequence_ = frame.header.sequence;
+      version_ = frame.header.version;
       ready_ = true;
     }
-    CDH_RADIO_LOGI("Radio channel ready: session=%llu boot=%llu gen=%llu seq=%llu",
+    CDH_RADIO_LOGI("Radio channel ready: v%u session=%llu boot=%llu gen=%llu "
+                   "seq=%llu",
+                   static_cast<unsigned>(frame.header.version),
                    static_cast<unsigned long long>(frame.header.session_id),
                    static_cast<unsigned long long>(frame.header.boot_generation),
                    static_cast<unsigned long long>(frame.header.provider_generation),
@@ -1053,7 +1076,8 @@ private:
 
   bool HandleSnapshot(const Frame &frame, std::string *error) {
     Snapshot snapshot;
-    if (!DecodeSnapshot(frame.payload, &snapshot, error) ||
+    if (!DecodeSnapshot(frame.payload, frame.header.version, &snapshot,
+                        error) ||
         snapshot.generation != frame.header.provider_generation ||
         snapshot.sequence != frame.header.sequence) {
       if (error->empty())
@@ -1080,8 +1104,8 @@ private:
     std::uint64_t generation = 0;
     std::uint64_t sequence = 0;
     Delta delta;
-    if (!DecodeDeltaEvent(frame.payload, &generation, &sequence, &delta,
-                          error) ||
+    if (!DecodeDeltaEvent(frame.payload, frame.header.version, &generation,
+                          &sequence, &delta, error) ||
         generation != frame.header.provider_generation ||
         sequence != frame.header.sequence) {
       if (error->empty())
@@ -1143,8 +1167,8 @@ private:
     std::uint64_t generation = 0;
     std::uint64_t sequence = 0;
     IncomingSms sms;
-    if (!DecodeIncomingSmsEvent(frame.payload, &generation, &sequence, &sms,
-                                error) ||
+    if (!DecodeIncomingSmsEvent(frame.payload, frame.header.version, &generation,
+                                &sequence, &sms, error) ||
         generation != frame.header.provider_generation ||
         sequence != frame.header.sequence) {
       if (error->empty())
@@ -1214,13 +1238,18 @@ private:
   }
 
   bool SendFrame(const Frame &frame, std::string *error) {
+    Frame outbound = frame;
+    if (outbound.header.version == 0) {
+      std::lock_guard<std::mutex> lock(status_mutex_);
+      outbound.header.version = version_;
+    }
     std::lock_guard<std::mutex> lock(write_mutex_);
     const int descriptor = file_descriptor_.load();
     if (descriptor < 0) {
       *error = "Radio channel is closed";
       return false;
     }
-    return WriteFrame(descriptor, frame, error);
+    return WriteFrame(descriptor, outbound, error);
   }
 
   void SetStopped(const std::string &error) {
@@ -1284,6 +1313,7 @@ private:
   std::uint64_t provider_generation_ = 0;
   std::uint64_t sequence_ = 0;
   std::uint64_t guest_token_ = 0;
+  std::uint16_t version_ = kVersionV1;
 
   std::mutex write_mutex_;
   std::thread reader_thread_;

@@ -101,6 +101,10 @@ struct Modem {
 struct Sim {
   bool present = false;
   SimState state = SimState::kUnknown;
+  // embedded 表示该卡槽是内嵌 eUICC（eSIM）：ATR 需满足框架
+  // AnswerToReset.isEuiccSupported()，并携带 32 位 EID。
+  bool embedded = false;
+  std::string eid;
   Identity identity;
 };
 
@@ -161,7 +165,32 @@ struct Call {
 
 struct IncomingSms {
   std::uint64_t id = 0;
+  std::int32_t slot_id = 0;
   std::vector<std::uint8_t> pdu;
+};
+
+// CDRM v2 引入按 logical slot 组织的状态；v1 只有 slot 0。
+enum class SimTopology : std::uint8_t {
+  kUnknown = 0,
+  kSingle = 1,
+  kDsds = 2,
+};
+
+struct SubDefaults {
+  std::int32_t voice_slot_id = 0;
+  std::int32_t sms_slot_id = 0;
+  std::int32_t data_slot_id = 0;
+};
+
+struct SlotSnapshot {
+  std::int32_t physical_slot_id = 0;
+  std::int32_t logical_slot_id = 0;
+  Modem modem;
+  Sim sim;
+  Subscription subscription;
+  Network network;
+  std::vector<DataCall> data_calls;
+  std::vector<Call> calls;
 };
 
 struct Snapshot {
@@ -169,6 +198,15 @@ struct Snapshot {
   std::uint64_t generation = 0;
   std::uint64_t sequence = 0;
   std::uint64_t capabilities = 0;
+  // v2 拓扑与默认订阅槽；v1 为 kSingle / 全 0。
+  SimTopology topology = SimTopology::kUnknown;
+  SubDefaults defaults;
+  std::int32_t max_active_data = 0;
+  std::vector<SlotSnapshot> slots;
+  // 以下字段是某一 logical slot 的「单槽视图」：v1 快照直接填它们，v2 快照
+  // 在解码后由 slot 0 填充，StateStore::CurrentSlot() 则按请求槽重建。
+  std::int32_t physical_slot_id = 0;
+  std::int32_t logical_slot_id = 0;
   Modem modem;
   Sim sim;
   Subscription subscription;
@@ -178,6 +216,8 @@ struct Snapshot {
 };
 
 struct Delta {
+  bool has_slot_id = false;
+  std::int32_t slot_id = 0;
   std::optional<Modem> modem;
   std::optional<Sim> sim;
   std::optional<Subscription> subscription;
@@ -204,6 +244,8 @@ public:
   ApplyResult ApplyEventSequence(std::uint64_t generation,
                                  std::uint64_t sequence, std::string *error);
   std::optional<Snapshot> Current() const;
+  // CurrentSlot 返回指定 logical slot 的单槽视图；slot 不存在时返回空。
+  std::optional<Snapshot> CurrentSlot(std::int32_t logical_slot) const;
   std::uint64_t AddListener(Listener listener);
   void RemoveListener(std::uint64_t id);
   void NotifyCurrent();
@@ -220,13 +262,15 @@ private:
 };
 
 bool DecodeSnapshot(const std::vector<std::uint8_t> &payload,
-                    Snapshot *snapshot, std::string *error);
+                    std::uint16_t version, Snapshot *snapshot,
+                    std::string *error);
 bool DecodeDeltaEvent(const std::vector<std::uint8_t> &payload,
-                      std::uint64_t *generation, std::uint64_t *sequence,
-                      Delta *delta, std::string *error);
+                      std::uint16_t version, std::uint64_t *generation,
+                      std::uint64_t *sequence, Delta *delta, std::string *error);
 bool DecodeIncomingSmsEvent(const std::vector<std::uint8_t> &payload,
-                            std::uint64_t *generation, std::uint64_t *sequence,
-                            IncomingSms *sms, std::string *error);
+                            std::uint16_t version, std::uint64_t *generation,
+                            std::uint64_t *sequence, IncomingSms *sms,
+                            std::string *error);
 bool DecodeDataCallPayload(const std::vector<std::uint8_t> &payload,
                            DataCall *data_call, std::string *error);
 bool ValidateSnapshot(const Snapshot &snapshot, std::string *error);

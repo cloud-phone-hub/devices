@@ -74,6 +74,7 @@ sim::CardStatus ToCardStatus(const Snapshot &snapshot, bool card_power_up,
                              bool applications_enabled,
                              std::int32_t physical_slot_id) {
   const bool present = snapshot.sim.present && card_power_up;
+  const bool embedded = present && snapshot.sim.embedded;
   sim::CardStatus card{
       .cardState =
           present ? static_cast<std::int32_t>(sim::CardStatus::STATE_PRESENT)
@@ -83,9 +84,9 @@ sim::CardStatus ToCardStatus(const Snapshot &snapshot, bool card_power_up,
       .cdmaSubscriptionAppIndex = -1,
       .imsSubscriptionAppIndex = -1,
       .applications = {},
-      .atr = present ? "3B9F96801FC78031E073FE211B66D0017A0801000073" : "",
+      .atr = present ? (embedded ? kEmbeddedSimAtr : kPhysicalSimAtr) : "",
       .iccid = present ? snapshot.sim.identity.iccid : "",
-      .eid = "",
+      .eid = embedded ? snapshot.sim.eid : "",
       // slotMap.physicalSlotId 必须随槽位变化：gold 真机 phone-1（ABSENT）的
       // GET_SIM_STATUS 返回 physicalSlotIndex=1。若全部槽位都返回 0，框架
       // onGetIccCardStatusDone 会用 phone-1 的 ABSENT 状态覆盖 UiccSlot[0]，
@@ -120,8 +121,10 @@ public:
           return snapshot.has_value() ? snapshot->sim.identity.e164
                                       : std::string{};
         }()),
-        observer_(state_store, [this](const Snapshot &snapshot) {
-          NotifyStateChange(snapshot);
+        observer_(state_store, [this](const Snapshot &) {
+          const auto snapshot = SnapshotState();
+          if (snapshot.has_value())
+            NotifyStateChange(*snapshot);
         }) {}
 
   ~RadioSim() override = default;
@@ -215,7 +218,8 @@ public:
                                  ? aidl_radio::RadioError::NONE
                                  : aidl_radio::RadioError::RADIO_NOT_AVAILABLE),
         snapshot.has_value() ? ToCardStatus(*snapshot, card_power_up_.load(),
-                                            applications_enabled_.load(), slot())
+                                            applications_enabled_.load(),
+                                            snapshot->physical_slot_id)
                              : sim::CardStatus{});
   }
 

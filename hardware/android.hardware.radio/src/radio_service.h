@@ -22,6 +22,13 @@ namespace aidl_radio = ::aidl::android::hardware::radio;
 
 constexpr std::chrono::milliseconds kRadioRequestTimeout{2000};
 
+// ATR 取舍：pSIM 沿用既有 Moto 实测串；eUICC 槽必须满足框架
+// AnswerToReset.isEuiccSupported()（存在 TD 低半字节 0x0F 的接口字节，其后
+// 一组 TB 同时置 0x80|0x02），3B 80 2F 82 16 即按该规则构造（TCK=0x16）。
+inline constexpr char kPhysicalSimAtr[] =
+    "3B9F96801FC78031E073FE211B66D0017A0801000073";
+inline constexpr char kEmbeddedSimAtr[] = "3B802F8216";
+
 // 逻辑 modem/卡槽数：gold 真机是 dsds（gsm.sim.state=LOADED,ABSENT、两槽各自
 // IRadioModem/slotN），框架据此建两条 Phone 并把 gsm.version.baseband 拼成
 // "槽1版本,槽2版本"。本 HAL 的宿主快照只有一张卡，槽 1 按未插卡上报（见
@@ -98,24 +105,17 @@ public:
 protected:
   std::int32_t slot() const { return slot_; }
 
-  // 槽位视图：gold 真机是 dsds 双槽，slot2 未插卡（gsm.sim.state=LOADED,ABSENT）。
-  // 宿主快照只描述一张卡，故槽 1 一律按「无卡/未注册」上报：SIM 置 ABSENT、清空
-  // 运营商/注册/数据/通话，仅保留 modem（含基带版本）——与真机两槽 modem 都在、
-  // gsm.version.baseband 两槽同值一致。
+  // 槽位视图：CDRM v2 快照按 logical slot 组织，CurrentSlot 返回该槽的单槽视图；
+  // v1 快照只有 slot 0，其余槽按「无卡、modem 在线」合成。
   std::optional<Snapshot> SnapshotState() const {
-    auto snapshot = state_store_.Current();
-    if (snapshot.has_value() && slot_ != 0) {
-      snapshot->sim = Sim{};
-      snapshot->sim.state = SimState::kAbsent;
-      snapshot->subscription = Subscription{};
-      snapshot->network = Network{};
-      snapshot->data_calls.clear();
-      snapshot->calls.clear();
-    }
-    return snapshot;
+    return state_store_.CurrentSlot(slot_);
   }
 
+  // 完整状态（含全部 logical slot），供 RadioConfig 上报卡槽拓扑。
+  std::optional<Snapshot> FullState() const { return state_store_.Current(); }
+
   CommandResult Execute(Command command) {
+    command.slot_id = slot_;
     return channel_.Request(command, kRadioRequestTimeout);
   }
 
@@ -167,11 +167,18 @@ public:
   using Callback = std::function<void(const IncomingSms &)>;
 
   IncomingSmsObserver(Channel &channel, Callback callback)
+      : IncomingSmsObserver(channel, -1, std::move(callback)) {}
+
+  // slot >= 0 时只回调属于该 logical slot 的入站短信（v2 才有 slot 路由，
+  // v1 全部视作 slot 0）。
+  IncomingSmsObserver(Channel &channel, std::int32_t slot, Callback callback)
       : channel_(channel), guard_(std::make_shared<Guard>()) {
     guard_->callback = std::move(callback);
     const std::shared_ptr<Guard> guard = guard_;
     listener_id_ =
-        channel_.AddIncomingSmsListener([guard](const IncomingSms &sms) {
+        channel_.AddIncomingSmsListener([guard, slot](const IncomingSms &sms) {
+          if (slot >= 0 && sms.slot_id != slot)
+            return;
           std::lock_guard<std::mutex> lock(guard->mutex);
           if (guard->active)
             guard->callback(sms);

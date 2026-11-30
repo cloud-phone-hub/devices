@@ -266,15 +266,18 @@ class RadioModem final : public modem::BnRadioModem, private RadioServiceState {
 public:
   RadioModem(Channel &channel, StateStore &state_store, std::int32_t slot)
       : RadioServiceState(channel, state_store, slot),
-        observer_(state_store, [this](const Snapshot &snapshot) {
+        observer_(state_store, [this](const Snapshot &) {
+          const auto snapshot = SnapshotState();
+          if (!snapshot.has_value())
+            return;
           const auto indication = callbacks_.IndicationCallback();
           if (indication == nullptr)
             return;
           const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
           indication->radioStateChanged(type,
-                                        ToRadioState(snapshot.modem.power));
+                                        ToRadioState(snapshot->modem.power));
 #if !defined(CDH_ANDROID_VERSION) || CDH_ANDROID_VERSION >= 15
-          const auto identity = DeviceIdentityFromSnapshot(snapshot, this->slot());
+          const auto identity = DeviceIdentityFromSnapshot(*snapshot, this->slot());
           if (identity.has_value())
             indication->onImeiMappingChanged(type, identity->imei_info);
 #endif

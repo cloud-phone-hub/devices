@@ -234,6 +234,31 @@ const Record *ReadObject(const std::vector<Record> &records, std::uint16_t tag,
   return FindSingle(records, tag, kTypeObject, required, error);
 }
 
+bool ReadOptionalBool(const std::vector<Record> &records, std::uint16_t tag,
+                      bool *value, std::string *error) {
+  const Record *record = FindSingle(records, tag, kTypeBool, false, error);
+  if (record == nullptr)
+    return error == nullptr || error->empty();
+  if (record->value.size != 1 || record->value.data[0] > 1) {
+    return Fail(error, "invalid optional TLV boolean");
+  }
+  *value = record->value.data[0] == 1;
+  return true;
+}
+
+bool ReadOptionalString(const std::vector<Record> &records, std::uint16_t tag,
+                        std::string *value, std::string *error) {
+  const Record *record = FindSingle(records, tag, kTypeString, false, error);
+  if (record == nullptr)
+    return error == nullptr || error->empty();
+  if (!ValidUtf8(record->value)) {
+    return Fail(error, "invalid optional UTF-8 TLV string");
+  }
+  value->assign(reinterpret_cast<const char *>(record->value.data),
+                record->value.size);
+  return true;
+}
+
 bool DecodeModem(View payload, Modem *modem, std::string *error) {
   std::vector<Record> records;
   std::uint8_t power = 0;
@@ -275,7 +300,115 @@ bool DecodeSim(View payload, Sim *sim, std::string *error) {
     return false;
   }
   sim->state = static_cast<SimState>(state);
+  // 4=eUICC 标记、5=EID：v1 编码器不发送，按可选处理。
+  sim->embedded = false;
+  sim->eid.clear();
+  if (!ReadOptionalBool(records, 4, &sim->embedded, error) ||
+      !ReadOptionalString(records, 5, &sim->eid, error)) {
+    return false;
+  }
+  if (sim->embedded && sim->eid.empty()) {
+    return Fail(error, "eUICC SIM is missing its EID");
+  }
   return true;
+}
+
+bool DecodeSubscription(View payload, Subscription *subscription,
+                        std::string *error);
+bool DecodeNetwork(View payload, Network *network, std::string *error);
+bool DecodeDataCall(View payload, DataCall *data_call, std::string *error);
+bool DecodeCall(View payload, Call *call, std::string *error);
+
+bool DecodeSlotSnapshot(View payload, SlotSnapshot *slot, std::string *error) {
+  std::vector<Record> records;
+  if (!ParseRecords(payload, &records, error)) {
+    return false;
+  }
+  const Record *modem = ReadObject(records, 3, true, error);
+  const Record *sim = ReadObject(records, 4, true, error);
+  const Record *subscription = ReadObject(records, 5, true, error);
+  const Record *network = ReadObject(records, 6, true, error);
+  if (modem == nullptr || sim == nullptr || subscription == nullptr ||
+      network == nullptr ||
+      !ReadInt32(records, 1, &slot->physical_slot_id, error) ||
+      !ReadInt32(records, 2, &slot->logical_slot_id, error) ||
+      !DecodeModem(modem->value, &slot->modem, error) ||
+      !DecodeSim(sim->value, &slot->sim, error) ||
+      !DecodeSubscription(subscription->value, &slot->subscription, error) ||
+      !DecodeNetwork(network->value, &slot->network, error)) {
+    return false;
+  }
+  slot->data_calls.clear();
+  slot->calls.clear();
+  for (const Record &record : records) {
+    if (record.tag == 7) {
+      if (record.type != kTypeObject) {
+        return Fail(error, "invalid slot data call type");
+      }
+      DataCall value;
+      if (!DecodeDataCall(record.value, &value, error))
+        return false;
+      slot->data_calls.push_back(std::move(value));
+    } else if (record.tag == 8) {
+      if (record.type != kTypeObject) {
+        return Fail(error, "invalid slot call type");
+      }
+      Call value;
+      if (!DecodeCall(record.value, &value, error))
+        return false;
+      slot->calls.push_back(std::move(value));
+    }
+  }
+  return true;
+}
+
+bool DecodeSubDefaults(View payload, SubDefaults *defaults, std::string *error) {
+  std::vector<Record> records;
+  return ParseRecords(payload, &records, error) &&
+         ReadInt32(records, 1, &defaults->voice_slot_id, error) &&
+         ReadInt32(records, 2, &defaults->sms_slot_id, error) &&
+         ReadInt32(records, 3, &defaults->data_slot_id, error);
+}
+
+// LegacyFromSlot 把某个 logical slot 的字段写入单槽视图字段，供既有 Radio
+// 服务（只读取 Snapshot::sim/network/... ）以及 ValidateSnapshot 使用。
+void LegacyFromSlot(const SlotSnapshot &slot, Snapshot *snapshot) {
+  snapshot->physical_slot_id = slot.physical_slot_id;
+  snapshot->logical_slot_id = slot.logical_slot_id;
+  snapshot->modem = slot.modem;
+  snapshot->sim = slot.sim;
+  snapshot->subscription = slot.subscription;
+  snapshot->network = slot.network;
+  snapshot->data_calls = slot.data_calls;
+  snapshot->calls = slot.calls;
+}
+
+SlotSnapshot SlotFromLegacy(const Snapshot &snapshot) {
+  SlotSnapshot slot;
+  slot.physical_slot_id = snapshot.physical_slot_id;
+  slot.logical_slot_id = snapshot.logical_slot_id;
+  slot.modem = snapshot.modem;
+  slot.sim = snapshot.sim;
+  slot.subscription = snapshot.subscription;
+  slot.network = snapshot.network;
+  slot.data_calls = snapshot.data_calls;
+  slot.calls = snapshot.calls;
+  return slot;
+}
+
+void ApplyDeltaToSlot(const Delta &delta, SlotSnapshot *slot) {
+  if (delta.modem.has_value())
+    slot->modem = *delta.modem;
+  if (delta.sim.has_value())
+    slot->sim = *delta.sim;
+  if (delta.subscription.has_value())
+    slot->subscription = *delta.subscription;
+  if (delta.network.has_value())
+    slot->network = *delta.network;
+  if (delta.data_calls.has_value())
+    slot->data_calls = *delta.data_calls;
+  if (delta.calls.has_value())
+    slot->calls = *delta.calls;
 }
 
 bool DecodeSubscription(View payload, Subscription *subscription,
@@ -438,14 +571,26 @@ bool DecodeCallList(View payload, std::vector<Call> *calls,
   return true;
 }
 
-bool DecodeDelta(View payload, Delta *delta, std::string *error) {
+bool DecodeDelta(View payload, std::uint16_t version, Delta *delta,
+                 std::string *error) {
   std::vector<Record> records;
   if (!ParseRecords(payload, &records, error)) {
     return false;
   }
-  bool changed = false;
+  if (version == 2) {
+    const Record *slot = FindSingle(records, 7, kTypeInt32, true, error);
+    if (slot == nullptr) {
+      return false;
+    }
+    if (slot->value.size != 4) {
+      return Fail(error, "invalid delta slot id");
+    }
+    delta->has_slot_id = true;
+    delta->slot_id = static_cast<std::int32_t>(ReadU32(slot->value.data));
+  }
+  bool changed = delta->has_slot_id;
   for (std::uint16_t tag = 1; tag <= 6; ++tag) {
-    const Record *record = ReadObject(records, tag, false, error);
+    const Record *record = FindSingle(records, tag, kTypeObject, false, error);
     if (record == nullptr) {
       if (error != nullptr && !error->empty()) {
         return false;
@@ -651,12 +796,16 @@ bool ValidateSnapshot(const Snapshot &snapshot, std::string *error) {
 }
 
 bool DecodeSnapshot(const std::vector<std::uint8_t> &payload,
-                    Snapshot *snapshot, std::string *error) {
+                    std::uint16_t version, Snapshot *snapshot,
+                    std::string *error) {
   if (snapshot == nullptr) {
     return Fail(error, "snapshot output is null");
   }
   if (error != nullptr)
     error->clear();
+  if (version != 1 && version != 2) {
+    return Fail(error, "unsupported snapshot wire version");
+  }
   std::vector<Record> records;
   View view{payload.data(), payload.size()};
   std::uint8_t provider = 0;
@@ -668,6 +817,43 @@ bool DecodeSnapshot(const std::vector<std::uint8_t> &payload,
     return false;
   }
   snapshot->provider = static_cast<ProviderKind>(provider);
+  snapshot->slots.clear();
+  snapshot->topology = SimTopology::kSingle;
+  snapshot->defaults = SubDefaults{};
+  snapshot->max_active_data = 1;
+  if (version == 2) {
+    std::uint8_t topology = 1;
+    std::uint8_t max_active_data = 1;
+    const Record *defaults = ReadObject(records, 12, false, error);
+    if (!ReadUint8(records, 11, &topology, error) ||
+        !ReadUint8(records, 13, &max_active_data, error)) {
+      return false;
+    }
+    snapshot->max_active_data = static_cast<std::int32_t>(max_active_data);
+    snapshot->topology = static_cast<SimTopology>(topology);
+    if (defaults == nullptr ||
+        !DecodeSubDefaults(defaults->value, &snapshot->defaults, error)) {
+      if (error != nullptr && error->empty())
+        *error = "snapshot is missing subscription defaults";
+      return false;
+    }
+    for (const Record &record : records) {
+      if (record.tag != 14)
+        continue;
+      if (record.type != kTypeObject) {
+        return Fail(error, "invalid snapshot slot type");
+      }
+      SlotSnapshot slot;
+      if (!DecodeSlotSnapshot(record.value, &slot, error))
+        return false;
+      snapshot->slots.push_back(std::move(slot));
+    }
+    if (snapshot->slots.empty()) {
+      return Fail(error, "snapshot carries no logical slot");
+    }
+    LegacyFromSlot(snapshot->slots.front(), snapshot);
+    return ValidateSnapshot(*snapshot, error);
+  }
   const Record *modem = ReadObject(records, 5, true, error);
   const Record *sim = ReadObject(records, 6, true, error);
   const Record *subscription = ReadObject(records, 7, true, error);
@@ -681,6 +867,8 @@ bool DecodeSnapshot(const std::vector<std::uint8_t> &payload,
       !DecodeNetwork(network->value, &snapshot->network, error)) {
     return false;
   }
+  snapshot->physical_slot_id = 0;
+  snapshot->logical_slot_id = 0;
   snapshot->data_calls.clear();
   snapshot->calls.clear();
   for (const Record &record : records) {
@@ -702,12 +890,16 @@ bool DecodeSnapshot(const std::vector<std::uint8_t> &payload,
       snapshot->calls.push_back(std::move(value));
     }
   }
-  return ValidateSnapshot(*snapshot, error);
+  if (!ValidateSnapshot(*snapshot, error))
+    return false;
+  snapshot->slots.push_back(SlotFromLegacy(*snapshot));
+  return true;
 }
 
 bool DecodeDeltaEvent(const std::vector<std::uint8_t> &payload,
-                      std::uint64_t *generation, std::uint64_t *sequence,
-                      Delta *delta, std::string *error) {
+                      std::uint16_t version, std::uint64_t *generation,
+                      std::uint64_t *sequence, Delta *delta,
+                      std::string *error) {
   if (generation == nullptr || sequence == nullptr || delta == nullptr) {
     return Fail(error, "delta event output is null");
   }
@@ -727,12 +919,13 @@ bool DecodeDeltaEvent(const std::vector<std::uint8_t> &payload,
     }
   }
   const Record *value = ReadObject(records, 5, true, error);
-  return value != nullptr && DecodeDelta(value->value, delta, error);
+  return value != nullptr && DecodeDelta(value->value, version, delta, error);
 }
 
 bool DecodeIncomingSmsEvent(const std::vector<std::uint8_t> &payload,
-                            std::uint64_t *generation, std::uint64_t *sequence,
-                            IncomingSms *sms, std::string *error) {
+                            std::uint16_t version, std::uint64_t *generation,
+                            std::uint64_t *sequence, IncomingSms *sms,
+                            std::string *error) {
   if (generation == nullptr || sequence == nullptr || sms == nullptr)
     return Fail(error, "incoming SMS event output is null");
   if (error != nullptr)
@@ -757,6 +950,17 @@ bool DecodeIncomingSmsEvent(const std::vector<std::uint8_t> &payload,
       !ReadUint64(incoming, 1, &sms->id, error) ||
       !ReadBytes(incoming, 2, &sms->pdu, error)) {
     return false;
+  }
+  sms->slot_id = 0;
+  if (version == 2) {
+    const Record *slot = FindSingle(incoming, 3, kTypeInt32, true, error);
+    if (slot == nullptr) {
+      return false;
+    }
+    if (slot->value.size != 4) {
+      return Fail(error, "invalid incoming SMS slot id");
+    }
+    sms->slot_id = static_cast<std::int32_t>(ReadU32(slot->value.data));
   }
   return sms->id != 0 && !sms->pdu.empty() && sms->pdu.size() <= 65535
              ? true
@@ -819,19 +1023,39 @@ ApplyResult StateStore::ApplyDelta(std::uint64_t generation,
     }
     updated = *current_;
     updated.sequence = sequence;
-    if (delta.modem.has_value())
-      updated.modem = *delta.modem;
-    if (delta.sim.has_value())
-      updated.sim = *delta.sim;
-    if (delta.subscription.has_value()) {
-      updated.subscription = *delta.subscription;
+    if (delta.has_slot_id) {
+      bool found = false;
+      for (SlotSnapshot &slot : updated.slots) {
+        if (slot.logical_slot_id == delta.slot_id) {
+          ApplyDeltaToSlot(delta, &slot);
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        return ApplyResult::kInvalid;
+      }
+      if (!updated.slots.empty()) {
+        LegacyFromSlot(updated.slots.front(), &updated);
+      }
+    } else {
+      if (delta.modem.has_value())
+        updated.modem = *delta.modem;
+      if (delta.sim.has_value())
+        updated.sim = *delta.sim;
+      if (delta.subscription.has_value()) {
+        updated.subscription = *delta.subscription;
+      }
+      if (delta.network.has_value())
+        updated.network = *delta.network;
+      if (delta.data_calls.has_value())
+        updated.data_calls = *delta.data_calls;
+      if (delta.calls.has_value())
+        updated.calls = *delta.calls;
+      if (!updated.slots.empty()) {
+        updated.slots.front() = SlotFromLegacy(updated);
+      }
     }
-    if (delta.network.has_value())
-      updated.network = *delta.network;
-    if (delta.data_calls.has_value())
-      updated.data_calls = *delta.data_calls;
-    if (delta.calls.has_value())
-      updated.calls = *delta.calls;
     if (!ValidateSnapshot(updated, error)) {
       return ApplyResult::kInvalid;
     }
@@ -867,6 +1091,38 @@ ApplyResult StateStore::ApplyEventSequence(std::uint64_t generation,
 std::optional<Snapshot> StateStore::Current() const {
   std::lock_guard<std::mutex> lock(mutex_);
   return current_;
+}
+
+std::optional<Snapshot> StateStore::CurrentSlot(
+    std::int32_t logical_slot) const {
+  std::lock_guard<std::mutex> lock(mutex_);
+  if (!current_.has_value())
+    return std::nullopt;
+  Snapshot view = *current_;
+  view.slots.clear();
+  const std::vector<SlotSnapshot> &slots = current_->slots;
+  if (slots.empty()) {
+    // v1 兼容：只有单槽视图字段，logical slot 0 直接可用。
+    return logical_slot == 0 ? std::optional<Snapshot>(std::move(view))
+                             : std::nullopt;
+  }
+  for (const SlotSnapshot &slot : slots) {
+    if (slot.logical_slot_id == logical_slot) {
+      LegacyFromSlot(slot, &view);
+      return view;
+    }
+  }
+  if (slots.size() == 1) {
+    // 单槽 provider 的其余逻辑槽按「无卡、modem 在线」上报，保持既有真机行为。
+    SlotSnapshot absent;
+    absent.physical_slot_id = logical_slot;
+    absent.logical_slot_id = logical_slot;
+    absent.modem = slots.front().modem;
+    absent.sim.state = SimState::kAbsent;
+    LegacyFromSlot(absent, &view);
+    return view;
+  }
+  return std::nullopt;
 }
 
 std::uint64_t StateStore::AddListener(Listener listener) {

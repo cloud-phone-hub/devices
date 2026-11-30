@@ -58,6 +58,7 @@ struct CallRequest {
 
 struct Command {
   CommandKind kind = CommandKind::kGetSnapshot;
+  std::int32_t slot_id = 0;
   RadioPower radio_power = RadioPower::kUnavailable;
   DataCallRequest data_call;
   SmsRequest sms;

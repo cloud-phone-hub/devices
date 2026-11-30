@@ -433,12 +433,14 @@ class RadioData final : public data::BnRadioData, private RadioServiceState {
 public:
   RadioData(Channel &channel, StateStore &state_store, std::int32_t slot)
       : RadioServiceState(channel, state_store, slot),
-        observer_(state_store, [this](const Snapshot &snapshot) {
+        observer_(state_store, [this](const Snapshot &) {
           const auto indication = callbacks_.IndicationCallback();
           if (indication != nullptr) {
+            const auto snapshot = SnapshotState();
             indication->dataCallListChanged(
                 aidl_radio::RadioIndicationType::UNSOLICITED,
-                ToDataCalls(snapshot));
+                snapshot.has_value() ? ToDataCalls(*snapshot)
+                                     : std::vector<data::SetupDataCallResult>{});
           }
         }) {}
 

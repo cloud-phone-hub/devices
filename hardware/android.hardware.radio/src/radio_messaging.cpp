@@ -81,7 +81,7 @@ class RadioMessaging final : public messaging::BnRadioMessaging,
 public:
   RadioMessaging(Channel &channel, StateStore &state_store, std::int32_t slot)
       : RadioServiceState(channel, state_store, slot),
-        sms_observer_(channel, [this](const IncomingSms &sms) {
+        sms_observer_(channel, slot, [this](const IncomingSms &sms) {
           const auto indication = callbacks_.IndicationCallback();
           if (indication != nullptr) {
             indication->newSms(aidl_radio::RadioIndicationType::UNSOLICITED,

@@ -28,19 +28,41 @@ namespace config = ::aidl::android::hardware::radio::config;
 
 std::vector<config::SimSlotStatus>
 ToSimSlotStatus(const std::optional<Snapshot> &snapshot) {
-  // 两个逻辑槽：槽 0 用宿主快照，槽 1 未插卡（gold 真机 gsm.sim.state=LOADED,ABSENT）。
-  // 真机对齐：gold 的 UNSOL_SIM_SLOT_STATUS_CHANGED 两槽都是
-  //   slot0 {CARDSTATE_PRESENT, iccid, logicalSlotIndex=0, portActive=true}
-  //   slot1 {CARDSTATE_ABSENT,  iccid=,  logicalSlotIndex=1, portActive=true}
-  // portActive=true 表示物理卡位在机（与是否插卡无关）。若置 false，框架
-  // onGetSlotStatusDone 不填 mPhoneIdToSlotId（初始 -1），phone1 无槽映射，
+  // 槽位状态按 v2 slots 上报：每槽独立 cardState/atr/eid/iccId。
+  // 真机对齐：portActive=true 表示物理卡位在机（与是否插卡无关）；若置 false，
+  // 框架 onGetSlotStatusDone 不填 mPhoneIdToSlotId，phone1 无槽映射，
   // MTK SMSVC checkAllIccIdReady 永远等不齐 → 订阅永不创建。
   std::vector<config::SimSlotStatus> slots;
+  const std::vector<SlotSnapshot> &entries =
+      snapshot.has_value() ? snapshot->slots
+                           : std::vector<SlotSnapshot>{};
+  if (!entries.empty()) {
+    slots.reserve(entries.size());
+    for (const SlotSnapshot &entry : entries) {
+      const bool present = entry.sim.present;
+      const bool embedded = present && entry.sim.embedded;
+      slots.push_back(config::SimSlotStatus{
+          .cardState = static_cast<int8_t>(present ? 1 : 0),
+          .atr = present ? (embedded ? kEmbeddedSimAtr : kPhysicalSimAtr) : "",
+          .eid = embedded ? entry.sim.eid : "",
+          .portInfo = {config::SimPortInfo{
+              .iccId = present ? entry.sim.identity.iccid : "",
+              .logicalSlotId = entry.logical_slot_id,
+              .portActive = true,
+          }},
+#if !defined(CDH_ANDROID_VERSION) || CDH_ANDROID_VERSION >= 14
+          .supportedMepMode = config::MultipleEnabledProfilesMode::NONE,
+#endif
+      });
+    }
+    return slots;
+  }
+  // v1 兼容：只有 slot 0 有数据，其余逻辑槽按未插卡上报。
   slots.reserve(kLogicalModemCount);
   const bool present = snapshot.has_value() && snapshot->sim.present;
   slots.push_back(config::SimSlotStatus{
       .cardState = static_cast<int8_t>(present ? 1 : 0),
-      .atr = present ? "3B9F96801FC78031E073FE211B66D0017A0801000073" : "",
+      .atr = present ? kPhysicalSimAtr : "",
       .eid = "",
       .portInfo = {config::SimPortInfo{
           .iccId = snapshot.has_value() ? snapshot->sim.identity.iccid : "",
@@ -126,7 +148,7 @@ public:
     const auto response = callbacks_.ResponseCallback();
     if (response == nullptr)
       return MissingResponseFunctions();
-    const auto snapshot = SnapshotState();
+    const auto snapshot = FullState();
     return response->getSimSlotsStatusResponse(
         ResponseInfo(serial, snapshot.has_value()
                                  ? aidl_radio::RadioError::NONE
@@ -162,7 +184,7 @@ public:
       return ::ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
     }
     callbacks_.Set(response, indication);
-    const auto snapshot = SnapshotState();
+    const auto snapshot = FullState();
     if (snapshot.has_value()) {
       auto status = indication->simSlotsStatusChanged(
           aidl_radio::RadioIndicationType::UNSOLICITED,
