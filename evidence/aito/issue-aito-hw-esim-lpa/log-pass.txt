@@ -1,0 +1,44 @@
+# 改后（2026-11-30 15:3x，实例 1 重建 data 后）
+# 1) 属性进 vendor 镜像
+
+$ adb -s 127.0.0.1:5911 shell "getprop ro.vendor.hw.esim; getprop gsm.sim.state"
+true
+READY,READY
+
+# 2) LPA 以官方 /product 特权应用身份被安装，EuiccService 注册成功
+
+$ adb shell pm path com.google.android.euicc
+package:/product/priv-app/EuiccGoogle/EuiccGoogle.apk
+
+$ adb shell pm query-services -a android.service.euicc.EuiccService --brief
+1 services found:
+  Service #0:
+    priority=100 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+    com.google.android.euicc/com.android.euicc.service.EuiccServiceImpl
+
+# 3) 特性为 true，EuiccController 已初始化
+
+$ adb shell pm has-feature android.hardware.telephony.euicc
+true
+
+$ adb shell dumpsys isub | grep -i "Euicc enabled"
+Euicc enabled=true
+
+# 4) 框架/LPA 已把槽 1 当内嵌 eUICC 使用（LPA 主动取 EID）
+
+$ adb shell logcat -d | grep EuiccGoogle
+I EuiccGoogle: [78] EuiccServiceImpl.onGetEid: slotId = 1, isRemovable = false
+I EuiccGoogle: [78] EuiccServiceImpl.getEidFromSlotId: getEidFromSlotId: slotId = 1.
+D EuiccConnector: processMsg: ConnectedState
+
+# 5) 双卡订阅仍在（重建 data 后 sim-config 已还原 protocolVersion=2）
+
+$ adb shell dumpsys isub | grep -c "SubscriptionInfoInternal:"
+4            # NUM_SLOTS=2 时 dump 两遍，实际 2 条：中国联通(46001) / 中国移动(46000)
+
+# 6) 继续往下的阻塞点：LPA 走 APDU 读 ISD-R 失败（HAL 尚未实现逻辑通道）
+
+$ adb shell logcat -d | grep EuiccOtaException
+E EuiccGoogle: com.android.euicc.telephony.EuiccOtaException: Error reading Euicc version number.
+$ adb shell dumpsys isub | grep "Embedded subscriptions"
+Embedded subscriptions: []
