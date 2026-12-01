@@ -1,0 +1,344 @@
+{
+  "cpufreq": {
+    "available-governors": [
+      "sched_pixel",
+      "schedutil",
+      "performance",
+      "powersave",
+      "userspace"
+    ],
+    "bogo-mips": "38.40",
+    "driver": "google-cpufreq",
+    "governor": "sched_pixel",
+    "package-per-cluster": false,
+    "policies": [
+      {
+        "available-frequencies": [
+          2284000,
+          2208000,
+          2073000,
+          1939000,
+          1800000,
+          1632000,
+          1500000,
+          1267200,
+          1036000,
+          883000,
+          729000,
+          512000,
+          300000
+        ],
+        "capacity": 240,
+        "cpus": [
+          0,
+          1
+        ],
+        "cur-freq": 883000,
+        "implementer": "0x41",
+        "max-freq": 2284000,
+        "midr": "0x00000000411fd080",
+        "min-freq": 300000,
+        "part": "0xd80",
+        "policy": 0,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 1
+      },
+      {
+        "available-frequencies": [
+          3052000,
+          2937000,
+          2592000,
+          2457000,
+          2246000,
+          2073000,
+          1920000,
+          1785600,
+          1632000,
+          1459000,
+          1363000,
+          1267200,
+          1152000,
+          1036000,
+          883000,
+          729600
+        ],
+        "capacity": 860,
+        "cpus": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "cur-freq": 1267200,
+        "implementer": "0x41",
+        "max-freq": 3052000,
+        "midr": "0x00000000410fd870",
+        "min-freq": 729600,
+        "part": "0xd87",
+        "policy": 2,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 0
+      },
+      {
+        "available-frequencies": [
+          3782000,
+          3600000,
+          3168000,
+          2937000,
+          2592000,
+          2400000,
+          2188000,
+          1939000,
+          1785000,
+          1593000,
+          1401000,
+          1190000,
+          1075200
+        ],
+        "capacity": 1024,
+        "cpus": [
+          7
+        ],
+        "cur-freq": 1593000,
+        "implementer": "0x41",
+        "max-freq": 3782000,
+        "midr": "0x00000000410fd821",
+        "min-freq": 1075200,
+        "part": "0xd82",
+        "policy": 7,
+        "revidr": "0x0000000000000000",
+        "revision": 1,
+        "variant": 0
+      }
+    ],
+    "scaling-readable": true,
+    "transition-latency": 1000
+  },
+  "display": {
+    "refresh-rates": [
+      24,
+      30,
+      60,
+      90,
+      120
+    ]
+  },
+  "external": [
+    "cdh_redirect",
+    "device_info",
+    "input_identity",
+    "kernelsu",
+    "virtio_media"
+  ],
+  "input": {
+    "keyboard": {
+      "bus": 25,
+      "name": "gpio-keys",
+      "product": 1,
+      "vendor": 1,
+      "version": 1
+    },
+    "tablet": false,
+    "touch": {
+      "abs-to-mt": true,
+      "abs-x-max": 21504,
+      "abs-xy": true,
+      "abs-y-max": 47872,
+      "bus": 1,
+      "mt-pressure": true,
+      "mt-slots": 10,
+      "name": "fts_ts",
+      "product": 5740,
+      "touch-keys": [
+        116,
+        143,
+        354
+      ],
+      "vendor": 1155,
+      "version": 256
+    }
+  },
+  "input_identity": {
+    "aligns": [
+      {
+        "keys": [
+          "KEY_VOLUMEDOWN"
+        ],
+        "name": "gpio-keys"
+      }
+    ],
+    "devices": [
+      {
+        "abs": [
+          {
+            "axis": "ABS_Z",
+            "flat": 0,
+            "fuzz": 0,
+            "max": 255,
+            "min": 0
+          }
+        ],
+        "bus": 6,
+        "keys": [
+          "KEY_UP",
+          "KEY_LEFT",
+          "KEY_RIGHT",
+          "KEY_DOWN"
+        ],
+        "name": "uinput-fpc",
+        "product": 2184,
+        "vendor": 1638,
+        "version": 0
+      },
+      {
+        "keys": [
+          "KEY_POWER",
+          "KEY_WAKEUP"
+        ],
+        "msc": [
+          "MSC_SCAN"
+        ],
+        "name": "fpc_irq@fingerprint"
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_PLAYPAUSE",
+          "BTN_1",
+          "BTN_2",
+          "KEY_VOICECOMMAND"
+        ],
+        "name": "Headset Jack",
+        "phys": "ALSA",
+        "switches": [
+          "SW_HEADPHONE_INSERT",
+          "SW_MICROPHONE_INSERT",
+          "SW_LINEOUT_INSERT",
+          "SW_JACK_PHYSICAL_INSERT"
+        ]
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_VOLUMEUP",
+          "KEY_POWER"
+        ],
+        "name": "gpio-keys",
+        "product": 1,
+        "vendor": 1,
+        "version": 1
+      }
+    ],
+    "goodix_fp": true,
+    "touch_major": true
+  },
+  "redirect": [
+    {
+      "from": "/vendor/etc",
+      "to": "/mnt/vendorpatch/vendor/etc",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/bin",
+      "to": "/mnt/vendorpatch/vendor/bin",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib",
+      "to": "/mnt/vendorpatch/vendor/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib64",
+      "to": "/mnt/vendorpatch/vendor/lib64",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/build.prop",
+      "to": "/mnt/vendorpatch/vendor/build.prop",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/ueventd.rc",
+      "to": "/mnt/vendorpatch/vendor/ueventd.rc",
+      "type": "file"
+    },
+    {
+      "from": "/vendor_dlkm/lib",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/odm",
+      "to": "/odm",
+      "type": "file"
+    },
+    {
+      "from": "/odm",
+      "to": "/mnt/vendorpatch/odm",
+      "type": "dir"
+    },
+    {
+      "from": "/system/lib/modules",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib/modules",
+      "type": "dir"
+    },
+    {
+      "from": "/system/bin/update_verifier",
+      "to": "/mnt/vendorpatch/system/bin/update_verifier",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib64/libunwindstack.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/libui.so",
+      "type": "maps"
+    },
+    {
+      "from": "/vendor/lib64/liblzma.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/android.hardware.graphics.allocator@4.0.so",
+      "type": "maps"
+    }
+  ],
+  "thermal": {
+    "zones": [
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-PREDICTION-MODEL"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-SPEAKER-SUB-0"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-SPEAKER-SUB-1"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-SPEAKER"
+      },
+      {
+        "base-temp-mc": 29500,
+        "jitter-mc": 180,
+        "type": "VIRTUAL-BTS-WINDOW-PARTIAL"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-USB-UI"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "cellular-emergency"
+      }
+    ]
+  }
+}

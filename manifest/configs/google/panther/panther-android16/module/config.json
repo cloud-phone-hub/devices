@@ -1,0 +1,435 @@
+{
+  "cpufreq": {
+    "available-governors": [
+      "sched_pixel",
+      "schedutil",
+      "performance",
+      "powersave",
+      "userspace"
+    ],
+    "bogo-mips": "38.40",
+    "driver": "cpufreq-dt",
+    "governor": "sched_pixel",
+    "package-per-cluster": false,
+    "policies": [
+      {
+        "available-frequencies": [
+          1803000,
+          1745000,
+          1663000,
+          1598000,
+          1491000,
+          1401000,
+          1328000,
+          1277000,
+          1197000,
+          1106000,
+          1024000,
+          930000,
+          848000,
+          762000,
+          664000,
+          533000,
+          421000,
+          300000
+        ],
+        "capacity": 190,
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cur-freq": 664000,
+        "implementer": "0x41",
+        "max-freq": 1803000,
+        "midr": "0x00000000412fd050",
+        "min-freq": 300000,
+        "part": "0xd05",
+        "policy": 0,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 2
+      },
+      {
+        "available-frequencies": [
+          2401000,
+          2048000,
+          1999000,
+          1836000,
+          1826000,
+          1745000,
+          1663000,
+          1582000,
+          1491000,
+          1426000,
+          1352000,
+          1277000,
+          1197000,
+          1106000,
+          1024000,
+          930000,
+          848000,
+          762000,
+          664000,
+          533000
+        ],
+        "capacity": 660,
+        "cpus": [
+          4,
+          5
+        ],
+        "cur-freq": 1197000,
+        "implementer": "0x41",
+        "max-freq": 2401000,
+        "midr": "0x00000000414fd410",
+        "min-freq": 533000,
+        "part": "0xd41",
+        "policy": 4,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 4
+      },
+      {
+        "available-frequencies": [
+          2507000,
+          2401000,
+          2048000,
+          1999000,
+          1836000,
+          1745000,
+          1582000,
+          1491000,
+          1426000,
+          1277000,
+          1106000,
+          1024000,
+          984000,
+          848000,
+          664000
+        ],
+        "capacity": 1024,
+        "cpus": [
+          6,
+          7
+        ],
+        "cur-freq": 1426000,
+        "implementer": "0x41",
+        "max-freq": 2507000,
+        "midr": "0x00000000411fd440",
+        "min-freq": 664000,
+        "part": "0xd44",
+        "policy": 6,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 1
+      }
+    ],
+    "scaling-readable": false,
+    "transition-latency": 1000
+  },
+  "display": {
+    "refresh-rates": [
+      60,
+      90
+    ]
+  },
+  "external": [
+    "cdh_redirect",
+    "device_info",
+    "input_identity",
+    "kernelsu",
+    "virtio_media"
+  ],
+  "in-tree": [
+    "virt_wifi.ko"
+  ],
+  "input": {
+    "keyboard": {
+      "bus": 25,
+      "name": "gpio-keys",
+      "product": 1,
+      "vendor": 1,
+      "version": 1
+    },
+    "tablet": false,
+    "touch": {
+      "abs-to-mt": true,
+      "abs-x-max": 17280,
+      "abs-xy": true,
+      "abs-y-max": 38400,
+      "bus": 28,
+      "mt-pressure": true,
+      "mt-slots": 10,
+      "name": "synaptics_touch",
+      "product": 1,
+      "touch-keys": [
+        116,
+        143,
+        354
+      ],
+      "vendor": 1255,
+      "version": 256
+    }
+  },
+  "input_identity": {
+    "aligns": [
+      {
+        "keys": [
+          "KEY_WAKEUP"
+        ],
+        "name": "uinput-goodix_fp"
+      }
+    ],
+    "devices": [
+      {
+        "bus": 6,
+        "keys": [
+          "KEY_WAKEUP"
+        ],
+        "msc": [
+          "MSC_SCAN"
+        ],
+        "name": "uinput-goodix_fp",
+        "product": 0,
+        "vendor": 0,
+        "version": 0
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_VOLUMEUP",
+          "KEY_VOLUMEDOWN",
+          "KEY_POWER"
+        ],
+        "name": "gpio-keys",
+        "product": 1,
+        "vendor": 1,
+        "version": 1
+      }
+    ],
+    "goodix_fp": true,
+    "touch_major": true
+  },
+  "redirect": [
+    {
+      "from": "/vendor/etc",
+      "to": "/mnt/vendorpatch/vendor/etc",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/bin",
+      "to": "/mnt/vendorpatch/vendor/bin",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib/android.hardware.graphics.common-V6-ndk.so",
+      "to": "/vendor/lib/android.hardware.graphics.common-V6-ndk.so",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib",
+      "to": "/mnt/vendorpatch/vendor/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib64/android.hardware.graphics.common-V6-ndk.so",
+      "to": "/vendor/lib64/android.hardware.graphics.common-V6-ndk.so",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib64",
+      "to": "/mnt/vendorpatch/vendor/lib64",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/build.prop",
+      "to": "/mnt/vendorpatch/vendor/build.prop",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/ueventd.rc",
+      "to": "/mnt/vendorpatch/vendor/ueventd.rc",
+      "type": "file"
+    },
+    {
+      "from": "/vendor_dlkm/lib",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/odm",
+      "to": "/odm",
+      "type": "file"
+    },
+    {
+      "from": "/odm",
+      "to": "/mnt/vendorpatch/odm",
+      "type": "dir"
+    },
+    {
+      "from": "/system/lib/modules",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib/modules",
+      "type": "dir"
+    },
+    {
+      "from": "/system/bin/update_verifier",
+      "to": "/mnt/vendorpatch/system/bin/update_verifier",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib64/libunwindstack.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/libui.so",
+      "type": "maps"
+    },
+    {
+      "from": "/vendor/lib64/liblzma.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/android.hardware.graphics.allocator@4.0.so",
+      "type": "maps"
+    }
+  ],
+  "thermal": {
+    "zones": [
+      {
+        "base-temp-mc": 28000,
+        "jitter-mc": 100,
+        "type": "battery"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "neutral_therm"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "gnss_tcxo_therm"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "qi_therm"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "usb_pwr_therm"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "usb_pwr_therm2"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "disp_therm"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "quiet_therm"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-QUIET-QI"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-USB-QUIET"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-QUIET-DISP"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-NEUTRAL-QUIET"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-QI-DISP"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-HINT"
+      },
+      {
+        "base-temp-mc": 31500,
+        "jitter-mc": 280,
+        "type": "VIRTUAL-SKIN-CPU"
+      },
+      {
+        "base-temp-mc": 31500,
+        "jitter-mc": 280,
+        "type": "VIRTUAL-SKIN-CPU-GPU"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-CHARGE"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "cellular-emergency"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "USB-MINUS-USB2"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "USB-MINUS-NEUTRAL"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-USB-THROTTLING"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-USB-UI"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "LITTLE"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "MID"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "BIG"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "G3D"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "TPU"
+      }
+    ]
+  }
+}

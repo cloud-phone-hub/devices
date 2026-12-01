@@ -1,0 +1,128 @@
+{
+  "build-prop-sets": {
+    "gsm.version.ril-impl": "none",
+    "ro.bionic.2nd_arch": "",
+    "ro.bionic.2nd_cpu_variant": "",
+    "ro.hardware.egl": "mesa",
+    "ro.hardware.gatekeeper": "trusty",
+    "ro.hardware.gralloc": "minigbm",
+    "ro.hardware.vulkan": "mali",
+    "ro.hw_timeout_multiplier": "10",
+    "ro.hwui.use_vulkan": "false",
+    "ro.soc.manufacturer": "Google",
+    "ro.soc.model": "GS201",
+    "ro.vendor.boot_security_patch": "2026-05-05",
+    "ro.vendor.build.security_patch": "2026-10-05",
+    "ro.vendor.cdh.device.market_name": "Pixel Tablet",
+    "ro.vendor.cdh.display.default_refresh_rate": "60",
+    "ro.vendor.cdh.display.edid_name": "GOOGLE",
+    "ro.vendor.cdh.display.edid_pnp": "GOO",
+    "ro.vendor.cdh.display.edid_product_id": "256",
+    "ro.vendor.cdh.display.edid_week": "12",
+    "ro.vendor.cdh.display.edid_year": "2023",
+    "ro.vendor.cdh.display.refresh_rates": "60",
+    "ro.vendor.cdh.display.wide_color_gamut": "true",
+    "ro.vendor.cdh.display.xdpi": "275.7",
+    "ro.vendor.cdh.display.ydpi": "275.7",
+    "ro.vendor.cdh.gpu.gl_extra_exts": "GL_ARM_mali_program_binary,GL_ARM_mali_shader_binary,GL_ARM_rgba8",
+    "ro.vendor.cdh.gpu.gl_extra_exts2": "GL_ARM_shader_core_properties,GL_ARM_texture_unnormalized_coordinates",
+    "ro.vendor.cdh.gpu.gl_renderer": "Mali-G710 MC10",
+    "ro.vendor.cdh.gpu.gl_sl_version": "OpenGL ES GLSL ES 3.20",
+    "ro.vendor.cdh.gpu.gl_vendor": "ARM",
+    "ro.vendor.cdh.gpu.gl_version": "OpenGL ES 3.2 v1.r44p1-01eac0.5c1f0d7e8a9b2c3d4e5f60718293a4b5",
+    "ro.vendor.cdh.gpu.max_combined_texture_image_units": "96",
+    "ro.vendor.cdh.gpu.max_cube_map_texture_size": "16384",
+    "ro.vendor.cdh.gpu.max_renderbuffer_size": "16384",
+    "ro.vendor.cdh.gpu.max_texture_image_units": "16",
+    "ro.vendor.cdh.gpu.max_texture_size": "16384",
+    "ro.vendor.cdh.gpu.max_vertex_attribs": "32",
+    "ro.vendor.cdh.oem.mac_oui": "3c:5a:b4",
+    "ro.vendor.cdh.vulkan.api_version": "0x00404000",
+    "ro.vendor.cdh.vulkan.conformance": "1.4.0.0",
+    "ro.vendor.cdh.vulkan.device_id": "0x90940010",
+    "ro.vendor.cdh.vulkan.device_type": "1",
+    "ro.vendor.cdh.vulkan.device_uuid": "8a1c4f2e6b9d03517c4e8a2d9f6b3104",
+    "ro.vendor.cdh.vulkan.driver_id": "9",
+    "ro.vendor.cdh.vulkan.driver_info": "v1.r44p1-01eac0.5c1f0d7e8a9b2c3d4e5f60718293a4b5",
+    "ro.vendor.cdh.vulkan.driver_name": "Mali-G710 MC10",
+    "ro.vendor.cdh.vulkan.driver_uuid": "b3702c94d1e6a8523f0c7d9e14b6a8c5",
+    "ro.vendor.cdh.vulkan.driver_version": "0x0c440000",
+    "ro.vendor.cdh.vulkan.name": "Mali-G710 MC10",
+    "ro.vendor.cdh.vulkan.pipeline_uuid": "2f6d91c4a8b73e05d19c4a7f6302b85e",
+    "ro.vendor.cdh.vulkan.vendor_id": "0x13b5",
+    "ro.vendor.drm.widevine.oem_crypto_api_version": "18",
+    "ro.vendor.drm.widevine.security_level": "L3",
+    "ro.vendor.drm.widevine.system_id": "20982",
+    "ro.vendor.drm.widevine.version": "18.0.0",
+    "ro.vendor.product.cpu.abilist": "arm64-v8a",
+    "ro.vendor.product.cpu.abilist32": "",
+    "ro.vendor.product.cpu.abilist64": "arm64-v8a",
+    "ro.vendor.radio.imei.svn": "N/A",
+    "ro.vendor.radio.imei.tac": "N/A",
+    "ro.vendor.radio.meid.prefix": "N/A",
+    "ro.vendor.soc.manufacturer": "Google",
+    "ro.vendor.soc.model": "GS201",
+    "ro.vendor.soc.model.external_name": "GS201",
+    "ro.vendor.soc.model.part_name": "GS201",
+    "ro.vendor.soc.model_ready": "1",
+    "ro.zygote": "zygote64"
+  },
+  "build-prop-unsets": [
+    "ro.crypto.metadata_init_delete_all_keys.enabled",
+    "ro.frp.pst",
+    "ro.gfx.driver.0",
+    "ro.gfx.driver.1",
+    "ro.vndk.lite"
+  ],
+  "files": [
+    {
+      "from": "official",
+      "source": "lib64/egl/libGLES_mali.so"
+    },
+    {
+      "from": "official",
+      "source": "lib64/libpng.so"
+    },
+    {
+      "from": "official",
+      "mode": "replace",
+      "source": "etc/permissions"
+    },
+    {
+      "from": "official",
+      "mode": "replace",
+      "source": "etc/security"
+    },
+    {
+      "from": "official",
+      "source": "etc/media_codecs.xml"
+    },
+    {
+      "from": "official",
+      "source": "etc/media_codecs_aosp_c2.xml"
+    },
+    {
+      "from": "official",
+      "source": "etc/media_codecs_dolby_c2.xml"
+    },
+    {
+      "from": "official",
+      "source": "etc/media_codecs_performance.xml"
+    },
+    {
+      "from": "official",
+      "source": "etc/media_codecs_performance_c2.xml"
+    },
+    {
+      "from": "official",
+      "source": "etc/public.libraries.txt"
+    }
+  ],
+  "lib64-backfills": [],
+  "selinux-labels": {
+    "lib64/egl/libEGL_mesa.so": "u:object_r:same_process_hal_file:s0",
+    "lib64/egl/libGLESv1_CM_mesa.so": "u:object_r:same_process_hal_file:s0",
+    "lib64/egl/libGLESv2_mesa.so": "u:object_r:same_process_hal_file:s0"
+  },
+  "vintf-version": "7.0"
+}

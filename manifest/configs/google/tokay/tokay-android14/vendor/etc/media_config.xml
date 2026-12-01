@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pixel 9 (google/tokay) Codec2 Store 实例与组件登记（rank=512/1024 确保 v4l2 硬解硬编与 AOSP 软解优先，且保证每个 store 非空） -->
+<media-c2-config>
+    <instance binary="android.hardware.media.c2-mediatek" store="default1"/>
+    <instance binary="vendor.dolby.media.c2-default-service-dax" store="default9"/>
+    <instance binary="google.hardware.media.c2@2.0-service" store="default1"/>
+    <instance binary="samsung.hardware.media.c2@1.2-service" store="default1"/>
+    <instance binary="vendor.dolby.media.c2-default-service" store="default9"/>
+    <component store="default1" name="c2.google.av1.decoder" kind="decoder" domain="video" media-type="video/av01" rank="1024" aliases="" profiles="" levels=""/>
+    <component store="default1" name="c2.google.av1.decoder.secure" kind="decoder" domain="video" media-type="video/av01" rank="1024" aliases="" profiles="" levels=""/>
+    <component store="default1" name="c2.google.av1.encoder" kind="encoder" domain="video" media-type="video/av01" rank="1024" aliases="" profiles="" levels=""/>
+    <component store="default9" name="c2.dolby.eac3.decoder" kind="decoder" domain="audio" media-type="audio/eac3" rank="1024" aliases="" profiles="" levels=""/>
+    <component store="default9" name="c2.dolby.eac3.decoder" kind="decoder" domain="audio" media-type="audio/eac3" rank="1024" aliases="" profiles="" levels=""/>
+</media-c2-config>

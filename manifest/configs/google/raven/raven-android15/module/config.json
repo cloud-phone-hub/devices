@@ -1,0 +1,407 @@
+{
+  "cpufreq": {
+    "available-governors": [
+      "schedutil",
+      "performance",
+      "powersave",
+      "ondemand",
+      "conservative",
+      "userspace"
+    ],
+    "bogo-mips": "38.40",
+    "driver": "gs101-cpufreq",
+    "governor": "schedutil",
+    "package-per-cluster": true,
+    "policies": [
+      {
+        "available-frequencies": [
+          1803000,
+          1745000,
+          1663000,
+          1582000,
+          1491000,
+          1426000,
+          1328000,
+          1277000,
+          1197000,
+          1106000,
+          1014000,
+          910000,
+          762000,
+          664000,
+          533000,
+          400000,
+          300000
+        ],
+        "capacity": 250,
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cur-freq": 670000,
+        "implementer": "0x41",
+        "max-freq": 1803000,
+        "midr": "0x00000000412fd050",
+        "min-freq": 300000,
+        "part": "0xd05",
+        "policy": 0,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 2
+      },
+      {
+        "available-frequencies": [
+          2253000,
+          2141000,
+          2048000,
+          1999000,
+          1826000,
+          1745000,
+          1663000,
+          1582000,
+          1491000,
+          1426000,
+          1328000,
+          1277000,
+          1197000,
+          1106000,
+          1014000,
+          910000,
+          762000,
+          664000,
+          533000,
+          400000
+        ],
+        "capacity": 620,
+        "cpus": [
+          4,
+          5
+        ],
+        "cur-freq": 762000,
+        "implementer": "0x41",
+        "max-freq": 2253000,
+        "midr": "0x00000000414fd0b0",
+        "min-freq": 400000,
+        "part": "0xd0b",
+        "policy": 4,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 4
+      },
+      {
+        "available-frequencies": [
+          2802000,
+          2401000,
+          2048000,
+          1999000,
+          1826000,
+          1745000,
+          1663000,
+          1582000,
+          1491000,
+          1426000,
+          1328000,
+          1277000,
+          1197000,
+          1106000,
+          1014000,
+          910000,
+          762000,
+          664000,
+          533000,
+          400000
+        ],
+        "capacity": 1024,
+        "cpus": [
+          6,
+          7
+        ],
+        "cur-freq": 1024000,
+        "implementer": "0x41",
+        "max-freq": 2802000,
+        "midr": "0x00000000412fd440",
+        "min-freq": 400000,
+        "part": "0xd44",
+        "policy": 6,
+        "revidr": "0x0000000000000000",
+        "revision": 0,
+        "variant": 2
+      }
+    ],
+    "scaling-readable": false,
+    "transition-latency": 1000
+  },
+  "display": {
+    "refresh-rates": [
+      60,
+      90,
+      120
+    ]
+  },
+  "external": [
+    "cdh_redirect",
+    "device_info",
+    "input_identity",
+    "kernelsu",
+    "virtio_media"
+  ],
+  "in-tree": [
+    "virt_wifi.ko"
+  ],
+  "input": {
+    "keyboard": {
+      "bus": 25,
+      "name": "gpio-keys",
+      "product": 1,
+      "vendor": 1,
+      "version": 256
+    },
+    "tablet": false,
+    "touch": {
+      "abs-to-mt": true,
+      "abs-x-max": 23040,
+      "abs-xy": true,
+      "abs-y-max": 49920,
+      "bus": 18,
+      "mt-pressure": true,
+      "mt-slots": 10,
+      "name": "synaptics_tcm2",
+      "product": 4384,
+      "touch-keys": [
+        116,
+        143,
+        354
+      ],
+      "vendor": 1739,
+      "version": 256
+    }
+  },
+  "input_identity": {
+    "aligns": [
+      {
+        "keys": [
+          "KEY_POWER",
+          "KEY_VOLUMEUP",
+          "KEY_VOLUMEDOWN"
+        ],
+        "name": "gs101-pmic-keys"
+      }
+    ],
+    "devices": [
+      {
+        "abs": [
+          {
+            "axis": "ABS_MT_POSITION_X",
+            "flat": 0,
+            "fuzz": 0,
+            "max": 1439,
+            "min": 0
+          },
+          {
+            "axis": "ABS_MT_POSITION_Y",
+            "flat": 0,
+            "fuzz": 0,
+            "max": 3119,
+            "min": 0
+          },
+          {
+            "axis": "ABS_MT_PRESSURE",
+            "flat": 0,
+            "fuzz": 0,
+            "max": 255,
+            "min": 0
+          },
+          {
+            "axis": "ABS_MT_TOUCH_MAJOR",
+            "flat": 0,
+            "fuzz": 0,
+            "max": 255,
+            "min": 0
+          }
+        ],
+        "bus": 18,
+        "name": "synaptics_tcm2",
+        "product": 4384,
+        "vendor": 1739,
+        "version": 256
+      },
+      {
+        "bus": 6,
+        "keys": [
+          "KEY_WAKEUP"
+        ],
+        "msc": [
+          "MSC_SCAN"
+        ],
+        "name": "uinput-goodix",
+        "product": 1,
+        "vendor": 1,
+        "version": 0
+      },
+      {
+        "keys": [
+          "KEY_POWER",
+          "KEY_WAKEUP"
+        ],
+        "msc": [
+          "MSC_SCAN"
+        ],
+        "name": "goodix_fp_irq"
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_VOLUMEUP",
+          "KEY_VOLUMEDOWN",
+          "KEY_POWER"
+        ],
+        "name": "gpio-keys",
+        "product": 1,
+        "vendor": 1,
+        "version": 256
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_PLAYPAUSE",
+          "BTN_1",
+          "BTN_2",
+          "KEY_VOICECOMMAND"
+        ],
+        "name": "USB-C Headset Jack",
+        "phys": "ALSA",
+        "switches": [
+          "SW_HEADPHONE_INSERT",
+          "SW_MICROPHONE_INSERT",
+          "SW_LINEOUT_INSERT",
+          "SW_JACK_PHYSICAL_INSERT"
+        ]
+      }
+    ],
+    "goodix_fp": true,
+    "touch_major": true
+  },
+  "redirect": [
+    {
+      "from": "/vendor/etc",
+      "to": "/mnt/vendorpatch/vendor/etc",
+      "type": "dir"
+    },
+    {
+      "from": "/system/bin/mediaserver",
+      "to": "/mnt/vendorpatch/vendor/bin/hw/cdh-mediaserver",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/bin",
+      "to": "/mnt/vendorpatch/vendor/bin",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib/android.hardware.graphics.common-V6-ndk.so",
+      "to": "/vendor/lib/android.hardware.graphics.common-V6-ndk.so",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib",
+      "to": "/mnt/vendorpatch/vendor/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib64/android.hardware.graphics.common-V6-ndk.so",
+      "to": "/vendor/lib64/android.hardware.graphics.common-V6-ndk.so",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib64",
+      "to": "/mnt/vendorpatch/vendor/lib64",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/build.prop",
+      "to": "/mnt/vendorpatch/vendor/build.prop",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/ueventd.rc",
+      "to": "/mnt/vendorpatch/vendor/ueventd.rc",
+      "type": "file"
+    },
+    {
+      "from": "/vendor_dlkm/lib",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/odm",
+      "to": "/odm",
+      "type": "file"
+    },
+    {
+      "from": "/odm",
+      "to": "/mnt/vendorpatch/odm",
+      "type": "dir"
+    },
+    {
+      "from": "/system/lib/modules",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib/modules",
+      "type": "dir"
+    },
+    {
+      "from": "/system/bin/update_verifier",
+      "to": "/mnt/vendorpatch/system/bin/update_verifier",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib64/libunwindstack.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/libui.so",
+      "type": "maps"
+    },
+    {
+      "from": "/vendor/lib64/liblzma.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/android.hardware.graphics.allocator@4.0.so",
+      "type": "maps"
+    },
+    {
+      "from": "/system/bin/drmserver",
+      "to": "/mnt/vendorpatch/system/bin/drmserver",
+      "type": "file"
+    }
+  ],
+  "thermal": {
+    "zones": [
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "BIG"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "MID"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "LITTLE"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "G3D"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "ISP"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "TPU"
+      }
+    ]
+  }
+}
