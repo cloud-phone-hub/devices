@@ -440,6 +440,21 @@ if pm path com.motorola.setup >/dev/null 2>&1 || pm path com.motorola.setupwizar
                 ;;
         esac
     done
+    # Android 16 SystemUI 默认开启 visual_interruptions_refactor：新的
+    # VisualInterruptionDecisionProvider 只在"存在 HUN 或设备处于锁屏"时才展示来电 fullScreenIntent。
+    # 云机 keep_awake 持续 dismiss-keyguard（永无锁屏），而来电渠道 phone_incoming_call 无声音/震动、
+    # 不产生 HUN，于是解锁态来电只留状态栏图标、不弹全屏（logcat: "FSI suppressed: no HUN or keyguard"）。
+    # 关掉该旗标恢复 Android 15 的"来电直接全屏"行为。
+    moto_sdk="$(getprop ro.build.version.sdk 2>/dev/null)"
+    if [ "${moto_sdk:-0}" -ge 36 ] 2>/dev/null; then
+        if [ "$(device_config get systemui visual_interruptions_refactor 2>/dev/null)" != "false" ]; then
+            if device_config put systemui visual_interruptions_refactor false >/dev/null 2>&1; then
+                log -t cdh_provision "visual_interruptions_refactor=false (incoming-call fullscreen restored)"
+                # 旗标在 SystemUI 启动时读取，重启一次让它生效（persistent 进程由 init 自动拉回）。
+                kill -9 "$(pidof com.android.systemui)" 2>/dev/null || true
+            fi
+        fi
+    fi
     # 桌面默认布局只在 launcher.db 为空时按"当前已启用应用"生成。曾有 partnersetup 的禁用
     # 晚于本脚本，故把"清库重建"交给延迟服务 vendor.restore_factory_apps；2026-12-01 复测
     # （证据 aito #374）确认补 carrier/sku 后 EnableDisableApps 的 ro.vendor.mot.hw.lid

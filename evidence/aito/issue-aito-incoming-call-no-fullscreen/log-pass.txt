@@ -1,0 +1,17 @@
+# 2026-12-01 修复后：aito 解锁态来电弹出通知（关 visual_interruptions_refactor=false）
+# 实例：aito index 1（新 patch.img 587f5ed82e81），adb 127.0.0.1:5911，全新 data
+
+## 旗标已写入（cph-setup-display 以 root 执行 device_config put）
+visual_interruptions_refactor=false
+zen_mode=0
+systemui_pid=11221
+
+## 解锁态注入来电
+$ POST /api/daemon/modem/call {"action":"call","number":"+8613900222333","slot":1}
+{"ok":true,"result":{"calls_count":1,"id":1,"providerGen":1,"status":0}}
+
+## 无 FSI 抑制日志（修复前为 'FSI suppressed: no HUN or keyguard'）
+FSI suppressed 行数: 0
+
+## 界面（home-unlocked-hun-pass.png）
+状态栏出现电话；主屏顶部弹出来电通知卡片：+86 139 0022 2333 · 电话 · 现在，含【拒接】【接听】两个按钮

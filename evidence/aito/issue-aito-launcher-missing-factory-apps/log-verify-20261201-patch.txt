@@ -1,0 +1,17 @@
+# 2026-12-01 新 patch.img 验收（sha256 5c62da215e50）：删除 vendor.restore_factory_apps 后重建的 aito 实例
+# 实例：aito index 1（全新 data，adb 127.0.0.1:5927），boot_completed 后 100s 采集
+
+## init 服务（restore 服务应已不存在）
+vendor.restore_factory_apps=
+vendor.auto_provision=stopped
+
+## 判据与三应用状态
+ro.vendor.mot.hw.lid=1
+cdh_factory_apps_restored=null
+com.android.dialer: enabled=1
+com.google.android.apps.bard: enabled=0
+com.google.android.videos: enabled=0
+
+## 首屏与 Google 文件夹
+home-newpatch-20261201.png：Dock 四格（电话/信息/Chrome/相机）、第二行 Gemini/Google One/Meet/Play 商店
+google-folder-newpatch-20261201.png：Google 文件夹 11 项，含 Google TV

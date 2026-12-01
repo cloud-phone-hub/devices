@@ -1279,6 +1279,16 @@ binder_status_t PlayerOnTransact(AIBinder *binder, transaction_code_t code,
     AParcel_writeInt32(out, 0);
     AParcel_writeInt32(out, 0);
     return STATUS_OK;
+  case MP_INVOKE:
+    // A14 MediaPlayer.getInbandTrackInfo() 走 invoke(INVOKE_ID_GET_TRACK_INFO=1)，
+    // 期待 reply 里是 TrackInfo[] 的 TypedArray。旧实现落 default 分支只写 -38，
+    // 客户端 createTypedArray 读到负长度得到 null，populateInbandTracks() 直接取
+    // tracks.length 抛 NPE —— 通话结束音（Telecom InCallTonePlayer）正好走这条
+    // 路径，于是挂断电话会把 system_server 打挂。本桩没有 inband 轨道，统一回
+    // 「长度 0 的空数组」：GET_TRACK_INFO 得到空 TrackInfo[]，其余 invoke
+    // （INVOKE_ID_SET_PLAYER_IID 等）返回 0 视作成功。
+    AParcel_writeInt32(out, 0);
+    return STATUS_OK;
   case MP_PREPARE_ASYNC:
     // MediaPlayer::prepare() 在客户端同步等待 MEDIA_PREPARED 回调
     mp->NotifyAsync(kMediaPrepared, 0, 0, 5);

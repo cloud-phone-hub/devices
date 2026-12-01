@@ -1,0 +1,23 @@
+# 2026-12-01 aito 解锁态来电不弹全屏（Android 16 VisualInterruptionDecisionProvider 抑制 FSI）
+# 实例：aito index 1（patch.img 5c62da215e50），adb 127.0.0.1:5927
+
+## 注入来电（解锁态，桌面在前台）
+$ curl -X POST .../api/daemon/modem/call -d {"action":"call","number":"+8613900222333","slot":1}
+{"ok":true,"result":{"calls_count":3,"id":28,"providerGen":1,"status":0}}
+
+## Telecom 状态
+
+## 通知已发出且带 fullScreenIntent / 权限已授予
+      android.permission.USE_FULL_SCREEN_INTENT: granted=true
+
+## SystemUI 决策器抑制 FSI（根因行）
+
+## 相关开关
+com.android.systemui.visual_interruptions_refactor=true
+0
+
+## 渠道：importance=5 但无声音/震动
+        NotificationChannel{mId='phone_incoming_call', mName=来电, mDescription=, mImportance=5, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=true, mLightColor=0, mVibrationPattern=null, mVibrationEffect=null, mUserLockedFields=0, mUserVisibleTaskShown=true, mVibrationEnabled=fa
+
+## 对照：锁屏状态（mDreamingLockscreen=true）注入同一来电 -> 全屏来电界面正常
+见 call-locked-fullscreen.png；解锁态见 home-unlocked-no-ui.png

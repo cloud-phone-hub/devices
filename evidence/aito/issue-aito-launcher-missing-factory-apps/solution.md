@@ -109,6 +109,15 @@ aito 云机首启后桌面与真机不符：
 - 首屏 Dock 四格（电话/信息/Chrome/相机）、第二行 Gemini/Google One/Meet/Play 商店，
   Google 文件夹在位。
 
+重出 `patch.img`（sha256 `5c62da215e50`）后的验收（aito 实例 1，全新 data，adb `127.0.0.1:5927`，
+`boot_completed` 后 100s 采集；日志 `log-verify-20261201-patch.txt`、截图 `home-newpatch-20261201.png` /
+`google-folder-newpatch-20261201.png`）：
+
+- `getprop init.svc.vendor.restore_factory_apps` 为空 —— 该 init 服务已随 rc 从镜像移除；
+  `vendor.auto_provision=stopped`（oneshot 已跑完）；
+- `ro.vendor.mot.hw.lid=1`、`cdh_factory_apps_restored=null`，三应用 `enabled=1/0/0`；
+- 首屏 Dock 四格、第二行 Gemini/Google One/Meet/Play 商店；Google 文件夹 11 项含 Google TV。
+
 ## 遗留
 
 - ~~即便补了 `ro.carrier=retus`，`EnableDisableApps` 判定时 `ro.vendor.mot.hw.lid` 仍读成空，
