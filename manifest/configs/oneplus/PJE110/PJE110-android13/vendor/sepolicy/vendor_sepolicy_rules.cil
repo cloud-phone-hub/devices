@@ -1,15 +1,3 @@
-;; OPlus displaycolorfeature 条件绑定（对应 hal_graphics_composer_default）
-;; @when-declared hal_displaycolorfeature hal_displaycolorfeature_client hal_displaycolorfeature_server hal_graphics_composer_default surfaceflinger_{{vers}}
-;; @when-not-contains (typeattributeset hal_displaycolorfeature_server (hal_graphics_composer_default))
-(typeattributeset hal_displaycolorfeature (hal_graphics_composer_default))
-(typeattributeset hal_displaycolorfeature_client (surfaceflinger_{{vers}}))
-(typeattributeset hal_displaycolorfeature_server (hal_graphics_composer_default))
-(allow hal_displaycolorfeature_client hal_displaycolorfeature_server (binder (call transfer)))
-(allow hal_displaycolorfeature_server hal_displaycolorfeature_client (binder (transfer)))
-(allow hal_displaycolorfeature_client hal_displaycolorfeature_server (fd (use)))
-;; @end
-;; @end
-
 ;; PJE110 NFC 域查找与调用 neuralnetworks 托管的 NXP/Oplus NFC AIDL 占位服务
 ;; @when-declared hal_oplus_nfc_service hal_neuralnetworks_default nfc_{{vers}}
 (allow nfc_{{vers}} hal_oplus_nfc_service (service_manager (find)))

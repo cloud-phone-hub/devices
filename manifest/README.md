@@ -1,10 +1,13 @@
-# devices/manifest 设备数据库规范（devices / configs / versions）
+# devices/manifest 设备数据库与规则目录规范
 
-`devices/manifest/` 采用三表 JSON 文件目录结构（按表为第一层目录，下分 `<brand>/<device>`），便于多电脑通过 Git 协作与合并：
+`devices/manifest/` 是所有机型配置与公共兼容规则的唯一真相源，按职责分为三张机型数据表与两层公共规则目录，便于多电脑通过 Git 协作与合并：
 
 - `devices/<brand>/<device>.json`：设备表（`devices`），每台设备 1 个 JSON 文件
-- `configs/<brand>/<device>/<name>/config.json`：配置模版表（`configs`），每套代际配置 1 个目录（身份 `config.json` + 各步骤子目录，见「按 pipeline 步骤拆分的目录布局」）
+- `configs/<brand>/<device>/<name>/config.json`：配置模版表（`configs`），每套代际配置 1 个目录（只存**单机独有**配置；身份 `config.json` + 各步骤子目录，见「按 pipeline 步骤拆分的目录布局」）
 - `versions/<brand>/<device>/<buildId>/config.json`：版本表（`versions`），每个 ROM 版本 1 个目录（身份 `config.json` + 被覆盖步骤的子目录，见「版本表的目录布局」）
+- `profiles/<id>/`：构建期公共兼容层（`common`、芯片平台 `mtk`/`qti`/`unisoc`、品牌 `oplus`/`honor`/`tcl`/`asus`），由 `09_build_vendor` 在构建期按 `(brand, official, platform, soc)` 动态叠加，**不再由 `02_prepare` 拷贝到单机目录**
+- `catalog/`：引擎通用数据目录（动态分区/预装扫描探针 `unpack_probe.json`、AI 规格提示模板 `templates/ai_profile/prompt_schema.md`）
+- `prepare_catalog.json`：`02_prepare` 建档期品牌归组、可读型号、刷新率白名单、传感器 payload、品牌默认属性与 ELF32 候选表（与 `stages/02_prepare/prepare_catalog_default.json` 保持同步）
 
 ---
 
@@ -60,10 +63,11 @@
         {"type": "dir", "from": "/vendor_dlkm/lib", "to": "/mnt/vendorpatch/vendor_dlkm/lib"},
         {"type": "file", "from": "/odm", "to": "/odm"},
         {"type": "dir", "from": "/odm", "to": "/mnt/vendorpatch/odm"},
-        {"type": "file", "from": "/system/bin/update_verifier", "to": "/mnt/vendorpatch/system/bin/update_verifier"}
+        {"type": "file", "from": "/system/bin/update_verifier", "to": "/mnt/vendorpatch/system/bin/update_verifier", "abi": "arm64-only"}
     ],
     "external": ["cdh_redirect", "device_info", "input_identity", "virtio_media"]
     ```
+    * `redirect[].abi`（可选）：按构建 ABI 模式条件过滤重定向条目，支持 `"arm64-only"` / `"arm64+arm32"` / `"all"`（缺省始终生效）。
     * `input_identity` 输入设备身份段（`input_identity` 模块**必需、无缺省**）：声明该机型全部内核侧输入设备，08 按 `from-manifest=input-devices` 渲染成 `/lib/modules/cdh_input_identity.devices`，模块加载时读取解析注册。能力码（`keys`/`switches`/`msc`/`abs.axis`）接受名称或整数（名称经构建期 Go 转码）；`bus/vendor/product/version` 用十进制数字（缺省 0）；`devices` 可空数组，`aligns`/`touch_major`/`goodix_fp` 可缺省。与 `modules.input`（QEMU 侧身份）合起来覆盖全部输入设备。例如：
     ```json
     "input_identity": {
@@ -83,19 +87,21 @@
     * `buildProp` `build.prop` 的路径（如 `"/etc/build.prop"`）
     * `build-prop-sets` 要修改的属性集合 `{}`
     * `build-prop-unsets` 要删除的属性集合 `[]`
+    * `files` 声明式文件增删/改写规则（支持 `from`/`mode`/`source`/`target`/`optional`）
     * `fileTrees` odm 下的静态文件 `{}`
 * `buildVendor`
     * `hardware` 要集成的硬件 HAL 列表
-    * `files` 增加/替换/清理规则
+    * `compat-profiles`（可选）显式增删公共兼容层（如 `["-mtk"]` 禁用自动匹配的 `mtk`，`["oplus"]` 强制启用 `oplus`）
+    * `files` 单机独有的增加/替换/清理规则（跨机型公共 `files` 统一放 `profiles/<id>/profile.json`，不得重复写进单机）
     * `build-prop-sets` 要修改的公共属性集合 `{}`（不含随包变化的 `ro.vendor.boot_security_patch`）
     * `build-prop-unsets` 要删除的属性集合 `[]`
     * `selinux-labels` 配置 key 路径的 value 标签 `{}`
     * `fileTrees` vendor 下的静态文件 `{}`
-    * `sepolicy` selinux 规则文件 `{}`
+    * `sepolicy` 单机独有的 SELinux 规则文件 `{}`（跨机型公共规则统一放 `profiles/<id>/sepolicy/`，不得复制到单机）
 * 内核（`buildKernel`）**不归模版**：内核跟着 ROM 版本走，每个版本的 `kernel/config.json` 自带，见下方「版本表」
 * `buildVendorDlkm`：模版基线 `vendor_dlkm` `/etc/build.prop` 校验信息（若某 ROM 版本有差异，在 `versions.overrides.buildVendorDlkm` 中覆盖）
 * `buildPatch`
-    * `vendor-cil-rewrite` CIL 规则改写列表
+    * 载体打包配置（旧 `vendor-cil-rewrite` 已废弃并在构建期报错拦截，策略修补一律改用 `sepolicy/` 声明式规则）
 * `buildSuper`
     * `images` 集合：如果不是 `super.img` 需要将里面的集合打包成 `super.img`
 * `buildVda`
@@ -206,4 +212,50 @@ versions/redmi/gold/
    * 若该设备首次跨 Android 大版本升级（尚无对应代际模版），则以最近一代模版为蓝本克隆派生新模版（自动更新 `androidVersion` 与 `lineageVersion`）。
 2. **合成有效版本配置（`ResolveEffectiveVersion`）**：
    * 以 `configs` 模版的全部 10 个步骤为基底，注入 `versions` 的 `factoryTgz`、`factoryDir`、`securityPatch`（写入 `vendor.build-prop-sets["ro.vendor.boot_security_patch"]`），最后按步骤叠加 `versions.overrides`。构建期**不再物化工作区**：各阶段用 `db://<brand>/<device>/<buildID>` 选择器从三表内存合成清单（`manifest.Load`）、合成设备视图（`device.LoadView`），静态树（`vendor`/`sepolicy`/`odm`）按「版本覆盖、配置打底」直接读 `versions/<brand>/<device>/<buildID>/` 与 `configs/<brand>/<device>/<配置>/` 下的真实文件（`device.SubRoots` / `device.LookupStatic`），供 `03` ~ `13` 消费。
+
+---
+
+## 构建期公共兼容层 (`profiles/<id>/`)
+
+`profiles/` 承载跨机型复用的构建期兼容规则，避免在 40+ 份 `configs/*/*/*/vendor/` 中反复拷贝副本，也避免把品牌/平台规则硬编码回 Go 代码：
+
+```
+devices/manifest/profiles/
+├── common/   # 全机型通用（e2fs/fsck SELinux、cdh-mediaserver、compatLibs、baseHalConflicts、mapperSuffixHints 等）
+├── mtk/      # 联发科平台（bootanim / audio_vendor_parameter_parser / netdiag_socket / hwc_repaint_fmt / dropFiles）
+├── qti/      # 高通平台扩展入口
+├── unisoc/   # 展锐平台（miscdata HAL 取件与条件 SELinux、TEE 权限裁剪）
+├── oplus/    # 欧加系 OPPO/OnePlus/realme（displaycolorfeature 条件 SELinux）
+├── honor/    # 荣耀 MagicOS（hwfactoryinterface 取件与条件 SELinux、私有 NFC service_contexts）
+├── tcl/      # TCL（default_feature_config / product_dynamic_feature_config 官方取件）
+└── asus/     # 华硕（相机 property_contexts 条件映射）
+```
+
+### 匹配、叠加与覆写规则
+
+1. **自动匹配与优先级**：`09_build_vendor` 启动时调用 `device.LoadCompatProfiles` + `device.MatchCompatProfiles`，按 `always`（`common` 恒排第一）及 `brands` / `officials` / `platforms` / `socManufacturers` / `devices` 自动匹配，并打印 `公共兼容层: common, ...`。
+2. **四层 SELinux 叠加顺序**：
+   1. 公共兼容层 `devices/manifest/profiles/<matched>/sepolicy/`；
+   2. HAL 模块基础层 `devices/hardware/<module>/sepolicy/`；
+   3. HAL 模块变体层 `devices/hardware/<module>/variants/<variant>/sepolicy/`；
+   4. 机型/版本静态层 `configs/.../vendor/sepolicy/` → `versions/.../vendor/sepolicy/`（最后写入，拥有最高优先级）。
+3. **`files` 合并去重**：`profiles/<id>/profile.json` 中的 `files` 由 `09_build_vendor` 按 `source -> target` 去重并入 `plan.FileOps`，单机 `configs` / `versions` 显式声明的条目优先。
+4. **单机显式开关**：若某台机型与平台/品牌公共层冲突，可在其 `vendor/config.json` 配置 `"compat-profiles": ["-mtk"]` 禁用指定 profile，或写 `"compat-profiles": ["oplus"]` 强制启用。
+
+### 编写与维护守则（防回归红线）
+
+- **单机与公共层严格分离**：`profiles/` 只放跨机型共性规则；`configs/*/*/*/vendor/` 只留单机独有规则，严禁把 `profiles/` 内容复制回单机目录。
+- **所有公共规则必须带安全守卫**：
+  - `sepolicy/*.{cil,rules}` 必须使用条件指令（`@when-file` / `@when-declared` / `@when-any-declared` / `@when-not-declared` / `@when-not-contains`），并保证 `@when-*` 与 `@end` 严格配对（由 `TestAllRepoConditionalSepolicyRuleFilesBalanced` 全仓扫描守护）；
+  - `propOverrides` 仅对已有属性改写时必须设 `"whenPresent": true`；
+  - `files` 官方取件必须设 `"optional": true`，官方固件无此文件时静默跳过；
+  - 修改平台/品牌 `profiles/` 属于全平台级变更，提交前需评估对同平台已过测机型的影响，并运行 `go test ./internal/device/... ./stages/09_build_vendor/...`。
+
+---
+
+## 数据目录 (`catalog/`)
+
+- `catalog/unpack_probe.json`：共享的动态分区名表（`01_unpack` 识别扁平动态分区、`12_pack_super` 识别 super 动态分区，`flatExclude` 区分小米物理 `cust.img`）与三星预装分区白名单；
+- `catalog/templates/ai_profile/prompt_schema.md`：`02_prepare` 生成 AI 规格采集提示词的共享模板。
+
 

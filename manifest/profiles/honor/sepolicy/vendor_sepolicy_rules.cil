@@ -28,6 +28,9 @@
 (allow hal_factoryinterface_client hal_hwfactoryinterface_server (binder (call transfer)))
 (allow hal_hwfactoryinterface_server hal_factoryinterface_client (binder (transfer)))
 (allow hal_factoryinterface_client hal_hwfactoryinterface_server (fd (use)))
+(allow hal_factoryinterface_client hal_factoryinterface_server (binder (call transfer)))
+(allow hal_factoryinterface_server hal_factoryinterface_client (binder (transfer)))
+(allow hal_factoryinterface_client hal_factoryinterface_server (fd (use)))
 ;; @when-file bin/hw/vendor.honor.hardware.hwfactoryinterface@1.1-service
 ;; @ensure-type hal_hwfactoryinterface_hwservice
 (typeattributeset hwservice_manager_type (hal_hwfactoryinterface_hwservice))
@@ -48,10 +51,10 @@
 (allow hal_hwfactoryinterface_default hal_factoryinterface_client (binder (call transfer)))
 (allow system_server_{{vers}} hal_hwfactoryinterface_hwservice (hwservice_manager (find)))
 (allow system_server_{{vers}} hal_hwfactoryinterface_default (binder (call transfer)))
-(allow hal_hwfactoryinterface_default system_server_{{vers}} (binder (transfer)))
+(allow hal_hwfactoryinterface_default system_server_{{vers}} (binder (call transfer)))
 (allow cust_{{vers}} hal_hwfactoryinterface_hwservice (hwservice_manager (find)))
 (allow cust_{{vers}} hal_hwfactoryinterface_default (binder (call transfer)))
-(allow hal_hwfactoryinterface_default cust_{{vers}} (binder (transfer)))
+(allow hal_hwfactoryinterface_default cust_{{vers}} (binder (call transfer)))
 ;; @end
 (allow hal_hwfactoryinterface_client {{pick:hal_hwfactoryinterface_service}} (service_manager (find)))
 (allow hal_factoryinterface_client {{pick:hal_hwfactoryinterface_service}} (service_manager (find)))
