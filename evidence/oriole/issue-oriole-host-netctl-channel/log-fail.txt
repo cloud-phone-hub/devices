@@ -1,0 +1,41 @@
+# 改造前的失败现象（2026-12-01，oriole 15-BP1A 实例 6/7）
+
+## 1. FIFO 建在 /data/local/tmp 失败
+
+```
+adb shell ls -ld /data/local/tmp /data/system
+drwxrwx--x 2 shell shell ... /data/local/tmp      # 0771，uid=system 无写权限
+drwxrwxr-x 2 system system ... /data/system       # 0775，system 可写
+
+adb shell ls -l /data/local/tmp/cdh-netctl.fifo
+ls: /data/local/tmp/cdh-netctl.fifo: No such file or directory
+```
+
+## 2. printf 把一条命令拆成两行
+
+宿主下发脚本：`printf "%s\n" data off > fifo`
+
+```
+adb shell cat /data/system/cdh-netctl.result
+{"ok":false,"cmd":"off","msg":"java.lang.IllegalArgumentException: 未知命令: off",...}
+```
+
+## 3. svc / TelephonyManager 投影不生效
+
+```
+12-01 13:43:41.878  CphImsNetAgent: svc data 退出码 255: ，改用反射
+adb shell settings get global mobile_data
+1
+adb shell dumpsys telephony.registry | grep -m1 mDataConnectionState
+    mDataConnectionState=2
+```
+
+## 4. 停用后再启用报「没有订阅」
+
+```
+{"error":"内嵌 daemon 返回 HTTP 502: {\"error\":\"客机执行失败: java.lang.IllegalStateException: slot 0 没有订阅\"}"}
+adb shell getprop gsm.sim.state
+NOT_READY
+```
+
+停用后 `dumpsys isub` 里该卡片段为 `simSlotIndex=-1`，`ISub.getSubId(0)` 返回空。

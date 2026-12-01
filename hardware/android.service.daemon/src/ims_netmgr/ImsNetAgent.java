@@ -28,9 +28,19 @@ import android.util.Xml;
 
 import org.xmlpull.v1.XmlPullParser;
 
+import android.system.ErrnoException;
+import android.system.Os;
+import android.system.OsConstants;
+
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -51,6 +61,15 @@ import java.util.Set;
 public final class ImsNetAgent {
     private static final String TAG = "CphImsNetAgent";
     private static final String PRESET_APNS_XML = "/vendor/etc/cph-apns-preset.xml";
+    // 宿主经 hvc7 通道（service_daemon 的 cmd.exec）写入的单行命令 FIFO；
+    // 结果写到旁路文件供宿主回读。放 /data/system 而不是 /data/local/tmp：
+    // 后者是 shell:shell 0771，本进程 uid=system 无法创建；/data/system 是 system:system 0775。
+    // 两个文件建好后 chmod 0666，宿主（root/pioneer 或 adb shell）都能读写。
+    private static final String NETCTL_DIR = "/data/system";
+    private static final String NETCTL_FIFO = NETCTL_DIR + "/cdh-netctl.fifo";
+    private static final String NETCTL_RESULT = NETCTL_DIR + "/cdh-netctl.result";
+    // TelephonyManager.DATA_ENABLED_REASON_USER
+    private static final int DATA_ENABLED_REASON_USER = 0;
     private static final Uri CARRIERS_URI = Uri.parse("content://telephony/carriers");
     private static final String[] CANDIDATE_PKGS = new String[] {
         "com.android.settings",
@@ -128,6 +147,7 @@ public final class ImsNetAgent {
             }
             Handler h = new Handler(Looper.myLooper());
             ImsNetAgent agent = new ImsNetAgent(callerCtx, cm, sm, tm, h);
+            agent.startNetCtl();
             h.post(agent::reconcile);
             Looper.loop();
         } catch (Throwable t) {
@@ -798,6 +818,323 @@ public final class ImsNetAgent {
     private static String attr(XmlPullParser xp, String name, String defVal) {
         String v = xp.getAttributeValue(null, name);
         return (v != null && !v.isEmpty()) ? v : defVal;
+    }
+
+    // ==================== 宿主命令通道（FIFO） ====================
+    //
+    // 宿主侧 device_toggle 经 hvc7 事件通道下发
+    //   {"type":"js","script":"cmd.exec(\"…printf … > /data/local/tmp/cdh-netctl.fifo\")"}
+    // 由 service_daemon（root/pioneer）写入本 FIFO；本进程以 system(1000) 身份读命令、
+    // 用 TelephonyManager / ISub 的隐藏接口执行，结果写 NETCTL_RESULT 供宿主回读。
+    // 之所以放在本进程：它已持 MODIFY_PHONE_STATE、已有 ISub 反射与包上下文伪装，
+    // 且常驻，不需要每次 adb push dex。
+
+    private void startNetCtl() {
+        Thread t = new Thread(this::netCtlLoop, "cph-netctl");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void netCtlLoop() {
+        while (true) {
+            ensureNetCtlFifo();
+            BufferedReader reader = null;
+            try {
+                // FIFO 没有写端时 open 会阻塞，正好作为待命；写入端（宿主）一开就继续。
+                reader = new BufferedReader(
+                    new InputStreamReader(new FileInputStream(NETCTL_FIFO), StandardCharsets.UTF_8));
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    line = line.trim();
+                    if (!line.isEmpty()) {
+                        handleNetCtlLine(line);
+                    }
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "netctl fifo read failed: " + t.getMessage());
+            } finally {
+                if (reader != null) {
+                    try {
+                        reader.close();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            sleepQuietly(1000L);
+        }
+    }
+
+    private static void ensureNetCtlFifo() {
+        File f = new File(NETCTL_FIFO);
+        if (f.exists()) {
+            return;
+        }
+        try {
+            Os.mkfifo(NETCTL_FIFO, 0666);
+        } catch (ErrnoException e) {
+            if (e.errno != OsConstants.EEXIST) {
+                Log.w(TAG, "mkfifo " + NETCTL_FIFO + " failed: " + e.getMessage());
+                return;
+            }
+        }
+        try {
+            Os.chmod(NETCTL_FIFO, 0666);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void handleNetCtlLine(String line) {
+        boolean ok = false;
+        String msg;
+        try {
+            String[] parts = line.split("\\s+");
+            switch (parts[0]) {
+                case "ping":
+                    ok = true;
+                    msg = "pong";
+                    break;
+                case "data": {
+                    if (parts.length < 2) {
+                        throw new IllegalArgumentException("data 需要 on|off");
+                    }
+                    boolean enabled = parseSwitch(parts[1]);
+                    setMobileData(enabled);
+                    ok = true;
+                    msg = "data " + (enabled ? "on" : "off");
+                    break;
+                }
+                case "sim": {
+                    if (parts.length < 3) {
+                        throw new IllegalArgumentException("sim 需要 <slot> on|off");
+                    }
+                    int slot = Integer.parseInt(parts[1]);
+                    boolean enabled = parseSwitch(parts[2]);
+                    setSimEnabled(slot, enabled);
+                    ok = true;
+                    msg = "sim " + slot + " " + (enabled ? "on" : "off");
+                    break;
+                }
+                default:
+                    throw new IllegalArgumentException("未知命令: " + parts[0]);
+            }
+        } catch (Throwable t) {
+            Throwable cause = t.getCause() != null ? t.getCause() : t;
+            msg = cause.toString();
+            Log.w(TAG, "netctl " + line + " failed: " + msg);
+        }
+        writeNetCtlResult(ok, line, msg);
+        if (ok) {
+            // SIM/数据状态变化后尽快重跑一次对账（APN / IMS 承载网请求）。
+            handler.postDelayed(this::reconcile, 500L);
+        }
+    }
+
+    private static boolean parseSwitch(String v) {
+        String s = v.toLowerCase(Locale.ROOT);
+        return "on".equals(s) || "1".equals(s) || "true".equals(s) || "enable".equals(s);
+    }
+
+    private void setMobileData(boolean enabled) throws Exception {
+        int subId = resolveActiveSubId();
+        String pkg = pkgContext.getPackageName();
+        // 观测到的口径：svc 以 system 身份执行会 255 退出（空输出），
+        // TelephonyManager 的隐藏投影会“成功返回但不生效”；
+        // 因此直接走 ITelephony.Stub.asInterface(ServiceManager.getService("phone"))。
+        boolean invoked = false;
+        Throwable first = null;
+        try {
+            IBinder b = (IBinder) Class.forName("android.os.ServiceManager")
+                .getMethod("getService", String.class)
+                .invoke(null, "phone");
+            Object itel = Class.forName("com.android.internal.telephony.ITelephony$Stub")
+                .getMethod("asInterface", IBinder.class)
+                .invoke(null, b);
+            Method m = itel.getClass().getMethod(
+                "setDataEnabledForReason", int.class, int.class, boolean.class, String.class);
+            m.invoke(itel, subId, DATA_ENABLED_REASON_USER, enabled, pkg);
+            invoked = true;
+            Log.i(TAG, "ITelephony.setDataEnabledForReason subId=" + subId + " enabled=" + enabled);
+        } catch (Throwable t) {
+            first = t;
+            Log.w(TAG, "ITelephony 调用失败: " + t);
+        }
+        if (!invoked) {
+            // 兜底：TelephonyManager 的两参 SystemApi 投影
+            try {
+                Method m = tm.getClass().getDeclaredMethod(
+                    "setDataEnabledForReason", int.class, boolean.class);
+                m.setAccessible(true);
+                m.invoke(tm, DATA_ENABLED_REASON_USER, enabled);
+                invoked = true;
+            } catch (Throwable t) {
+                throw new IllegalStateException("设置移动数据失败: " + first + " / " + t);
+            }
+        }
+        // 回读真实状态（mDataEnabled 由 TelephonyRegistry 暴露，取不到就跳过）。
+        try {
+            Boolean now = (Boolean) tm.getClass().getMethod("isDataEnabled").invoke(tm);
+            Log.i(TAG, "isDataEnabled -> " + now + "（期望 " + enabled + "）");
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private void setSimEnabled(int slot, boolean enabled) throws Exception {
+        Object isub = obtainISub();
+        if (isub == null) {
+            throw new IllegalStateException("isub 服务不可用");
+        }
+        int subId = -1;
+        Class<?> ic = isub.getClass();
+        try {
+            Object v = ic.getMethod("getSubId", int.class).invoke(isub, slot);
+            if (v instanceof int[]) {
+                int[] arr = (int[]) v;
+                if (arr.length > 0) {
+                    subId = arr[0];
+                }
+            } else if (v instanceof Integer) {
+                subId = (Integer) v;
+            }
+        } catch (Throwable ignored) {
+        }
+        if (subId <= 0) {
+            try {
+                // SubscriptionManager.getSubId(int) 是隐藏 API，走公开的订阅列表按槽位匹配。
+                List<SubscriptionInfo> subs = sm != null ? sm.getActiveSubscriptionInfoList() : null;
+                if (subs != null) {
+                    for (SubscriptionInfo si : subs) {
+                        if (si.getSimSlotIndex() == slot) {
+                            subId = si.getSubscriptionId();
+                            break;
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (subId <= 0) {
+            // 停用后该卡不再出现在活动订阅里，slot→subId 只能靠停用时缓存下来的值。
+            subId = readCachedSubId(slot);
+        }
+        if (subId <= 0) {
+            throw new IllegalStateException("slot " + slot + " 没有订阅");
+        }
+        ic.getMethod("setUiccApplicationsEnabled", boolean.class, int.class)
+            .invoke(isub, enabled, subId);
+        // 无论启停都刷新缓存：停用后下一次启用要靠它。
+        writeCachedSubId(slot, subId);
+        Log.i(TAG, "setUiccApplicationsEnabled slot=" + slot + " subId=" + subId + " enabled=" + enabled);
+    }
+
+    private static String subIdCachePath(int slot) {
+        return NETCTL_DIR + "/cdh-netctl.subid." + slot;
+    }
+
+    private static int readCachedSubId(int slot) {
+        File f = new File(subIdCachePath(slot));
+        if (!f.exists()) {
+            return -1;
+        }
+        try (BufferedReader r = new BufferedReader(
+            new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {
+            String line = r.readLine();
+            if (line != null) {
+                return Integer.parseInt(line.trim());
+            }
+        } catch (Throwable ignored) {
+        }
+        return -1;
+    }
+
+    private static void writeCachedSubId(int slot, int subId) {
+        Writer w = null;
+        try {
+            w = new OutputStreamWriter(
+                new FileOutputStream(subIdCachePath(slot)), StandardCharsets.UTF_8);
+            w.write(Integer.toString(subId));
+            w.flush();
+            try {
+                Os.chmod(subIdCachePath(slot), 0666);
+            } catch (Throwable ignored) {
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "write subId cache failed: " + t.getMessage());
+        } finally {
+            if (w != null) {
+                try {
+                    w.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private static void writeNetCtlResult(boolean ok, String cmd, String msg) {
+        String json = "{\"ok\":" + ok
+            + ",\"cmd\":\"" + jsonEscape(cmd) + "\""
+            + ",\"msg\":\"" + jsonEscape(msg) + "\""
+            + ",\"time\":" + (System.currentTimeMillis() / 1000L) + "}\n";
+        Writer w = null;
+        try {
+            w = new OutputStreamWriter(new FileOutputStream(NETCTL_RESULT), StandardCharsets.UTF_8);
+            w.write(json);
+            w.flush();
+            try {
+                Os.chmod(NETCTL_RESULT, 0666);
+            } catch (Throwable ignored) {
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "write " + NETCTL_RESULT + " failed: " + t.getMessage());
+        } finally {
+            if (w != null) {
+                try {
+                    w.close();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+    }
+
+    private static String jsonEscape(String s) {
+        if (s == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(s.length() + 8);
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"':
+                    sb.append("\\\"");
+                    break;
+                case '\\':
+                    sb.append("\\\\");
+                    break;
+                case '\n':
+                    sb.append("\\n");
+                    break;
+                case '\r':
+                    sb.append("\\r");
+                    break;
+                case '\t':
+                    sb.append("\\t");
+                    break;
+                default:
+                    if (c < 0x20) {
+                        sb.append(String.format(Locale.ROOT, "\\u%04x", (int) c));
+                    } else {
+                        sb.append(c);
+                    }
+            }
+        }
+        return sb.toString();
+    }
+
+    private static void sleepQuietly(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private void reconcile() {

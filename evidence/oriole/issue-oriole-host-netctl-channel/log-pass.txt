@@ -1,0 +1,65 @@
+# 改造后的通过记录（2026-12-01，oriole 15-BP1A 实例 8）
+
+## 0. 前置
+
+```
+adb shell getprop sys.boot_completed
+1
+adb shell ls -l /data/system/cdh-netctl.fifo
+prw-rw-rw- 1 system system 0 2025-03-27 06:59 /data/system/cdh-netctl.fifo
+adb shell getprop init.svc.vendor.cph_ims_netmgr
+running
+adb shell settings get global mobile_data
+1
+adb shell getprop gsm.sim.state
+LOADED
+```
+
+## 1. 移动数据（经 hvc7 通道，无 adb 写入）
+
+```
+POST /api/daemon/device/toggle  {"action":"data","enabled":false}
+{"action":"data","enabled":false,"note":"移动数据已关闭（经 hvc7 通道）：data off","ok":true,"slot":0}
+
+adb shell settings get global mobile_data
+0
+
+POST /api/daemon/device/toggle  {"action":"data","enabled":true}
+{"action":"data","enabled":true,"note":"移动数据已开启（经 hvc7 通道）：data on","ok":true,"slot":0}
+
+adb shell settings get global mobile_data
+1
+```
+
+## 2. SIM 停用/启用
+
+```
+POST /api/daemon/device/toggle  {"action":"sim","slot":0,"enabled":false}
+{"action":"sim","enabled":false,"note":"SIM 1 已停用（经 hvc7 通道）：sim 0 off","ok":true,"slot":0}
+
+adb shell getprop gsm.sim.state
+NOT_READY
+adb shell cat /data/system/cdh-netctl.subid.0
+1
+
+POST /api/daemon/device/toggle  {"action":"sim","slot":0,"enabled":true}
+{"action":"sim","enabled":true,"note":"SIM 1 已启用（经 hvc7 通道）：sim 0 on","ok":true,"slot":0}
+
+adb shell getprop gsm.sim.state
+LOADED
+```
+
+## 3. 客机执行日志
+
+```
+adb shell logcat -d -s CphImsNetAgent | tail -3
+I CphImsNetAgent: ITelephony.setDataEnabledForReason subId=1 enabled=false
+```
+
+## 4. 结果文件样例
+
+```
+adb shell cat /data/system/cdh-netctl.result
+{"ok":true,"cmd":"data off","msg":"data off","time":1796103838}
+{"ok":true,"cmd":"sim 0 off","msg":"sim 0 off","time":1796103390}
+```
