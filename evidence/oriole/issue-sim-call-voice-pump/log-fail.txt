@@ -1,0 +1,40 @@
+# 修复前现场（2026-12-01 11:40~11:45，oriole A14 实例1 ↔ oriole A15 实例1）
+
+## 1. 信令已通、语音只有一端
+
+$ curl -s "http://127.0.0.1:9050/api/daemon/relay/status?token=***" | python3 -c '...'
+11:40:30.836 dial   oriole_14-AP2A.240905.003.F1-20240815/1 -> oriole_15-BP1A.250505.005-20250326/1  caller=4 callee=2
+11:40:36.603 voice-bridge  oriole_15-BP1A.250505.005-20250326/1 -> oriole_14-AP2A.240905.003.F1-20240815/1  已建立语音 PCM 交叉对拉
+11:40:36.603 answer oriole_15-BP1A.250505.005-20250326/1 -> oriole_14-AP2A.240905.003.F1-20240815/1
+
+calls[0].voice = {"aToB":0,"bToA":1070080}
+
+（aToB = 主叫上行→被叫下行 = 0；bToA = 被叫上行→主叫下行 = 1045 KiB）
+
+## 2. 两端 Guest 的 voice 通道日志
+
+$ ls -l out/core/daemon/runtime/oriole_14-AP2A.240905.003.F1-20240815/1/channels/voice.sock.log
+-rw-r--r--  4762624  voice.sock.log      (4.6 MiB，11:45 仍在增长)
+
+$ ls -l out/core/daemon/runtime/oriole_15-BP1A.250505.005-20250326/1/channels/voice.sock.log
+-rw-r--r--  0  voice.sock.log                (0 字节，全程无任何 PCM)
+
+A14 侧日志内容为 PCM16/48k/stereo 裸流（首尾 hexdump 均为静音/极小幅度样本），
+说明主叫 HAL 在通话态确实在写 /dev/hvc13；被叫 HAL 一个字节都没写，也没读。
+
+## 3. 两端框架状态均为通话中
+
+A14/A15 `dumpsys telecom`：Call state=ACTIVE；`dumpsys audio`：mode=MODE_IN_CALL。
+即信令与音频模式都到位，唯独被叫侧没有音频流参与。
+
+## 4. 根因
+
+`VoiceBridge` 的 `ensureOpen()/writeUplink()/readDownlink()` 只被
+`VdacStreamOut::transfer` / `VdacStreamIn::transfer` 调用：
+
+- 模拟 modem 的 SIM 通话不经过 AP 的 AudioFlinger（framework 不为通话声音开
+  AudioTrack/AudioRecord）。主叫侧因拨号音等偶发有输出流，才写出 4.6 MiB；
+- 被叫侧没有任何活跃流 → `/dev/hvc13` 从未被 open，读端也不存在，
+  中继的 `io.Copy` 写满 socket 缓冲（≈1 MiB）后阻塞，两端计数定格在 0 / 1070080。
+
+结论：语音通道的 open/read 不能挂在“是否有活跃音频流”上，通话态必须由 HAL 自己泵。

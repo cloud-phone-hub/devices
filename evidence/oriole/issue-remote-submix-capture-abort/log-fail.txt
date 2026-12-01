@@ -1,0 +1,48 @@
+# 修复前现场（2026-12-01 12:12，oriole A15 实例1）
+
+## 1. 现象
+
+$ scrcpy -s 127.0.0.1:5935 --no-video --audio-source=output --audio-codec=raw \
+        --record=out/devices/tmp/a15-out.wav --time-limit=8
+ERROR: Demuxer 'audio': stream disabled due to connection error
+（WAV 只有 110 字节头）
+
+## 2. Guest 内 audioserver 自杀
+
+12:12:22.600 F DEBUG : Abort message: 'TimeCheck timeout for IAudioPolicyService::listAudioPatches
+ scheduled 12:12:16.548 on thread 10542
+Timeout ms 5000.00 (3000.00 + 2000.00) elapsed steady ms 5001.6504
+HAL pids [ 10516 10517 ]
+secondChanceCount 3
+analysis [ mutex wait chain [ 10542, 10519 (by AudioPolicyService_Mutex) ] ]
+pending [ { IAudioPolicyService::listAudioPorts ... } { DeviceHalAidl::openOutputStream
+ scheduled 12:12:16.552 tid 10519 } ]
+mutex wait chain [
+{ tid: 10519 (holding AudioPolicyService_Mutex) callstack [
+  #00 __ioctl+8
+  #01 ioctl+156
+  #02 ... alarm / pcm ioctl
+] } ]'
+
+12:12:16.552 D DeviceHalAidl: [r_submix] openOutputStream: handle: 29 devices 8000 flags 0
+12:12:16.552 I cdh_audio: setAudioPortConfig: r_submix port=102(Remote Submix Out) …
+12:12:16.552 I cdh_audio: setAudioPortConfig: r_submix port=10(r_submix output) …
+（此后 HAL 线程卡死，5 s 后被看门狗 dump + audioserver abort）
+
+12:12:21.565 F DEBUG : Cmdline: /vendor/bin/hw/android.hardware.audio.service  pid: 10516
+12:12:21.565 F DEBUG : #03 pc 0000000000212180  … ModuleImpl::openOutputStream(...)+600
+
+## 3. 根因
+
+`ModuleImpl::openOutputStream` 对**所有** role 都执行：
+
+    auto alsa = std::make_unique<AlsaPcm>();
+    alsa->open("/dev/snd/pcmC0D0p", 48000, 2);
+
+QEMU intel-hda 的 PCM 节点不是 dmix，ALSA 独占；主播放流已经打开该节点，
+r_submix 再 open 同一个节点会**一直阻塞**。而这次 open 发生在
+AudioPolicyService 持有全局 `AudioPolicyService_Mutex` 的调用链里，
+5 s 看门狗（TimeCheck）直接 abort audioserver，`AudioRecord` 随后拿到
+`DEAD_OBJECT(-32)` → scrcpy 音频流立即断开。
+
+r_submix 是虚拟环回（它的 out/in 共用进程内 VirtualDac），本来就不需要声卡时钟。

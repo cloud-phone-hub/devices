@@ -192,8 +192,9 @@ ModuleImpl::ModuleImpl(Role role) : mRole(role) {
             std::make_shared<cdh::audio::VirtualDac>();
     mDac = sDac;
     // 通话语音桥同样进程内单例：updateAudioMode 与各流看到的 inCall 状态必须一致。
+    // 下行 PCM 落同一个 VirtualDac，REMOTE_SUBMIX/录音/推流才能捕获到对端声音。
     static std::shared_ptr<cdh::audio::VoiceBridge> sBridge =
-            std::make_shared<cdh::audio::VoiceBridge>();
+            std::make_shared<cdh::audio::VoiceBridge>("/dev/hvc13", sDac);
     mBridge = sBridge;
     buildConfig();
 }
@@ -973,10 +974,17 @@ ndk::ScopedAStatus ModuleImpl::openOutputStream(const IModule::OpenOutputStreamA
     // 提供真实时钟背压（修复音频时钟偏快 1.25x -> 在线播放 2 倍速快进）。
     // 设备固定 PCM16 / 48kHz / stereo（VirtualDac 同参）；打开失败回退纯内存
     // VirtualDac（REMOTE_SUBMIX 捕获不受影响），不阻断播放。
-    auto alsa = std::make_unique<cdh::audio::AlsaPcm>();
-    if (!alsa->open("/dev/snd/pcmC0D0p", cdh::audio::kSampleRateHz,
-                    cdh::audio::kChannelCount)) {
-        alsa.reset();
+    // 只有 primary 能碰声卡：r_submix/bluetooth 是虚拟环回口，若也去 open 同一个
+    // /dev/snd/pcmC0D0p（ALSA 非 dmix 独占），第二次 open 会一直阻塞，
+    // AudioPolicyService 持有全局锁等它 → 5 s 看门狗 abort 整个 audioserver
+    // （实测 scrcpy --audio-source=output 必崩：pending DeviceHalAidl::openOutputStream）。
+    std::unique_ptr<cdh::audio::AlsaPcm> alsa;
+    if (mRole == Role::Primary) {
+        alsa = std::make_unique<cdh::audio::AlsaPcm>();
+        if (!alsa->open("/dev/snd/pcmC0D0p", cdh::audio::kSampleRateHz,
+                        cdh::audio::kChannelCount)) {
+            alsa.reset();
+        }
     }
     auto stream = ndk::SharedRefBase::make<VdacStreamOut>(std::move(channel), mDac,
                                                           voiceBridgeForRole(),

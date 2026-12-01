@@ -18,8 +18,10 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace cdh::audio {
@@ -67,29 +69,45 @@ class VirtualDac {
 // 通话语音 PCM 桥：Guest 音频 HAL 在 MODE_IN_CALL / MODE_IN_COMMUNICATION 时启用，
 // 通过 virtio-console 字符设备（/dev/hvcN）与宿主 daemon 中继交换原始 PCM16/48k/stereo 字节：
 //  - writeUplink：把输出流（扬声器）PCM 写给宿主（本端"说话"，由中继送到对端扬声器）；
-//  - readDownlink：从宿主读入对端 PCM（本端"听到"），通话中替代麦克风的 VirtualDac 回声，
-//    避免"扬声器回声→麦克风→再发回对端"的自环。
-// 全程非阻塞：设备未就绪或宿主未读时丢弃/返回 0，绝不影响音频时钟。
+//  - 下行泵线程：通话态由 VoiceBridge 自己独占读 /dev/hvcN（不再依赖"是否有活跃音频流"），
+//    把对端 PCM 写入扬声器缓冲（VirtualDac，供 REMOTE_SUBMIX/录音/推流捕获）与下行环形缓冲；
+//  - readDownlink：从下行环形缓冲非阻塞取对端 PCM（本端"听到"），由输入流在通话态读取。
+//
+// 为什么要有泵线程：SIM 通话不经过 AP 的音频流（framework 在 MODE_IN_CALL 下不会为通话
+// 声音开 AudioTrack/AudioRecord），此前 open/read 只挂在流的 transfer 上，导致被叫侧
+// 的 audio HAL 从不打开 /dev/hvcN，语音桥两端只有一端在动（实测一端 4.7 MB、另一端 0 B）。
 class VoiceBridge {
   public:
-    explicit VoiceBridge(std::string devicePath = "/dev/hvc13");
+    explicit VoiceBridge(std::string devicePath = "/dev/hvc13",
+                         std::shared_ptr<VirtualDac> speaker = nullptr);
     ~VoiceBridge();
 
-    void setInCall(bool inCall) { mInCall.store(inCall, std::memory_order_relaxed); }
+    // 通话态切换：进入时打开设备并启动下行泵线程，退出时停泵并清空下行缓冲。
+    void setInCall(bool inCall);
     bool inCall() const { return mInCall.load(std::memory_order_relaxed); }
 
     // 非阻塞写：把本端输出 PCM 送给宿主（上行）。
     void writeUplink(const void* data, size_t bytes);
-    // 非阻塞读：读入对端 PCM（下行）；返回实际读到字节数，0 表示暂无数据。
+    // 非阻塞读：从下行环形缓冲取对端 PCM；返回实际读到字节数，0 表示暂无数据。
     size_t readDownlink(void* out, size_t bytes);
 
   private:
     void ensureOpen();
+    void startPump();
+    void stopPump();
+    void pumpLoop();
 
     std::string mDevicePath;
     std::atomic<bool> mInCall{false};
     std::atomic<int> mFd{-1};
     std::mutex mMutex;
+    // 扬声器缓冲：下行 PCM 与本地播放共用同一个 VirtualDac（REMOTE_SUBMIX 捕获出口）。
+    std::shared_ptr<VirtualDac> mSpeaker;
+    // 下行环形缓冲：泵线程写、输入流读，二者不争抢 /dev/hvcN。
+    VirtualDac mDownlink;
+    std::thread mPump;
+    std::atomic<bool> mPumpStop{false};
+    std::mutex mPumpMutex;  // 保护泵线程启停（setInCall 与析构并发安全）
 };
 
 }  // namespace cdh::audio

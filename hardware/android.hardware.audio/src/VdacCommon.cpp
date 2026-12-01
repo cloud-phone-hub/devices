@@ -7,11 +7,13 @@
 #include "VdacCommon.h"
 
 #include <fcntl.h>
+#include <poll.h>
 #include <termios.h>
 #include <unistd.h>
 
 #include <algorithm>
 #include <cerrno>
+#include <chrono>
 #include <cstring>
 #include <utility>
 
@@ -88,9 +90,11 @@ uint64_t VirtualDac::framesWritten() const {
 
 // ---------------- VoiceBridge（通话语音 PCM 桥） ----------------
 
-VoiceBridge::VoiceBridge(std::string devicePath) : mDevicePath(std::move(devicePath)) {}
+VoiceBridge::VoiceBridge(std::string devicePath, std::shared_ptr<VirtualDac> speaker)
+    : mDevicePath(std::move(devicePath)), mSpeaker(std::move(speaker)) {}
 
 VoiceBridge::~VoiceBridge() {
+    setInCall(false);
     int fd = mFd.exchange(-1);
     if (fd >= 0) ::close(fd);
 }
@@ -137,23 +141,72 @@ void VoiceBridge::writeUplink(const void* data, size_t bytes) {
     }
 }
 
-size_t VoiceBridge::readDownlink(void* out, size_t bytes) {
-    if (bytes == 0) return 0;
-    ensureOpen();
-    const int fd = mFd.load(std::memory_order_acquire);
-    if (fd < 0) return 0;
-    size_t total = 0;
-    uint8_t* p = static_cast<uint8_t*>(out);
-    while (total < bytes) {
-        ssize_t n = ::read(fd, p + total, bytes - total);
-        if (n > 0) {
-            total += static_cast<size_t>(n);
+// setInCall：通话态切换时启停下行泵线程。泵线程独立于音频流存在——
+// framework 在 MODE_IN_CALL 下不会为通话声音开 AudioTrack/AudioRecord，靠流驱动
+// 去打开 /dev/hvcN 会导致一侧永远没有通道（实测被叫侧 0 字节）。
+void VoiceBridge::setInCall(bool inCall) {
+    if (mInCall.exchange(inCall) == inCall) return;
+    if (inCall) {
+        ensureOpen();
+        startPump();
+    } else {
+        stopPump();
+    }
+}
+
+void VoiceBridge::startPump() {
+    std::lock_guard<std::mutex> lock(mPumpMutex);
+    if (mPump.joinable()) return;
+    mPumpStop.store(false, std::memory_order_relaxed);
+    mPump = std::thread(&VoiceBridge::pumpLoop, this);
+}
+
+void VoiceBridge::stopPump() {
+    std::lock_guard<std::mutex> lock(mPumpMutex);
+    mPumpStop.store(true, std::memory_order_relaxed);
+    if (mPump.joinable()) mPump.join();
+    mDownlink.flush();
+}
+
+// pumpLoop：独占读 /dev/hvcN 的下行 PCM，一路写扬声器缓冲（REMOTE_SUBMIX/录音/推流
+// 捕获），一路写下行环形缓冲（供输入流在通话态读取）。poll 超时 20ms，便于及时响应
+// 停泵；设备异常时关 fd 重开，绝不让线程静默退出。
+void VoiceBridge::pumpLoop() {
+    std::vector<uint8_t> scratch(4096);
+    while (!mPumpStop.load(std::memory_order_relaxed)) {
+        ensureOpen();
+        const int fd = mFd.load(std::memory_order_acquire);
+        if (fd < 0) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(50));
             continue;
         }
-        if (n < 0 && errno == EINTR) continue;
-        break;  // EAGAIN：暂无对端数据
+        struct pollfd pfd{};
+        pfd.fd = fd;
+        pfd.events = POLLIN;
+        const int ready = ::poll(&pfd, 1, 20);
+        if (ready <= 0) continue;
+        const ssize_t n = ::read(fd, scratch.data(), scratch.size());
+        if (n <= 0) {
+            if (n < 0 && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)) continue;
+            if (n < 0) {
+                // 设备异常：丢弃旧 fd，下轮循环重开，避免泵线程无声退出。
+                const int stale = mFd.exchange(-1, std::memory_order_acq_rel);
+                if (stale >= 0) ::close(stale);
+                std::this_thread::sleep_for(std::chrono::milliseconds(50));
+            }
+            continue;
+        }
+        const size_t bytes = static_cast<size_t>(n);
+        if (mSpeaker) mSpeaker->write(scratch.data(), bytes);
+        mDownlink.write(scratch.data(), bytes);
     }
-    return total;
+}
+
+// readDownlink：从下行环形缓冲取对端 PCM（泵线程已把 /dev/hvcN 的数据搬进来），
+// 非阻塞、不补零，由 AudioFlinger 对不足部分补静音。
+size_t VoiceBridge::readDownlink(void* out, size_t bytes) {
+    if (bytes == 0) return 0;
+    return mDownlink.read(out, bytes);
 }
 
 }  // namespace cdh::audio

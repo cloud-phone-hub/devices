@@ -640,7 +640,8 @@ ndk::ScopedAStatus VdacStreamIn::setHwGain(const std::vector<float>& in_channelG
         return ::android::OK;
     }
     // 通话中：下行不再读 VirtualDac 回声（否则会把自己刚写出去的上行又收回来形成自环），
-    // 改为从宿主 voice 通道读对端 PCM；暂无数据返回 0 帧，由 AudioFlinger 补静音。
+    // 改为从 VoiceBridge 下行环形缓冲读对端 PCM（泵线程把 /dev/hvcN 数据搬进该缓冲）；
+    // 暂无数据返回 0 帧，由 AudioFlinger 补静音。
     if (mBridge && mBridge->inCall()) {
         const size_t got = mBridge->readDownlink(buffer, bytes);
         *actualFrames = (got / frameSize);

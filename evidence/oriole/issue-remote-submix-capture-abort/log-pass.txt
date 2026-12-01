@@ -1,0 +1,52 @@
+# 修复后复测（2026-12-01 12:16~12:18，oriole A15 上新 HAL）
+
+## 1. 部署
+
+$ adb -s 127.0.0.1:5935 shell 'md5sum /vendor/bin/hw/android.hardware.audio.service'
+8041cc385dd05ccbdc73bd8318c33c0f  /vendor/bin/hw/android.hardware.audio.service
+$ md5sum out/devices/vendor/android15/bin/hw/android.hardware.audio.service
+8041cc385dd05ccbdc73bd8318c33c0f
+patch.img sha256 db166941bf59
+
+## 2. 采集成整机播放（REMOTE_SUBMIX）不再崩 audioserver
+
+通话中：
+$ adb -s 127.0.0.1:5935 shell 'pidof audioserver'
+574
+$ scrcpy -s 127.0.0.1:5935 --no-video --audio-source=output --audio-codec=raw \
+        --record=out/devices/tmp/a15-out2.wav --time-limit=12 &
+$ adb -s 127.0.0.1:5927 shell 'cat /data/local/tmp/tone.raw > /dev/hvc13'
+$ adb -s 127.0.0.1:5935 shell 'pidof audioserver'
+574                                  ← 与采集前同一个 pid，未重启
+$ ls -l out/devices/tmp/a15-out2.wav
+-rw-r--r-- 1 … 1532014  12:17 a15-out2.wav
+
+scrcpy 日志：
+INFO: Recording started to wav file: out/devices/tmp/a15-out2.wav
+INFO: Recording complete to wav file: out/devices/tmp/a15-out2.wav
+
+## 3. 录到的内容就是对端注入的 1 kHz 测试音
+
+0.00 s 前 32 个样本（L/R 相同，12000 峰值的标准正弦，48 样本一周期）：
+(0,0,1566,1566,3105,3105,4592,4592,5999,5999,7305,7305,8485,8485,9520,9520,
+ 10392,10392,11086,11086,11591,11591,11897,11897,12000,12000,11897,11897,
+ 11591,11591,11086,11086)
+1.00 s 同相位延续（48000 样本正好 1000 个周期）。
+
+## 4. 空闲无播放时仍是“无数据”（不是噪声）
+
+$ scrcpy … --audio-source=output --record=a15-idle.wav --time-limit=5
+$ ls -l out/devices/tmp/a15-idle.wav
+110 字节（仅 WAV 头）——HAL 输入流在没有可捕获 PCM 时返回 0 帧，
+scrcpy 不产生音频包，符合预期。
+
+## 5. A14 新盘集冒烟（同一份修复）
+
+$ adb -s 127.0.0.1:5927 shell 'md5sum /vendor/bin/hw/android.hardware.audio.service; pidof audioserver'
+3731cb785630c73fec6c904d5a80dbf9  /vendor/bin/hw/android.hardware.audio.service
+604
+$ scrcpy -s 127.0.0.1:5927 --no-video --audio-source=output --audio-codec=raw \
+        --record=out/devices/tmp/a14-out.wav --time-limit=6
+INFO: Recording complete to wav file: out/devices/tmp/a14-out.wav
+$ adb -s 127.0.0.1:5927 shell 'pidof audioserver'
+604                                  ← 未重启

@@ -1,0 +1,97 @@
+# 修复后复测（2026-12-01 12:02~12:09，oriole A14 ↔ A15，均用新盘集重启）
+
+## 1. 部署核对（Guest HAL 与构建产物一致）
+
+$ adb -s 127.0.0.1:5927 shell 'md5sum /vendor/bin/hw/android.hardware.audio.service'
+8bdd35323b70fb98b36df1304ae80b23  /vendor/bin/hw/android.hardware.audio.service
+$ md5sum out/devices/vendor/android14/bin/hw/android.hardware.audio.service
+8bdd35323b70fb98b36df1304ae80b23
+
+$ adb -s 127.0.0.1:5935 shell 'md5sum /vendor/bin/hw/android.hardware.audio.service'
+932c00b619ba74c5ab35b9a365b1d4da
+$ md5sum out/devices/vendor/android15/bin/hw/android.hardware.audio.service
+932c00b619ba74c5ab35b9a365b1d4da
+
+$ nm -C out/devices/vendor/android14/bin/hw/android.hardware.audio.service | grep VoiceBridge
+000000000021bdc8 T cdh::audio::VoiceBridge::setInCall(bool)
+000000000021c128 T cdh::audio::VoiceBridge::startPump()
+000000000021c2cc T cdh::audio::VoiceBridge::pumpLoop()
+000000000021c1e8 T cdh::audio::VoiceBridge::stopPump()
+
+## 2. 通话建立
+
+$ adb -s 127.0.0.1:5927 shell 'am start -a android.intent.action.CALL -d tel:+8613215555934'
+$ adb -s 127.0.0.1:5935 shell 'input keyevent 5'      # 接听
+$ adb -s 127.0.0.1:5935 shell 'dumpsys telecom | grep -m2 -o "state=[A-Z]*"'
+state=ACTIVE
+state=ACTIVE
+
+relay trace：
+12:02:36 dial  oriole_14…/1 -> oriole_15…/1
+12:02:36 voice-bridge  oriole_15…/1 -> oriole_14…/1
+12:02:36 answer
+
+## 3. 双向通道不再一头堵死（修复前被叫方向卡在 1,070,080 B）
+
+# 起始
+calls[0].voice = {"aToB": 0, "bToA": 0}
+
+# A14 写 2 MiB 到 /dev/hvc13
+$ adb -s 127.0.0.1:5927 shell 'dd if=/dev/zero bs=4096 count=512 of=/dev/hvc13'
+calls[0].voice = {"aToB": 0, "bToA": 2097152}
+
+# A15 反向写 2 MiB
+$ adb -s 127.0.0.1:5935 shell 'dd if=/dev/zero bs=4096 count=512 of=/dev/hvc13'
+calls[0].voice = {"aToB": 2097152, "bToA": 2097152}
+$ ls -l out/core/daemon/runtime/oriole_15…/1/channels/voice.sock.log
+2097152  12-01 12:03
+
+（被叫侧这次能持续消费到 2 MiB，说明 A15 的 VoiceBridge 泵线程确实在读 /dev/hvc13。）
+
+## 4. 端到端：A14 注入 1 kHz 测试音，A15 Guest 内录到
+
+$ python3 生成 out/devices/tmp/tone-1k-48k-stereo.raw（4 s，12000 幅度，768000 字节）
+$ adb -s 127.0.0.1:5927 push out/devices/tmp/tone-1k-48k-stereo.raw /data/local/tmp/tone.raw
+$ adb -s 127.0.0.1:5935 … scrcpy -s 127.0.0.1:5935 --no-video --audio-source=mic \
+      --audio-codec=raw --record=out/devices/tmp/a15-mic.wav --time-limit=10
+$ adb -s 127.0.0.1:5927 shell 'cat /data/local/tmp/tone.raw > /dev/hvc13'
+INFO: Recording complete to wav file: out/devices/tmp/a15-mic.wav   (1532014 B)
+
+录音分析（wave，48 kHz / 2ch，7.98 s，Goertzel 每 100 ms）：
+ 0.05s rms= 9957 {250:54, 500:56, 1000:599, 2000:31, 4000:19, 8000:5}
+ 0.5s  rms=15766 {250:50, 500:142, 1000:1345, 2000:81, 4000:32, 8000:22}
+ 2s    rms=15041 {250:55, 500:98, 1000:1110, 2000:65, 4000:23, 8000:9}
+ 4s    rms=15553 {250:40, 500:88, 1000:607, 2000:32, 4000:29, 8000:16}
+ 6s    rms=14858 {250:33, 500:143, 1000:1029, 2000:72, 4000:21, 8000:27}
+→ 1 kHz 在所有窗口都显著高于其它频点，对端测试音进入 A15 输入流。
+
+## 5. 上行仍由 HAL 输出流投递
+
+$ ls -l out/core/daemon/runtime/oriole_14…/1/channels/voice.sock.log
+4,762,624 (修复前遗留) → 9,931,776 (本次通话中)
+本次手工注入 768000 + 2,097,152 = 2.86 MiB，其余 ~2.3 MiB 为 HAL 输出流自身写入。
+
+挂断：
+12:06:57 voice-summary 上行 2097152 字节 / 下行 5169152 字节
+12:06:57 hangup
+
+## 6. 短信回归（重建后）
+
+A14→A15：
+12:07:59 sms  oriole_15…/1  (detail 为空 = 无错)
+$ adb -s 127.0.0.1:5935 shell 'content query --uri content://sms/inbox --projection body:address'
+Row: 0 body=cdh-sms-voicefix-1, address=+8613215555926
+
+A15→A14：
+12:08:40 sms  oriole_14…/1  (detail 为空)
+$ adb -s 127.0.0.1:5927 shell 'content query --uri content://sms/inbox --projection body'
+Row: 0 body=cdh-sms-a15toa14
+
+## 7. 已知未通
+
+$ scrcpy -s 127.0.0.1:5935 --no-video --audio-source=output --audio-codec=raw --record=a15.wav
+ERROR: Demuxer 'audio': stream disabled due to connection error   （文件只有 WAV 头）
+$ adb -s 127.0.0.1:5935 logcat -d | grep AudioRecord
+E AudioRecord: createRecord_l(15): AudioFlinger could not create record track, status: -32
+E AudioRecordingConfiguration: Error retrieving list of audio patches
+（r_submix 输入流本身 open OK：openInputStream: r_submix OK … active=1）
