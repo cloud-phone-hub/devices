@@ -66,3 +66,26 @@
 - keymint 指纹为何在 12-01 05:42 发生变化（`dist` 二进制重建 / `WorkspaceRoot` 口径）尚未收敛，
   参见 Web 运行 `r_20261201_013434123` 的诊断轨迹；若后续再出现「HAL 突然全量重编」，应先确认
   指纹口径是否被二进制版本带偏。
+
+## 7. 续：运行态暴露的两处阶段顺序问题（同日 10:00–10:30）
+
+续建只跑了 `--from build_hardware`，漏掉了 05/06，运行态因此连撞两个坑，均已在同一轮修掉：
+
+1. **一直重启**：`vda.img` 里 `boot_*/vendor_boot_*` 仍是 lineage 底盘原版（通用 ramdisk），
+   first-stage fstab 要求 `odm_a` 逻辑分区，而官方 `super.img` 没有该分区 →
+   `init: DM_DEV_STATUS failed for odm_a` → `Failed to mount /odm` →
+   `Failed to mount required partitions early` → `InitFatalReboot: signal 6`，15 次重启循环。
+   修：补跑 `build_boot`（80 MiB）+ `build_vendor_boot`（21 MiB，注入合并后的
+   `first_stage_ramdisk/system/etc/fstab.mt6878`）再重打 `pack_vda`，重启归零、odm 失败归零。
+2. **卡开机 logo**：`vold: ReadDefaultFstab(): failed to find device default fstab` →
+   `/data` 未挂载（只读）→ `zygote` 反复 `signal 6`。根因是 **09 早于 06 跑完**：
+   09 步骤 9.6 需要 `vendor_boot/fstab.<board>` 缓存，缓存缺失时只告警
+   `vendor/etc 不放入 fstab`，于是 `vendor.img` 里没有 `fstab.mt6878`。
+   修：06 产出缓存后重跑 `--from build_vendor`（09 写入 `vendor/etc/fstab.mt6878`、
+   重出 `vendor.img` 182,284,288 B、`patch.img` sha256 变 `3cc41805e1c2`、重打 vda），
+   重启后 `vold: __mount(userdata,/data,f2fs)=0: Success`、`sys.boot_completed=1`、zygote 无崩溃。
+
+**遗留（重要）**：`device build` 未强制「06 先于 09」的顺序约束——单独 `--from/--only` 续建时
+05/06 被跳过不会报错，09 拿不到 fstab 缓存也只告警，问题要到设备启动才暴露。建议在 09 把
+fstab 缓存缺失从 `[warn]` 升级为硬失败（或让 pack_vda 校验 `vendor.img` 内存在
+`/etc/fstab.<board>`），避免同类「构建全绿、开机卡 logo」再次发生。
