@@ -1,0 +1,311 @@
+{
+  "external": [
+    "cdh_redirect",
+    "device_info",
+    "input_identity",
+    "kernelsu",
+    "virtio_media"
+  ],
+  "redirect": [
+    {
+      "from": "/vendor/etc",
+      "to": "/mnt/vendorpatch/vendor/etc",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/bin",
+      "to": "/mnt/vendorpatch/vendor/bin",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib",
+      "to": "/mnt/vendorpatch/vendor/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/lib64",
+      "to": "/mnt/vendorpatch/vendor/lib64",
+      "type": "dir"
+    },
+    {
+      "from": "/vendor/build.prop",
+      "to": "/mnt/vendorpatch/vendor/build.prop",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/ueventd.rc",
+      "to": "/mnt/vendorpatch/vendor/ueventd.rc",
+      "type": "file"
+    },
+    {
+      "from": "/vendor_dlkm/lib",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib",
+      "type": "dir"
+    },
+    {
+      "from": "/odm",
+      "to": "/odm",
+      "type": "file"
+    },
+    {
+      "from": "/odm",
+      "to": "/mnt/vendorpatch/odm",
+      "type": "dir"
+    },
+    {
+      "from": "/system/lib/modules",
+      "to": "/mnt/vendorpatch/vendor_dlkm/lib/modules",
+      "type": "dir"
+    },
+    {
+      "from": "/system/bin/update_verifier",
+      "to": "/mnt/vendorpatch/system/bin/update_verifier",
+      "type": "file"
+    },
+    {
+      "from": "/vendor/lib64/libunwindstack.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/libui.so",
+      "type": "maps"
+    },
+    {
+      "from": "/vendor/lib64/liblzma.so",
+      "to": "/mnt/vendorpatch/vendor/lib64/android.hardware.graphics.allocator@4.0.so",
+      "type": "maps"
+    }
+  ],
+  "input": {
+    "keyboard": {
+      "bus": 25,
+      "name": "gpio-keys",
+      "product": 1,
+      "vendor": 1,
+      "version": 1
+    },
+    "tablet": false,
+    "touch": {
+      "abs-to-mt": true,
+      "abs-x-max": 20480,
+      "abs-xy": true,
+      "abs-y-max": 45696,
+      "bus": 24,
+      "mt-pressure": true,
+      "mt-slots": 10,
+      "name": "fts_ts",
+      "product": 2,
+      "touch-keys": [
+        116,
+        143,
+        354
+      ],
+      "vendor": 1,
+      "version": 256
+    }
+  },
+  "input_identity": {
+    "aligns": [
+      {
+        "keys": [
+          "KEY_VOLUMEUP",
+          "KEY_VOLUMEDOWN",
+          "KEY_POWER"
+        ],
+        "name": "gpio-keys"
+      }
+    ],
+    "devices": [
+      {
+        "keys": [
+          "KEY_POWER",
+          "KEY_WAKEUP"
+        ],
+        "msc": [
+          "MSC_SCAN"
+        ],
+        "name": "qbt_handler"
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_PLAYPAUSE",
+          "BTN_1",
+          "BTN_2",
+          "KEY_VOICECOMMAND"
+        ],
+        "name": "Headset Jack",
+        "phys": "ALSA",
+        "switches": [
+          "SW_HEADPHONE_INSERT",
+          "SW_MICROPHONE_INSERT",
+          "SW_LINEOUT_INSERT",
+          "SW_JACK_PHYSICAL_INSERT"
+        ]
+      },
+      {
+        "bus": 25,
+        "keys": [
+          "KEY_VOLUMEUP",
+          "KEY_VOLUMEDOWN",
+          "KEY_POWER"
+        ],
+        "name": "gpio-keys",
+        "product": 1,
+        "vendor": 1,
+        "version": 1
+      }
+    ],
+    "goodix_fp": false,
+    "touch_major": true
+  },
+  "thermal": {
+    "zones": [
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-SPEAKER-MODEL"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-SKIN-SPEAKER"
+      },
+      {
+        "base-temp-mc": 28800,
+        "jitter-mc": 140,
+        "type": "VIRTUAL-USB-UI"
+      }
+    ]
+  },
+  "cpufreq": {
+    "available-governors": [
+      "sched_pixel",
+      "performance",
+      "powersave",
+      "schedutil",
+      "userspace"
+    ],
+    "bogo-mips": "38.40",
+    "driver": "google-cpufreq",
+    "governor": "sched_pixel",
+    "package-per-cluster": false,
+    "policies": [
+      {
+        "available-frequencies": [
+          2188000,
+          2073000,
+          1939000,
+          1843000,
+          1785000,
+          1632000,
+          1536000,
+          1440000,
+          1305000,
+          1190000,
+          1056000,
+          921000,
+          768000,
+          614000,
+          512000,
+          307200
+        ],
+        "capacity": 356,
+        "cpus": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "cur-freq": 1056000,
+        "implementer": "0x41",
+        "max-freq": 2188000,
+        "midr": "0x00000000412fd801",
+        "min-freq": 307200,
+        "part": "0xd80",
+        "policy": 0,
+        "revidr": "0x0000000000000000",
+        "revision": 1,
+        "variant": 2
+      },
+      {
+        "available-frequencies": [
+          2937000,
+          2592000,
+          2457000,
+          2400000,
+          2284000,
+          2208000,
+          2073000,
+          1804000,
+          1728000,
+          1593000,
+          1401000,
+          1152000,
+          921000,
+          768000,
+          614000,
+          512000
+        ],
+        "capacity": 800,
+        "cpus": [
+          4,
+          5,
+          6
+        ],
+        "cur-freq": 1728000,
+        "implementer": "0x41",
+        "max-freq": 2937000,
+        "midr": "0x00000000411fd871",
+        "min-freq": 512000,
+        "part": "0xd87",
+        "policy": 4,
+        "revidr": "0x0000000000000000",
+        "revision": 1,
+        "variant": 1
+      },
+      {
+        "available-frequencies": [
+          3600000,
+          3168000,
+          2937000,
+          2592000,
+          2496000,
+          2400000,
+          2284000,
+          2188000,
+          2073000,
+          1939000,
+          1804000,
+          1632000,
+          1536000,
+          1440000,
+          1190000,
+          614000
+        ],
+        "capacity": 1024,
+        "cpus": [
+          7
+        ],
+        "cur-freq": 1440000,
+        "implementer": "0x41",
+        "max-freq": 3600000,
+        "midr": "0x00000000411fd851",
+        "min-freq": 614000,
+        "part": "0xd85",
+        "policy": 7,
+        "revidr": "0x0000000000000000",
+        "revision": 1,
+        "variant": 1
+      }
+    ],
+    "scaling-readable": false,
+    "transition-latency": 1000
+  },
+  "display": {
+    "refresh-rates": [
+      24,
+      30,
+      60,
+      90,
+      120
+    ]
+  }
+}

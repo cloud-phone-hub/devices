@@ -1,0 +1,825 @@
+{
+  "protocol": "cph-device-profile/v1",
+  "generatedAt": "2026-12-01T22:37:17+08:00",
+  "buildId": "15-BP1A.250505.005.B1-20250326",
+  "vendor": "google",
+  "device": "panther",
+  "chatSession": {
+    "sessionId": "measured-only",
+    "title": "[02_prepare] 真机规格采集 · Pixel 7 (google/panther · 15-BP1A.250505.005.B1-20250326)",
+    "reusedLiveWeb": false
+  },
+  "firmwareMeasured": {
+    "brand": "google",
+    "manufacturer": "Google",
+    "device": "panther",
+    "modelCode": "Pixel 7",
+    "board": "gs201",
+    "socManufacturer": "Google",
+    "socModel": "GS201",
+    "androidVersion": "15",
+    "partitionAndroidVersions": {
+      "odm": "15",
+      "product": "15",
+      "system": "15",
+      "system_ext": "15",
+      "vendor": "15",
+      "vendor_dlkm": "15"
+    },
+    "osVersion": "15-BP1A.250505.005.B1-20250326",
+    "securityPatch": "2025-05-05",
+    "buildDate": "20250326",
+    "densityDpi": 420,
+    "hardwareEgl": "mali",
+    "hardwareVulkan": "mali",
+    "hardwareGatekeeper": "trusty",
+    "frpPst": "/dev/block/by-name/frp",
+    "basebandVersion": "g5300q-241205-250127-B-12973597",
+    "basebandSource": "build.prop:ro.build.expect.baseband",
+    "cpuAbiList": "arm64-v8a",
+    "fingerprint": "google/panther/panther:15/BP1A.250505.005.B1/13277630:user/release-keys",
+    "kernelUname": "Linux localhost 6.1.99-android14-11-gd7dac4b14270-ab12946699 #1 SMP PREEMPT Tue Jan 21 13:39:43 UTC 2025 aarch64 Toybox",
+    "kernelLine": "6.1",
+    "vintfVersion": "7.0",
+    "vintfPlaceholders": {
+      "audio": [
+        "android.hardware.bluetooth.audio.IBluetoothAudioProviderFactory/default"
+      ],
+      "neuralNetworks": [
+        "vendor.google.battery_mitigation.IBatteryMitigation/default",
+        "vendor.google.bluetooth_ext.IBTChannelAvoidance/default",
+        "vendor.google.bluetooth_ext.IBluetoothCcc/default",
+        "vendor.google.bluetooth_ext.IBluetoothEwp/default",
+        "vendor.google.bluetooth_ext.IBluetoothExt/default",
+        "vendor.google.bluetooth_ext.IBluetoothFinder/default",
+        "vendor.google.bluetooth_ext.IBluetoothSar/default",
+        "vendor.google.google_battery.IGoogleBattery/default",
+        "vendor.google.wifi_ext.IWifiExt/default",
+        "vendor.google.wireless_charger.IWirelessCharger/default",
+        "vendor.google.wireless_charger.service.IWlcService/default"
+      ]
+    },
+    "vendorOfficialFiles": [
+      {
+        "from": "official",
+        "source": "lib64/egl/libGLES_mali.so"
+      },
+      {
+        "from": "official",
+        "source": "lib64/libpng.so"
+      },
+      {
+        "from": "official",
+        "source": "lib64/liblzma.so"
+      },
+      {
+        "from": "official",
+        "source": "lib64/libunwindstack.so"
+      },
+      {
+        "from": "official",
+        "mode": "replace",
+        "source": "etc/permissions"
+      },
+      {
+        "from": "official",
+        "source": "etc/media_codecs.xml"
+      },
+      {
+        "from": "official",
+        "source": "etc/media_codecs_aosp_c2.xml"
+      },
+      {
+        "from": "official",
+        "source": "etc/media_codecs_dolby_c2.xml"
+      },
+      {
+        "from": "official",
+        "source": "etc/media_codecs_performance.xml"
+      },
+      {
+        "from": "official",
+        "source": "etc/media_codecs_performance_c2.xml"
+      },
+      {
+        "from": "official",
+        "source": "etc/public.libraries.txt"
+      }
+    ],
+    "officialMediaCodecsC2Xml": "\u003c?xml version=\"1.0\" encoding=\"utf-8\" ?\u003e\n\u003c!-- Copyright 2018 The Android Open Source Project\n\n     Licensed under the Apache License, Version 2.0 (the \"License\");\n     you may not use this file except in compliance with the License.\n     You may obtain a copy of the License at\n\n          http://www.apache.org/licenses/LICENSE-2.0\n\n     Unless required by applicable law or agreed to in writing, software\n     distributed under the License is distributed on an \"AS IS\" BASIS,\n     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n     See the License for the specific language governing permissions and\n     limitations under the License.\n--\u003e\n\u003cMediaCodecs\u003e\n    \u003cInclude href=\"media_codecs_aosp_c2.xml\" /\u003e\n    \u003cInclude href=\"media_codecs_dolby_c2.xml\" /\u003e\n    \u003cDecoders\u003e\n        \u003cMediaCodec name=\"c2.google.av1.decoder\" type=\"video/av01\"\u003e\n          \u003cLimit name=\"size\" min=\"96x96\" max=\"3840x2160\" /\u003e\n          \u003cLimit name=\"alignment\" value=\"1x1\" /\u003e\n          \u003cLimit name=\"block-size\" value=\"16x16\" /\u003e\n          \u003cLimit name=\"block-count\" range=\"36-32400\" /\u003e\n          \u003cLimit name=\"blocks-per-second\" min=\"24\" max=\"1944000\" /\u003e\n          \u003cLimit name=\"bitrate\" range=\"1-120000000\" /\u003e\n          \u003cLimit name=\"frame-rate\" range=\"1-120\" /\u003e\n          \u003cLimit name=\"concurrent-instances\" max=\"16\" /\u003e\n          \u003cLimit name=\"performance-point-1920x1080\" value=\"180\" /\u003e\n          \u003cLimit name=\"performance-point-1920x1079\" value=\"120\" /\u003e\n          \u003cLimit name=\"performance-point-3840x2160\" value=\"60\" /\u003e\n          \u003cFeature name=\"adaptive-playback\" /\u003e\n          \u003cFeature name=\"can-swap-width-height\" value=\"1\" /\u003e\n        \u003c/MediaCodec\u003e\n        \u003cMediaCodec name=\"c2.google.av1.decoder.secure\" type=\"video/av01\"\u003e\n          \u003cLimit name=\"size\" min=\"96x96\" max=\"3840x2160\" /\u003e\n          \u003cLimit name=\"alignment\" value=\"1x1\" /\u003e\n          \u003cLimit name=\"block-size\" value=\"16x16\" /\u003e\n          \u003cLimit name=\"block-count\" range=\"36-32400\" /\u003e\n          \u003cLimit name=\"blocks-per-second\" min=\"24\" max=\"1944000\" /\u003e\n          \u003cLimit name=\"bitrate\" range=\"1-120000000\" /\u003e\n          \u003cLimit name=\"frame-rate\" range=\"1-120\" /\u003e\n          \u003cLimit name=\"concurrent-instances\" max=\"16\" /\u003e\n          \u003cLimit name=\"performance-point-1920x1080\" value=\"180\" /\u003e\n          \u003cLimit name=\"performance-point-1920x1079\" value=\"120\" /\u003e\n          \u003cLimit name=\"performance-point-3840x2160\" value=\"60\" /\u003e\n          \u003cFeature name=\"adaptive-playback\" /\u003e\n          \u003cFeature name=\"secure-playback\" required=\"true\" /\u003e\n          \u003cFeature name=\"can-swap-width-height\" value=\"1\" /\u003e\n        \u003c/MediaCodec\u003e\n    \u003c/Decoders\u003e\n\u003c/MediaCodecs\u003e\n",
+    "measuredMapsRedirects": [
+      {
+        "type": "file",
+        "from": "/vendor/lib64/android.hardware.graphics.common-V6-ndk.so",
+        "to": "/vendor/lib64/android.hardware.graphics.common-V6-ndk.so"
+      },
+      {
+        "type": "file",
+        "from": "/vendor/lib/android.hardware.graphics.common-V6-ndk.so",
+        "to": "/vendor/lib/android.hardware.graphics.common-V6-ndk.so"
+      },
+      {
+        "type": "maps",
+        "from": "/vendor/lib64/libunwindstack.so",
+        "to": "/mnt/vendorpatch/vendor/lib64/libui.so"
+      },
+      {
+        "type": "maps",
+        "from": "/vendor/lib64/liblzma.so",
+        "to": "/mnt/vendorpatch/vendor/lib64/android.hardware.graphics.allocator@4.0.so"
+      }
+    ],
+    "vendorEtcFreqHintsKhz": [
+      3600000,
+      3172000,
+      2507000,
+      2401000,
+      2048000,
+      1999000,
+      1836000,
+      1826000,
+      1803000,
+      1745000,
+      1663000,
+      1598000,
+      1582000,
+      1491000,
+      1426000,
+      1401000,
+      1352000,
+      1328000,
+      1277000,
+      1197000,
+      1106000,
+      1098000,
+      1024000,
+      1014000,
+      984000,
+      930000,
+      910000,
+      848000,
+      762000,
+      664000,
+      572000,
+      533000,
+      471000,
+      421000,
+      302000,
+      300000
+    ],
+    "measuredThermalZones": [
+      {
+        "type": "battery",
+        "base-temp-mc": 28000,
+        "jitter-mc": 100
+      },
+      {
+        "type": "neutral_therm",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "gnss_tcxo_therm",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "qi_therm",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "usb_pwr_therm",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "usb_pwr_therm2",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "disp_therm",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "quiet_therm",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-QUIET-QI",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-USB-QUIET",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-QUIET-DISP",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-NEUTRAL-QUIET",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-QI-DISP",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-SKIN",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-SKIN-HINT",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-SKIN-CPU",
+        "base-temp-mc": 31500,
+        "jitter-mc": 280
+      },
+      {
+        "type": "VIRTUAL-SKIN-CPU-GPU",
+        "base-temp-mc": 31500,
+        "jitter-mc": 280
+      },
+      {
+        "type": "VIRTUAL-SKIN-CHARGE",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "cellular-emergency",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "USB-MINUS-USB2",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "USB-MINUS-NEUTRAL",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-USB-THROTTLING",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "VIRTUAL-USB-UI",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "LITTLE",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "MID",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "BIG",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "G3D",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      },
+      {
+        "type": "TPU",
+        "base-temp-mc": 28800,
+        "jitter-mc": 140
+      }
+    ],
+    "bootCmdline": [
+      "androidboot.product.hardware.sku=panther",
+      "androidboot.secureboot=1",
+      "androidboot.slot=a",
+      "androidboot.veritymode.managed=yes"
+    ],
+    "vdaPartitions": [
+      {
+        "image": "vendor_persist.img",
+        "name": "vendor_persist",
+        "mount": "/mnt/vendor/persist",
+        "fstype": "ext4",
+        "size": 33554432,
+        "options": "noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc",
+        "flags": "wait,first_stage_mount,nofail",
+        "mode": "0771",
+        "uid": 1000,
+        "gid": 1000,
+        "label": "u:object_r:persist_file:s0"
+      }
+    ],
+    "vendorEtcConfigs": {
+      "permissions": {
+        "features": [
+          "android.hardware.audio.low_latency",
+          "android.hardware.audio.output",
+          "android.hardware.audio.pro",
+          "android.hardware.bluetooth",
+          "android.hardware.bluetooth_le",
+          "android.hardware.camera",
+          "android.hardware.camera.any",
+          "android.hardware.camera.autofocus",
+          "android.hardware.camera.capability.manual_post_processing",
+          "android.hardware.camera.capability.manual_sensor",
+          "android.hardware.camera.capability.raw",
+          "android.hardware.camera.concurrent",
+          "android.hardware.camera.flash",
+          "android.hardware.camera.front",
+          "android.hardware.camera.level.full",
+          "android.hardware.context_hub",
+          "android.hardware.device_unique_attestation",
+          "android.hardware.faketouch",
+          "android.hardware.fingerprint",
+          "android.hardware.hardware_keystore",
+          "android.hardware.keystore.app_attest_key",
+          "android.hardware.location",
+          "android.hardware.location.gps",
+          "android.hardware.location.network",
+          "android.hardware.microphone",
+          "android.hardware.nfc",
+          "android.hardware.nfc.any",
+          "android.hardware.nfc.ese",
+          "android.hardware.nfc.hce",
+          "android.hardware.nfc.hcef",
+          "android.hardware.opengles.aep",
+          "android.hardware.screen.landscape",
+          "android.hardware.screen.portrait",
+          "android.hardware.se.omapi.ese",
+          "android.hardware.se.omapi.uicc",
+          "android.hardware.security.model.compatible",
+          "android.hardware.sensor.accelerometer",
+          "android.hardware.sensor.barometer",
+          "android.hardware.sensor.compass",
+          "android.hardware.sensor.dynamic.head_tracker",
+          "android.hardware.sensor.gyroscope",
+          "android.hardware.sensor.hifi_sensors",
+          "android.hardware.sensor.light",
+          "android.hardware.sensor.proximity",
+          "android.hardware.sensor.stepcounter",
+          "android.hardware.sensor.stepdetector",
+          "android.hardware.strongbox_keystore",
+          "android.hardware.telephony",
+          "android.hardware.telephony.calling",
+          "android.hardware.telephony.carrierlock",
+          "android.hardware.telephony.data",
+          "android.hardware.telephony.gsm",
+          "android.hardware.telephony.ims",
+          "android.hardware.telephony.ims.singlereg",
+          "android.hardware.telephony.messaging",
+          "android.hardware.telephony.radio.access",
+          "android.hardware.telephony.subscription",
+          "android.hardware.touchscreen",
+          "android.hardware.touchscreen.multitouch",
+          "android.hardware.touchscreen.multitouch.distinct",
+          "android.hardware.touchscreen.multitouch.jazzhand",
+          "android.hardware.usb.accessory",
+          "android.hardware.usb.host",
+          "android.hardware.vulkan.compute",
+          "android.hardware.vulkan.level",
+          "android.hardware.vulkan.version",
+          "android.hardware.wifi",
+          "android.hardware.wifi.aware",
+          "android.hardware.wifi.direct",
+          "android.hardware.wifi.passpoint",
+          "android.hardware.wifi.rtt",
+          "android.software.activities_on_secondary_displays",
+          "android.software.app_widgets",
+          "android.software.autofill",
+          "android.software.backup",
+          "android.software.cant_save_state",
+          "android.software.companion_device_setup",
+          "android.software.controls",
+          "android.software.credentials",
+          "android.software.cts",
+          "android.software.device_admin",
+          "android.software.device_id_attestation",
+          "android.software.home_screen",
+          "android.software.input_methods",
+          "android.software.ipsec_tunnel_migration",
+          "android.software.ipsec_tunnels",
+          "android.software.managed_users",
+          "android.software.midi",
+          "android.software.opengles.deqp.level",
+          "android.software.picture_in_picture",
+          "android.software.print",
+          "android.software.secure_lock_screen",
+          "android.software.telecom",
+          "android.software.verified_boot",
+          "android.software.virtualization_framework",
+          "android.software.voice_recognizers",
+          "android.software.vulkan.deqp.level",
+          "android.software.window_magnification",
+          "com.nxp.mifare",
+          "vendor.android.hardware.camera.preview-dis.back",
+          "vendor.android.hardware.camera.preview-dis.front"
+        ],
+        "sensorFeatures": [
+          "accelerometer",
+          "barometer",
+          "compass",
+          "dynamic.head_tracker",
+          "gyroscope",
+          "hifi_sensors",
+          "light",
+          "proximity",
+          "stepcounter",
+          "stepdetector"
+        ],
+        "vendorFeatures": [
+          "com.nxp.mifare",
+          "vendor.android.hardware.camera.preview-dis.back",
+          "vendor.android.hardware.camera.preview-dis.front"
+        ],
+        "hasConsumerIr": false,
+        "hasNfc": true,
+        "hasFingerprint": true,
+        "hasWifiDirect": true,
+        "hasWifiPasspoint": true,
+        "hasWifiRtt": true,
+        "hasBluetoothLe": true,
+        "hasAudioLowLatency": true,
+        "hasAudioPro": true,
+        "vulkanLevel": 1,
+        "vulkanVersion": "1.3",
+        "openglesDeqpLevel": "132645633",
+        "vulkanDeqpLevel": "132645633"
+      },
+      "sensors": {
+        "subHals": [
+          "sensors.dynamic_sensor_hal.so",
+          "sensors.usf.so"
+        ],
+        "configFiles": [
+          "vendor/etc/sensors/hals.conf"
+        ]
+      },
+      "audio": {
+        "sourceEffectFile": "vendor/etc/audio_effects.xml",
+        "modules": [
+          "primary",
+          "usbv2"
+        ],
+        "attachedDevices": [
+          "Built-In Back Mic",
+          "Built-In Mic",
+          "Earpiece",
+          "Echo Ref In",
+          "Speaker",
+          "Speaker Safe",
+          "Telephony Tx",
+          "Voice Call And Telephony Rx"
+        ],
+        "devicePorts": [
+          "BLE Headset Mic",
+          "BT A2DP Headphones",
+          "BT A2DP Out",
+          "BT A2DP Speaker",
+          "BT BLE Headset",
+          "BT BLE Speaker",
+          "BT SCO",
+          "BT SCO Car Kit",
+          "BT SCO Headset",
+          "BT SCO Headset Mic",
+          "Built-In Back Mic",
+          "Built-In Mic",
+          "Earpiece",
+          "Echo Ref In",
+          "Speaker",
+          "Speaker Safe",
+          "Telephony Tx",
+          "USB Device In",
+          "USB Device Out",
+          "USB Headset In",
+          "USB Headset Out",
+          "USB Host Out",
+          "Voice Call And Telephony Rx"
+        ],
+        "primarySamplingRates": [
+          "48000"
+        ],
+        "hasEarpiece": true,
+        "hasWiredHeadset": false,
+        "hasDualMic": true,
+        "hasVolumeTables": true,
+        "effectLibraries": [
+          "libbundlewrapper.so",
+          "libdownmix.so",
+          "libdynproc.so",
+          "libeffectproxy.so",
+          "libhapticgenerator.so",
+          "libldnhncr.so",
+          "liboffloadeffect.so",
+          "libreverbwrapper.so",
+          "libspatialaudio.so",
+          "libvisualizer.so"
+        ],
+        "effectDescriptors": [
+          {
+            "name": "Acoustic Echo Canceler",
+            "implementor": "The Android Open Source Project",
+            "type": "7b491460-8d4d-11e0-bd61-0002a5d5c51b",
+            "uuid": "28c28780-ec8b-48b6-8590-8c84557d797d",
+            "connect": "Pre Processing"
+          },
+          {
+            "name": "Haptic Generator",
+            "implementor": "The Android Open Source Project",
+            "type": "1411e6d6-aecd-4021-a1cf-a6aceb0d71e5",
+            "uuid": "97c4acd1-8b82-4f2f-832e-c2fe5d7a9931",
+            "connect": "Insert"
+          },
+          {
+            "name": "Loudness Enhancer",
+            "implementor": "The Android Open Source Project",
+            "type": "fe3199be-aed0-413f-87bb-11260eb63cf1",
+            "uuid": "fa415329-2034-4bea-b5dc-5b381c8d1e2c",
+            "connect": "Insert"
+          },
+          {
+            "name": "Multichannel Downmix To Stereo",
+            "implementor": "The Android Open Source Project",
+            "type": "381e49cc-a858-4aa2-87f6-e8388e7601b2",
+            "uuid": "93f04452-e4fe-41cc-91f9-e475b6d1d69f",
+            "connect": "Insert"
+          },
+          {
+            "name": "Noise Suppression",
+            "implementor": "The Android Open Source Project",
+            "type": "58b4b260-8e06-11e0-aa8e-0002a5d5c51b",
+            "uuid": "62ff2836-d050-43c3-9c2d-94a73dad2c64",
+            "connect": "Pre Processing"
+          },
+          {
+            "name": "Spatializer",
+            "implementor": "The Android Open Source Project",
+            "type": "fa81a9ac-588b-11ed-9b6a-0242ac120002",
+            "uuid": "cc4677de-ff72-11eb-9a03-0242ac130003",
+            "connect": "Insert"
+          },
+          {
+            "name": "Volume",
+            "implementor": "NXP Software Ltd.",
+            "type": "09e8ede0-ddde-11db-b4f6-0002a5d5c51b",
+            "uuid": "119341a0-8469-11df-81f9-0002a5d5c51b",
+            "connect": "Insert"
+          }
+        ]
+      },
+      "media": {
+        "codec2Instances": [
+          {
+            "binary": "google.hardware.media.c2@1.0-service",
+            "store": "default1"
+          },
+          {
+            "binary": "samsung.hardware.media.c2@1.2-service",
+            "store": "default1"
+          },
+          {
+            "binary": "vendor.dolby.media.c2@1.0-service",
+            "store": "default9"
+          }
+        ],
+        "hardwareCodecs": [
+          {
+            "store": "default1",
+            "name": "c2.google.av1.decoder",
+            "kind": "decoder",
+            "domain": "video",
+            "mediaType": "video/av01",
+            "maxSize": "3840x2160"
+          },
+          {
+            "store": "default1",
+            "name": "c2.google.av1.decoder.secure",
+            "kind": "decoder",
+            "domain": "video",
+            "mediaType": "video/av01",
+            "maxSize": "3840x2160"
+          }
+        ],
+        "codecXmlFiles": [
+          "vendor/etc/media_codecs.xml",
+          "vendor/etc/media_codecs_aosp_c2.xml",
+          "vendor/etc/media_codecs_c2.xml",
+          "vendor/etc/media_codecs_dolby_c2.xml",
+          "vendor/etc/media_codecs_performance.xml",
+          "vendor/etc/media_codecs_performance_c2.xml"
+        ]
+      },
+      "thermal": {
+        "gpuCoolingName": "thermal-gpufreq-0",
+        "coolingDevices": [
+          "thermal-cpufreq-0",
+          "thermal-cpufreq-1",
+          "thermal-cpufreq-2",
+          "thermal-gpufreq-0",
+          "chg_mdis",
+          "usbc-port",
+          "tpu_cooling",
+          "gxp-cooling"
+        ],
+        "scenarioConfigs": [
+          "vendor/etc/thermal_info_config.json",
+          "vendor/etc/thermal_info_config_charge.json",
+          "vendor/etc/thermal_info_config_proto.json"
+        ],
+        "infoSensorTypes": [
+          "BATTERY",
+          "UNKNOWN",
+          "SKIN",
+          "POWER_AMPLIFIER",
+          "USB_PORT",
+          "CPU",
+          "GPU",
+          "NPU"
+        ]
+      },
+      "connectivity": {
+        "nfcChipHint": "STMicroelectronics ST21NFC",
+        "nfcConfigFiles": [
+          "vendor/etc/libnfc-hal-st-proto1.conf",
+          "vendor/etc/libnfc-hal-st.conf"
+        ],
+        "wifiConfigFiles": [
+          "vendor/etc/wifi/coex_table.xml",
+          "vendor/etc/wifi/p2p_supplicant_overlay.conf",
+          "vendor/etc/wifi/wpa_supplicant.conf",
+          "vendor/etc/wifi/wpa_supplicant_overlay.conf"
+        ]
+      },
+      "power": {
+        "powerConfigFiles": [
+          "vendor/etc/powerhint.json",
+          "vendor/etc/task_profiles.json"
+        ]
+      },
+      "inspectedFiles": [
+        "vendor/etc/audio_effects.xml",
+        "vendor/etc/audio_policy_configuration.xml",
+        "vendor/etc/audio_policy_volumes.xml",
+        "vendor/etc/default_volume_tables.xml",
+        "vendor/etc/init/Exynos_C2.rc",
+        "vendor/etc/init/google.hardware.media.c2@1.0-service.rc",
+        "vendor/etc/init/samsung.hardware.media.c2@1.2-service.rc",
+        "vendor/etc/init/vendor.dolby.media.c2@1.0-service.rc",
+        "vendor/etc/libnfc-hal-st-proto1.conf",
+        "vendor/etc/libnfc-hal-st.conf",
+        "vendor/etc/media_codecs.xml",
+        "vendor/etc/media_codecs_c2.xml",
+        "vendor/etc/media_codecs_dolby_c2.xml",
+        "vendor/etc/permissions/android.hardware.audio.low_latency.xml",
+        "vendor/etc/permissions/android.hardware.audio.pro.xml",
+        "vendor/etc/permissions/android.hardware.bluetooth.prebuilt.xml",
+        "vendor/etc/permissions/android.hardware.bluetooth_le.prebuilt.xml",
+        "vendor/etc/permissions/android.hardware.camera.concurrent.xml",
+        "vendor/etc/permissions/android.hardware.camera.flash-autofocus.xml",
+        "vendor/etc/permissions/android.hardware.camera.front.xml",
+        "vendor/etc/permissions/android.hardware.camera.full.xml",
+        "vendor/etc/permissions/android.hardware.camera.raw.xml",
+        "vendor/etc/permissions/android.hardware.context_hub.xml",
+        "vendor/etc/permissions/android.hardware.device_unique_attestation.xml",
+        "vendor/etc/permissions/android.hardware.fingerprint.xml",
+        "vendor/etc/permissions/android.hardware.hardware_keystore_V3.xml",
+        "vendor/etc/permissions/android.hardware.keystore.app_attest_key.xml",
+        "vendor/etc/permissions/android.hardware.location.gps.prebuilt.xml",
+        "vendor/etc/permissions/android.hardware.nfc.ese.xml",
+        "vendor/etc/permissions/android.hardware.nfc.hce.xml",
+        "vendor/etc/permissions/android.hardware.nfc.hcef.xml",
+        "vendor/etc/permissions/android.hardware.nfc.xml",
+        "vendor/etc/permissions/android.hardware.opengles.aep.xml",
+        "vendor/etc/permissions/android.hardware.se.omapi.ese.xml",
+        "vendor/etc/permissions/android.hardware.se.omapi.uicc.xml",
+        "vendor/etc/permissions/android.hardware.sensor.accelerometer.xml",
+        "vendor/etc/permissions/android.hardware.sensor.barometer.xml",
+        "vendor/etc/permissions/android.hardware.sensor.compass.xml",
+        "vendor/etc/permissions/android.hardware.sensor.dynamic.head_tracker.xml",
+        "vendor/etc/permissions/android.hardware.sensor.gyroscope.xml",
+        "vendor/etc/permissions/android.hardware.sensor.hifi_sensors.xml",
+        "vendor/etc/permissions/android.hardware.sensor.light.xml",
+        "vendor/etc/permissions/android.hardware.sensor.proximity.xml",
+        "vendor/etc/permissions/android.hardware.sensor.stepcounter.xml",
+        "vendor/etc/permissions/android.hardware.sensor.stepdetector.xml",
+        "vendor/etc/permissions/android.hardware.strongbox_keystore.xml",
+        "vendor/etc/permissions/android.hardware.telephony.carrierlock.xml",
+        "vendor/etc/permissions/android.hardware.telephony.gsm.xml",
+        "vendor/etc/permissions/android.hardware.telephony.ims.singlereg.xml",
+        "vendor/etc/permissions/android.hardware.telephony.ims.xml",
+        "vendor/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml",
+        "vendor/etc/permissions/android.hardware.usb.accessory.xml",
+        "vendor/etc/permissions/android.hardware.usb.host.xml",
+        "vendor/etc/permissions/android.hardware.vulkan.compute.xml",
+        "vendor/etc/permissions/android.hardware.vulkan.level.xml",
+        "vendor/etc/permissions/android.hardware.vulkan.version.xml",
+        "vendor/etc/permissions/android.hardware.wifi.aware.xml",
+        "vendor/etc/permissions/android.hardware.wifi.direct.xml",
+        "vendor/etc/permissions/android.hardware.wifi.passpoint.xml",
+        "vendor/etc/permissions/android.hardware.wifi.rtt.xml",
+        "vendor/etc/permissions/android.hardware.wifi.xml",
+        "vendor/etc/permissions/android.software.device_id_attestation.xml",
+        "vendor/etc/permissions/android.software.ipsec_tunnel_migration.xml",
+        "vendor/etc/permissions/android.software.ipsec_tunnels.xml",
+        "vendor/etc/permissions/android.software.midi.xml",
+        "vendor/etc/permissions/android.software.opengles.deqp.level.xml",
+        "vendor/etc/permissions/android.software.verified_boot.xml",
+        "vendor/etc/permissions/android.software.vulkan.deqp.level.xml",
+        "vendor/etc/permissions/com.google.android.camera.experimental2022.xml",
+        "vendor/etc/permissions/com.nxp.mifare.xml",
+        "vendor/etc/permissions/features_com.android.virt.xml",
+        "vendor/etc/permissions/handheld_core_hardware.xml",
+        "vendor/etc/permissions/vendor.android.hardware.camera.preview-dis.xml",
+        "vendor/etc/powerhint.json",
+        "vendor/etc/sensors/hals.conf",
+        "vendor/etc/task_profiles.json",
+        "vendor/etc/thermal_info_config.json",
+        "vendor/etc/thermal_info_config_charge.json",
+        "vendor/etc/thermal_info_config_proto.json",
+        "vendor/etc/wifi/coex_table.xml",
+        "vendor/etc/wifi/p2p_supplicant_overlay.conf",
+        "vendor/etc/wifi/wpa_supplicant.conf",
+        "vendor/etc/wifi/wpa_supplicant_overlay.conf"
+      ]
+    }
+  },
+  "manifestAligned": {
+    "official": "Google",
+    "brand": "google",
+    "model": "Pixel 7",
+    "device": "panther",
+    "platform": "tensor",
+    "board": "gs201",
+    "resolution": "1080x2400",
+    "inch": "70x155",
+    "density": 420,
+    "smp": 8,
+    "memory": [
+      8192
+    ],
+    "storage": [
+      128000,
+      256000
+    ]
+  },
+  "aiSpec": {
+    "soc": {},
+    "display": {
+      "widthMm": 70,
+      "heightMm": 155
+    },
+    "cpu": {},
+    "gpu": {},
+    "memory": {
+      "variantsMb": [
+        8192
+      ]
+    },
+    "storage": {
+      "variantsManifestMb": [
+        128000,
+        256000
+      ]
+    },
+    "peripherals": {},
+    "camera": {},
+    "batteryAndConnectivity": {
+      "basebandVersion": "g5300q-241205-250127-B-12973597"
+    },
+    "inputAlignment": {
+      "touch": {},
+      "keyboard": {},
+      "inputIdentity": {}
+    },
+    "hardwareHals": {},
+    "vendorEtcConfigs": {
+      "battery": {},
+      "vibrator": {},
+      "gnss": {},
+      "thermal": {},
+      "media": {},
+      "audioEngine": {}
+    }
+  },
+  "rawReply": "CDH_PREPARE_MEASURED_ONLY=1"
+}
