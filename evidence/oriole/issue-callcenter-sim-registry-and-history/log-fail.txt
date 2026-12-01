@@ -1,0 +1,32 @@
+# 改造前（失败现场）
+# 1) /api/relay/status 只有号码映射，没有 SIM 档案 / IMEI / 历史
+
+$ curl -s "http://127.0.0.1:9050/api/daemon/relay/status?token=cdh-dev-token&nodeId=local"
+{
+  "endpoints": [
+    {"spec":"oriole_14-AP2A.240905.003.F1-20240815","index":"1",
+     "numbers":{"0":"+8613215555926","1":"+8613215565926"},
+     "voiceSlot":0,"smsSlot":0},
+    {"spec":"oriole_15-BP1A.250505.005-20250326","index":"1",
+     "numbers":{"0":"+8613215555934","1":"+8613215565934"},
+     "voiceSlot":0,"smsSlot":0}
+  ],
+  "calls": [],
+  "trace": [ ... 最近 50 条内存事件 ... ]
+}
+# 说明：无 slots（运营商/ICCID/IMSI/IMEI）、无 calls.state/时长、无 history、无 sms。
+
+# 2) 宿主侧接听后中继状态不收敛（2026-12-01 12:41，A14 → A15）
+
+$ adb -s 127.0.0.1:5927 shell am start -a android.intent.action.CALL -d tel:+8613215555934
+$ curl -s -X POST ".../api/daemon/modem/call?spec=oriole_15-…&index=1" \
+       -d '{"action":"accept","number":"+8613215555926","slot":1}'
+{"ok":true,"result":{"calls_count":1,"id":2,"providerGen":1,"status":0}}
+
+$ curl -s ".../api/daemon/relay/status"
+{"calls":[{"caller":"oriole_14-…/1","callee":"oriole_15-…/1",
+           "state":"ringing","since":"12:41:11","durationSeconds":0}]}
+
+$ curl -s ".../api/daemon/modem/status?spec=oriole_15-…&index=1"
+{"calls":[{"direction":"inbound","number":"+8613215555926","state":"active","slot":1}]}
+# 被叫已 active，中继仍 ringing：宿主注入不产生 GuestEvent，没有对账机制。

@@ -1,0 +1,49 @@
+# 改造后（通过现场）
+# 环境：cdha 127.0.0.1:9050（内嵌 daemon），两台 oriole 实例顺序启动
+
+# 1) 槽位档案 + IMEI（adb iphonesubinfo 解析 + 槽 1 SNR+1/Luhn 推导）
+$ curl -s "http://127.0.0.1:9050/api/daemon/relay/status?token=cdh-dev-token"
+endpoints:
+  oriole_14-AP2A.240905.003.F1-20240815/1
+    slot0 +8613215555926 中国联通 46001 iccid=89860100000000059261 imsi=460010000005926
+          imei=354026095935661 voiceDefault=true smsDefault=true
+    slot1 +8613215565926 中国移动 46000 iccid=89860000000000159260 imsi=460000000005926
+          imei=354026095935679
+  oriole_15-BP1A.250505.005-20250326/1
+    slot0 +8613215555934 中国联通 46001 imei=354026099455286
+    slot1 +8613215565934 中国移动 46000 imei=354026099455294
+
+# 2) A14 → A15：振铃 → 宿主接听 → 挂断
+$ adb -s 127.0.0.1:5927 shell am start -a android.intent.action.CALL -d tel:+8613215555934
+拨号后: [('ringing', '+8613215555926', '+8613215555934')]
+$ curl -s -X POST ".../api/daemon/modem/call?spec=oriole_15-…&index=1" -d '{"action":"accept",…}'
+接听后: [('active', 4)]          # 2 s 对账把宿主接听补记为 answered
+$ curl -s -X POST ".../api/daemon/modem/call?spec=oriole_15-…&index=1" -d '{"action":"cancel",…}'
+挂断后 calls: []
+history: [{"state":"answered","durationSeconds":5,
+           "callerNumber":"+8613215555926","calleeNumber":"+8613215555934",
+           "startAt":"2026-12-01T12:55:40+08:00","endAt":"2026-12-01T12:55:50+08:00"}]
+
+# 3) A15 → A14 反向通话（记录方向正确）
+history: [('answered',29,'+8613215555934','+8613215555926'),
+          ('answered',5,'+8613215555926','+8613215555934')]
+
+# 4) 短信：A14 Guest 短信界面发出 → A15 收件箱
+sms: [{"at":"2026-12-01T12:56:41+08:00",
+       "from":"oriole_14-…/1","to":"oriole_15-…/1",
+       "fromNumber":"+8613215555926","toNumber":"+8613215555934",
+       "slot":0,"text":"呼叫中心测试短信","status":"delivered"}]
+$ adb -s 127.0.0.1:5935 shell 'content query --uri content://sms/inbox ...'
+Row: 0 address=+8613215555926, body=呼叫中心测试短信
+
+# 5) 落盘文件（daemon 重启后可恢复）
+$ python3 -c 'import json;d=json.load(open("out/core/daemon/callcenter-history.json"));print(len(d["calls"]),len(d["sms"]))'
+1 1
+
+# 6) 浏览器（browser_use）验证
+- 左侧「呼叫」→ 显示「呼叫中心 2 台实例 · 0 路通话进行中 · 1 条通话记录 · 1 条短信记录」
+- 实例号码表：运营商/IMEI(15 位)/ICCID 完整
+- 通话记录：2026/12/1 12:55:40  +8613215555926 → +8613215555934  00:05  已接听
+- 短信记录：2026/12/1 12:56:41  +8613215555926 → +8613215555934  「呼叫中心测试短信」已送达
+- 通话进行中：实时通话显示 +8613215555934 → +8613215555926「通话中」，顶部「1 进行中通话」，
+  时长 00:11 → 00:20 持续递增
