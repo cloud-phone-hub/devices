@@ -148,6 +148,7 @@ class VdacStreamOut : public BnStreamOut, public VdacDriver {
   public:
     VdacStreamOut(std::unique_ptr<VdacStreamChannel> channel,
                   std::shared_ptr<cdh::audio::VirtualDac> dac,
+                  std::shared_ptr<cdh::audio::VoiceBridge> bridge,
                   std::unique_ptr<cdh::audio::AlsaPcm> alsa = nullptr);
     ~VdacStreamOut() override;
 
@@ -193,6 +194,7 @@ class VdacStreamOut : public BnStreamOut, public VdacDriver {
   private:
     std::unique_ptr<VdacStreamChannel> mChannel;
     std::shared_ptr<cdh::audio::VirtualDac> mDac;
+    std::shared_ptr<cdh::audio::VoiceBridge> mBridge;
     std::unique_ptr<cdh::audio::AlsaPcm> mAlsa;
     std::unique_ptr<VdacWorker> mWorker;
     std::mutex mVolumeMutex;  // 保护 mHwVolumes（binder 写 / worker 读）
@@ -204,7 +206,8 @@ class VdacStreamOut : public BnStreamOut, public VdacDriver {
 class VdacStreamIn : public BnStreamIn, public VdacDriver {
   public:
     VdacStreamIn(std::unique_ptr<VdacStreamChannel> channel,
-                 std::shared_ptr<cdh::audio::VirtualDac> dac);
+                 std::shared_ptr<cdh::audio::VirtualDac> dac,
+                 std::shared_ptr<cdh::audio::VoiceBridge> bridge = nullptr);
     ~VdacStreamIn() override;
 
     bool init();
@@ -240,6 +243,7 @@ class VdacStreamIn : public BnStreamIn, public VdacDriver {
   private:
     std::unique_ptr<VdacStreamChannel> mChannel;
     std::shared_ptr<cdh::audio::VirtualDac> mDac;
+    std::shared_ptr<cdh::audio::VoiceBridge> mBridge;
     std::unique_ptr<VdacWorker> mWorker;
     std::vector<float> mHwGains;
     std::shared_ptr<VdacStreamCommon> mCommon;

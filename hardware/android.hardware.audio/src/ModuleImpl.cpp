@@ -191,7 +191,16 @@ ModuleImpl::ModuleImpl(Role role) : mRole(role) {
     static std::shared_ptr<cdh::audio::VirtualDac> sDac =
             std::make_shared<cdh::audio::VirtualDac>();
     mDac = sDac;
+    // 通话语音桥同样进程内单例：updateAudioMode 与各流看到的 inCall 状态必须一致。
+    static std::shared_ptr<cdh::audio::VoiceBridge> sBridge =
+            std::make_shared<cdh::audio::VoiceBridge>();
+    mBridge = sBridge;
     buildConfig();
+}
+
+std::shared_ptr<cdh::audio::VoiceBridge> ModuleImpl::voiceBridgeForRole() const {
+    // 只有 primary 的播放/录音流参与语音桥；r_submix（投屏录制回声）保持原样。
+    return mRole == Role::Primary ? mBridge : nullptr;
 }
 
 const char* ModuleImpl::roleName() const {
@@ -806,7 +815,12 @@ ndk::ScopedAStatus ModuleImpl::setMicMute(bool mute) {
 
 // ---------------- 通知 ----------------
 
-ndk::ScopedAStatus ModuleImpl::updateAudioMode(AudioMode) {
+ndk::ScopedAStatus ModuleImpl::updateAudioMode(AudioMode mode) {
+    // 通话态（IN_CALL / IN_COMMUNICATION）启用语音桥：播放流写上行、录音流读下行。
+    // 其余模式（NORMAL/RINGTONE 等）关闭，语音通道不参与，保持原有 VirtualDac 行为。
+    if (mBridge) {
+        mBridge->setInCall(mode == AudioMode::IN_CALL || mode == AudioMode::IN_COMMUNICATION);
+    }
     return ndk::ScopedAStatus::ok();
 }
 
@@ -910,7 +924,8 @@ ndk::ScopedAStatus ModuleImpl::openInputStream(const IModule::OpenInputStreamArg
             kMinInputBufferFrames * frameSize);
     auto channel = std::make_unique<VdacStreamChannel>(
             bufferBytes, cdh::audio::kSampleRateHz, frameSize, kNominalLatencyMs);
-    auto stream = ndk::SharedRefBase::make<VdacStreamIn>(std::move(channel), mDac);
+    auto stream = ndk::SharedRefBase::make<VdacStreamIn>(std::move(channel), mDac,
+                                                        voiceBridgeForRole());
     if (!stream->init()) {
         return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
     }
@@ -964,6 +979,7 @@ ndk::ScopedAStatus ModuleImpl::openOutputStream(const IModule::OpenOutputStreamA
         alsa.reset();
     }
     auto stream = ndk::SharedRefBase::make<VdacStreamOut>(std::move(channel), mDac,
+                                                          voiceBridgeForRole(),
                                                           std::move(alsa));
     if (!stream->init()) {
         return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);

@@ -44,3 +44,12 @@
 ;; 的 burst 背压锚定到真实声卡时钟（否则音频时钟偏快，在线播放会快进）。节点
 ;; 缺失或打不开时 HAL 回退纯内存 VirtualDac，不阻断播放，但具备节点时仍需本段。
 (allow hal_audio_default audio_device_{{vers}} (chr_file (ioctl read write getattr map open)))
+
+;; cdh：通话语音 PCM 桥的 virtio-console 通道（/dev/hvc13）授权。
+;;
+;; VoiceBridge 在 MODE_IN_CALL / MODE_IN_COMMUNICATION 下以 O_RDWR|O_NONBLOCK 打开
+;; /dev/hvc13，把播放流 PCM 写给宿主（上行）、从宿主读对端 PCM（下行）。节点运行时
+;; 标签是 console_device（基座 vendor_file_contexts 的 /dev/hvc[0-9]+ 正则），因此按
+;; 类型授权、不写路径。与 hal_radio 的 /dev/hvc4 同理：这是整类型授权。
+;; 缺这条时 open() 返回 EACCES，HAL 静默跳过（通话仍能建立但没有声音）。
+(allow hal_audio_default console_device_{{vers}} (chr_file (ioctl read write getattr lock append map open watch watch_reads)))

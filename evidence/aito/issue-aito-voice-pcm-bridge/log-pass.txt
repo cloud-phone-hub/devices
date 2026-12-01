@@ -1,0 +1,68 @@
+改造后（2026-12-01，aito 实例 1 ↔ 实例 2）：
+
+1) QEMU 生成 voice virtconsole（序号 13，Guest /dev/hvc13）：
+
+  # ps aux | grep qemu-system | tr ',' '\n' | grep -i voice
+  id=stage-voice
+  path=/tmp/stage-3115f037/voice.sock
+  logfile=/…/runtime/aito_16-W1UCS36H.96-35-8-9-20260801/1/channels/voice.sock.log
+  chardev=stage-voice
+  id=stage-hvc13-voice -device virtio-rng-pci -audiodev none
+
+  # adb -s 127.0.0.1:5911 shell "ls -lZ /dev/hvc13"
+  crw-rw-rw- 1 system system u:object_r:console_device:s0 229, 13 /dev/hvc13
+
+2) Guest 音频 HAL 是新构建产物（VoiceBridge 已编进去）：
+
+  # md5sum /vendor/bin/hw/android.hardware.audio.service
+  e7ca430cae9c38447570e2228743492f
+  # md5 -q out/devices/vendor/android14/bin/hw/android.hardware.audio.service
+  e7ca430cae9c38447570e2228743492f
+
+  $ nm -C out/devices/vendor/android14/bin/hw/android.hardware.audio.service | grep VoiceBridge
+  000000000021abe8 T cdh::audio::VoiceBridge::ensureOpen()
+  000000000021ad58 T cdh::audio::VoiceBridge::writeUplink(void const*, unsigned long)
+  000000000021ae54 T cdh::audio::VoiceBridge::readDownlink(void*, unsigned long)
+  00000000002005c4 W cdh::audio::VoiceBridge::setInCall(bool)
+  ...
+  0000000000201090 W …ModuleImpl::voiceBridgeForRole()   （实际符号：_ZNK4aidl…ModuleImpl18voiceBridgeForRoleEv）
+
+3) 接听后中继建立语音桥，通话中有真实 PCM 字节：
+
+  $ curl -s "http://127.0.0.1:9050/api/daemon/relay/status?token=***"
+  trace:
+  05:59:18.102 dial         aito…/1 → aito…/2  caller=1 callee=1
+  05:59:23.648 voice-bridge 已建立语音 PCM 交叉对拉
+  05:59:23.648 answer       aito…/2 → aito…/1
+
+  calls（通话中实时计数）：
+  [{"caller":"aito…/1","callee":"aito…/2","callerId":1,"calleeId":1,
+    "number":"+8613215555926","since":"05:59:18",
+    "voice":{"aToB":399360,"bToA":0}}]
+
+  挂断：
+  05:59:41.552 voice-summary 上行 399360 字节 / 下行 0 字节
+  05:59:41.553 hangup hangup
+
+  399360 B ÷ 192000 B/s（PCM16/48k/stereo）= 2.08 s，来自 Guest 内上行播放流，
+  证明 HAL 在 MODE_IN_CALL 下确实把 PCM 投给了宿主通道。
+
+4) 通道裸字节直通（绕开 HAL，验证两侧 chardev + daemon 交叉对拉）：
+
+  # 实例 2 起读：adb -s 127.0.0.1:5927 shell "timeout 6 dd if=/dev/hvc13 bs=1024 count=4 | od -An -tx1"
+  # 实例 1 写：  adb -s 127.0.0.1:5911 shell "dd if=/dev/urandom bs=1024 count=4 | tee /dev/hvc13 | od -An -tx1"
+
+  实例 1 发出的头两行（f5 30 0f 30 …）与实例 2 读回的头两行完全一致：
+   f5 30 0f 30 2f 43 49 6c 0b 06 cb b1 03 a5 48 ed
+  06 9f 62 d0 9b 9b 83 6c e2 df 99 53 30 2f 7d b7
+  63 13 f7 12 e9 44 c8 9f b0 90 2d d2 c8 52 8d 21
+  ff 99 68 d3 04 8b af bd 63 d1 31 64 1d 9d a6 04
+
+5) SELinux 无新增拒绝（hal_audio_default 已按类型放开 console_device）：
+
+  # adb -s 127.0.0.1:5911 shell "dmesg | grep -i avc | grep -i hvc"
+  仅既有 permissive 记录：comm="hvc-event" name="hvc7" scontext=u:r:pioneer:s0
+  （无 hal_audio_default / hvc13 拒绝）
+
+6) 非通话态零回归：不在通话中时 HAL 不打开 /dev/hvc13、不向上行投递；
+   `for P in $(pidof android.hardware.audio.service); do ls -l /proc/$P/fd | grep hvc; done` 无输出。

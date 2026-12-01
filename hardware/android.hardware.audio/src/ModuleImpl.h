@@ -160,6 +160,11 @@ class ModuleImpl : public BnModule {
     // ---- virtual DAC（虚拟扬声器/麦克风回声） ----
     // MQModuleImpl 实例间共享（primary 写入、r_submix 读取），进程内单例。
     std::shared_ptr<cdh::audio::VirtualDac> mDac;
+    // 通话语音 PCM 桥（virtio-console voice 通道），进程内单例；仅 primary 的流接入，
+    // r_submix 维持 VirtualDac 回声，避免重复投递上行。
+    std::shared_ptr<cdh::audio::VoiceBridge> mBridge;
+    // primary 返回 mBridge，其余角色返回 nullptr（不参与语音桥）。
+    std::shared_ptr<cdh::audio::VoiceBridge> voiceBridgeForRole() const;
     std::shared_ptr<VdacStreamOut> mOutStream;
     std::vector<std::shared_ptr<VdacStreamIn>> mInStreams;
 

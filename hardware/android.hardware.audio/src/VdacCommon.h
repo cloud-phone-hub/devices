@@ -15,9 +15,11 @@
 
 #pragma once
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <string>
 #include <vector>
 
 namespace cdh::audio {
@@ -60,6 +62,34 @@ class VirtualDac {
     size_t mTail = 0;  // 写位置
     size_t mCount = 0;
     uint64_t mFramesWritten = 0;
+};
+
+// 通话语音 PCM 桥：Guest 音频 HAL 在 MODE_IN_CALL / MODE_IN_COMMUNICATION 时启用，
+// 通过 virtio-console 字符设备（/dev/hvcN）与宿主 daemon 中继交换原始 PCM16/48k/stereo 字节：
+//  - writeUplink：把输出流（扬声器）PCM 写给宿主（本端"说话"，由中继送到对端扬声器）；
+//  - readDownlink：从宿主读入对端 PCM（本端"听到"），通话中替代麦克风的 VirtualDac 回声，
+//    避免"扬声器回声→麦克风→再发回对端"的自环。
+// 全程非阻塞：设备未就绪或宿主未读时丢弃/返回 0，绝不影响音频时钟。
+class VoiceBridge {
+  public:
+    explicit VoiceBridge(std::string devicePath = "/dev/hvc13");
+    ~VoiceBridge();
+
+    void setInCall(bool inCall) { mInCall.store(inCall, std::memory_order_relaxed); }
+    bool inCall() const { return mInCall.load(std::memory_order_relaxed); }
+
+    // 非阻塞写：把本端输出 PCM 送给宿主（上行）。
+    void writeUplink(const void* data, size_t bytes);
+    // 非阻塞读：读入对端 PCM（下行）；返回实际读到字节数，0 表示暂无数据。
+    size_t readDownlink(void* out, size_t bytes);
+
+  private:
+    void ensureOpen();
+
+    std::string mDevicePath;
+    std::atomic<bool> mInCall{false};
+    std::atomic<int> mFd{-1};
+    std::mutex mMutex;
 };
 
 }  // namespace cdh::audio

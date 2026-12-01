@@ -363,9 +363,11 @@ bool gainLengthOk(size_t requested, size_t channels) {
 
 VdacStreamOut::VdacStreamOut(std::unique_ptr<VdacStreamChannel> channel,
                              std::shared_ptr<cdh::audio::VirtualDac> dac,
+                             std::shared_ptr<cdh::audio::VoiceBridge> bridge,
                              std::unique_ptr<cdh::audio::AlsaPcm> alsa)
     : mChannel(std::move(channel)),
       mDac(std::move(dac)),
+      mBridge(std::move(bridge)),
       mAlsa(std::move(alsa)) {
     mHwVolumes.resize(cdh::audio::kChannelCount, 1.0f);
     mCommon = ndk::SharedRefBase::make<VdacStreamCommon>(this);
@@ -518,6 +520,11 @@ ndk::ScopedAStatus VdacStreamOut::selectPresentation(int32_t, int32_t) {
         mDac->write(buffer, bytes);
         *actualFrames = frames;
     }
+    // 通话中把上行 PCM 推给宿主（virtio-console voice 通道），由 daemon 交叉灌到对端
+    // 输入流；非通话态不投递，保持零回归。
+    if (mBridge && mBridge->inCall()) {
+        mBridge->writeUplink(buffer, bytes);
+    }
     *latencyMs = mChannel->nominalLatencyMs();
     return ::android::OK;
 }
@@ -545,8 +552,9 @@ void VdacStreamOut::shutdown() {}
 // ==================== VdacStreamIn ====================
 
 VdacStreamIn::VdacStreamIn(std::unique_ptr<VdacStreamChannel> channel,
-                           std::shared_ptr<cdh::audio::VirtualDac> dac)
-    : mChannel(std::move(channel)), mDac(std::move(dac)) {
+                           std::shared_ptr<cdh::audio::VirtualDac> dac,
+                           std::shared_ptr<cdh::audio::VoiceBridge> bridge)
+    : mChannel(std::move(channel)), mDac(std::move(dac)), mBridge(std::move(bridge)) {
     mHwGains.resize(1, 1.0f);  // mono 输入
     mCommon = ndk::SharedRefBase::make<VdacStreamCommon>(this);
 }
@@ -629,6 +637,14 @@ ndk::ScopedAStatus VdacStreamIn::setHwGain(const std::vector<float>& in_channelG
     const size_t bytes = frames * frameSize;
     if (bytes == 0) {
         *actualFrames = 0;
+        return ::android::OK;
+    }
+    // 通话中：下行不再读 VirtualDac 回声（否则会把自己刚写出去的上行又收回来形成自环），
+    // 改为从宿主 voice 通道读对端 PCM；暂无数据返回 0 帧，由 AudioFlinger 补静音。
+    if (mBridge && mBridge->inCall()) {
+        const size_t got = mBridge->readDownlink(buffer, bytes);
+        *actualFrames = (got / frameSize);
+        *latencyMs = mChannel->nominalLatencyMs();
         return ::android::OK;
     }
     // 只返回实际读到的帧数，缓冲不足不补零：AudioFlinger 对 0 帧自行补静音。

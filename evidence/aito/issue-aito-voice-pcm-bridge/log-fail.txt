@@ -1,0 +1,23 @@
+改造前（#389 之后）：通话能建立，但没有语音字节通道。
+
+1) QEMU 无 voice 通道槽位，Guest 空闲 console 全是 -chardev null：
+
+  # ps aux | grep qemu-system | tr ',' '\n' | grep -i voice
+  （无输出）
+
+  # adb -s 127.0.0.1:5911 shell "ls -l /dev/hvc13"
+  crw-rw-rw- 1 system system 229, 13 1970-01-01 08:00 /dev/hvc13   ← 设备在，但宿主是 null
+
+2) 中继只有信令，状态接口没有语音计数（calls 里无 voice 字段）：
+
+  $ curl -s "http://127.0.0.1:9050/api/daemon/relay/status?token=***"
+  {"calls":[{"caller":"aito…/1","callee":"aito…/2","callerId":1,"calleeId":1,
+             "number":"+8613215555926","since":"05:52:18"}]}
+
+3) HAL 通话态不接线，通话中音频 HAL 不打开任何 hvc 设备：
+
+  # adb -s 127.0.0.1:5911 shell 'for P in $(pidof android.hardware.audio.service); do ls -l /proc/$P/fd | grep hvc; done'
+  （无输出，ModuleImpl::updateAudioMode 当时是空实现）
+
+4) 现象：A 拨 B → 双方 telecom state=ACTIVE、CallAudioModeStateMachine 进入 MODE_IN_CALL，
+   但 dumpsys media.audio_flinger 无活跃流、两端听不到任何声音。
