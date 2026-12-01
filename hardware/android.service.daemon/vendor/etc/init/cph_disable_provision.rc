@@ -19,19 +19,12 @@ service vendor.keep_awake /system/bin/sh -c "while true; do cmd window dismiss-k
     disabled
     seclabel u:r:pioneer:s0
 
-# 首启后延迟恢复被 Moto EnableDisableApps / Google partnersetup 误禁的出厂预置应用
-# （电话 / Gemini / Google TV），并重建一次 Launcher 默认布局；两家的禁用动作都在首启
-# 头 ~70s 内完成，所以要等窗口过去再改启用态（详见同目录脚本注释）。
-service vendor.restore_factory_apps /system/bin/sh /vendor/bin/cph-restore-factory-apps
-    class main
-    user root
-    group root
-    oneshot
-    disabled
-    seclabel u:r:pioneer:s0
+# 出厂预置应用（电话 / Gemini / Google TV）的启用态恢复由 vendor.auto_provision
+# （cph-setup-display）在 boot_completed 后幂等完成；早先用于兜底 EnableDisableApps /
+# partnersetup 晚到禁用的延迟服务 vendor.restore_factory_apps 已于 2026-12-01 移除
+# （复测确认三应用不再被禁、该服务长期空转，见证据 aito #374）。
 
 on property:sys.boot_completed=1
     stop bootanim
     start vendor.auto_provision
     start vendor.keep_awake
-    start vendor.restore_factory_apps

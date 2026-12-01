@@ -440,9 +440,11 @@ if pm path com.motorola.setup >/dev/null 2>&1 || pm path com.motorola.setupwizar
                 ;;
         esac
     done
-    # 桌面默认布局只在 launcher.db 为空时按"当前已启用应用"生成，而 partnersetup 的禁用
-    # 晚于本脚本，所以"清库重建"统一交给延迟服务 vendor.restore_factory_apps
-    # （/vendor/bin/cph-restore-factory-apps）在首启窗口过去后做一次。
+    # 桌面默认布局只在 launcher.db 为空时按"当前已启用应用"生成。曾有 partnersetup 的禁用
+    # 晚于本脚本，故把"清库重建"交给延迟服务 vendor.restore_factory_apps；2026-12-01 复测
+    # （证据 aito #374）确认补 carrier/sku 后 EnableDisableApps 的 ro.vendor.mot.hw.lid
+    # 判据成立、partnersetup 也不再禁用三应用，该延迟服务长期空转，已随复测移除；
+    # 下面这份即时恢复仅作兜底。
     # 强制拉起 Launcher 桌面（仅首次冷启动，避免重启后用户停留的 sub-settings 被打断）
     if [ "$moto_oobe_active" = "1" ]; then
         cmd window dismiss-keyguard 2>/dev/null || true

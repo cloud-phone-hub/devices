@@ -1,0 +1,29 @@
+# 2026-12-01 复测：全新 aito 实例（index 2，adb 127.0.0.1:5919，镜像 patch.img 2026-12-01 10:13 构建）
+# 目的：确认 vendor.restore_factory_apps 是否仍需要（是否仍有三应用被禁）
+
+## 关键属性（uptime 200s）
+1
+retus
+retus
+XT2453-3
+1
+stopped
+
+## EnableDisableApps 判据
+08-01 00:03:18.413 D/EnableDisableCriteria(  675): getAction target prop = 'ro.vendor.mot.hw.lid', target value = '1', actual value = '1'
+
+## 三应用启用态（uptime 327s，延迟服务已跑过 5 轮以上）
+com.android.dialer: enabled=1
+com.google.android.apps.bard: enabled=0
+com.google.android.videos: enabled=0
+
+## 延迟服务状态与清库标记
+running
+null
+
+## 恢复日志（空 = 服务每轮都判定无需恢复）
+
+## partnersetup 禁用动作（空 = 未禁用任何应用）
+
+## 首屏布局
+见同目录 home-verify-20261201.png：Dock 四格（电话/信息/Chrome/相机）、第二行 Gemini/Google One/Meet/Play 商店、Google 文件夹在位

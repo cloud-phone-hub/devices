@@ -59,6 +59,18 @@ aito 云机首启后桌面与真机不符：
      该字段由 cdha daemon 读取并拼进 qemu `-append`（`manifestview/merge.go` 的
      `buildVBoot["cmdline"]`）；06_build_vendor_boot 只改写 lineage 基底 cmdline，
      不读该字段，因此镜像侧无需重打包 bootconfig。
+5. `devices/hardware/android.service.daemon/vendor/bin/cph-restore-factory-apps`
+   与 `vendor/etc/init/cph_disable_provision.rc` 的 `vendor.restore_factory_apps`（2026-12-01 移除）
+   - 前置条件已由 #389 与上述 cmdline 修复满足：`ro.vendor.mot.hw.` 的属性上下文改为
+     `exported_config_prop` 后，`EnableDisableApps` 读到的 `ro.vendor.mot.hw.lid` 为 `1`，
+     `target '1' / actual '1'` 判据成立；补 `androidboot.carrier=retus` /
+     `androidboot.hardware.sku=XT2453-3` 后 `partnersetup` 也不再禁用 Gemini / Google TV。
+   - 复测确认该延迟服务长期空转（见下方 2026-12-01 段），故删除脚本与 rc 服务；
+     `cph-setup-display` 里那份幂等即时恢复保留作兜底。
+   - 重跑 `build_boot → build_odm → build_vendor → build_patch → pack_super → pack_vda`
+     （`build_vendor_boot` / `build_hardware` / `build_vendor_dlkm` 与本改动无关，跳过）重出镜像：
+     `patch.img` 384 MiB，sha256 `5c62da215e50`；`debugfs` 复核 `/vendor/bin` 已无
+     `cph-restore-factory-apps`，rc 内已无 `vendor.restore_factory_apps`。
 
 ## 验证
 
@@ -83,11 +95,28 @@ aito 云机首启后桌面与真机不符：
 - 稳定性：`FATAL=0`、`crashing=0`、setupwizard 未拉起；首屏仍为
   Google 文件夹 / Gemini / Google One / Meet / Play 商店 + Dock 电话·信息·Chrome·相机（`home-retus.png`）。
 
+2026-12-01 复测（全新数据实例 index 2，adb `127.0.0.1:5919`，镜像 `patch.img` 为当日 10:13 构建，
+含 #389 的 sepolicy 修复；日志见 `log-verify-20261201.txt`、首屏 `home-verify-20261201.png`）：
+
+- `EnableDisableCriteria`：`ro.vendor.mot.hw.lid` `target value = '1'`, `actual value = '1'`，
+  #389 的属性上下文修复后判据成立，不再按 `default_action` 禁用拨号；
+- `ro.carrier` / `ro.boot.carrier` / `ro.boot.hardware.sku` = `retus` / `retus` / `XT2453-3`；
+- 三应用 `enabled=1`（拨号）/ `enabled=0`（Gemini、Google TV）：无 `lastDisabledCaller`，
+  logcat 全 buffer 无 partnersetup 的 disable 记录；
+- `init.svc.vendor.restore_factory_apps=running` 且已跑过 5 轮以上，`log -t cdh_provision`
+  无任何恢复记录、`settings get global cdh_factory_apps_restored` = `null`（从未清库重建）——
+  即延迟服务全程空转，桌面布局是原生正确的；
+- 首屏 Dock 四格（电话/信息/Chrome/相机）、第二行 Gemini/Google One/Meet/Play 商店，
+  Google 文件夹在位。
+
 ## 遗留
 
-- 即便补了 `ro.carrier=retus`，`EnableDisableApps` 在 13:13:06 判定时
-  `ro.vendor.mot.hw.lid` 仍读成空（`getprop` 之后为 `1`，说明该属性生效晚于 system_server 判定），
-  拨号仍由 `vendor.restore_factory_apps` / `cph-setup-display` 在 `boot_completed` 后改回启用。
+- ~~即便补了 `ro.carrier=retus`，`EnableDisableApps` 判定时 `ro.vendor.mot.hw.lid` 仍读成空，
+  拨号仍由 `vendor.restore_factory_apps` 在 `boot_completed` 后改回启用。~~
+  已由 #389 解决：该属性是 `system_server` 无读权限（上下文落 `vendor_default_prop`），
+  改到 `exported_config_prop` 后 `EnableDisableApps` 可直接读到 `1`，2026-12-01 复测未再禁用。
+  随之移除延迟服务；若将来某条固件线再次出现 partnersetup 晚到禁用或需要重建桌面库，
+  需按需恢复该延迟服务（rc + 脚本），不要直接清库。
 - 全分区应用盘点（614 个 APK / 550 个包）确认没有可见预置应用被漏装；未安装的 29 个均为
   `filter-system-apps` 的渠道/硬件判据拦截，retus 下只多 `com.dti.motorola` 与
   `com.motorola.iqimotmetrics`（无图标）。
