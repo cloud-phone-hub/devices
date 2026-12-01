@@ -1,0 +1,27 @@
+;; dada（Xiaomi 15 / HyperOS 3 / Android 16 system + Android 15 vendor / 高通 sun）机型层 SELinux 片段。
+
+;; ---- 1) FRP 承载块设备 ----
+(allow system_server_{{vers}} misc_block_device_{{vers}} (blk_file (open read write append getattr ioctl map lock)))
+
+;; ---- 2) pioneer (cph service_daemon) 与 system_server binder 双向回调及 sysfs/sysfs_thermal 读取 ----
+(allow pioneer system_server_{{vers}} (binder (call transfer)))
+(allow system_server_{{vers}} pioneer (binder (call transfer)))
+(allow pioneer system_server_{{vers}} (fd (use)))
+(allow system_app_{{vers}} sysfs_{{vers}} (file (open read getattr)))
+(allow system_app_{{vers}} sysfs_thermal_{{vers}} (dir (read getattr open search)))
+(allow system_app_{{vers}} sysfs_thermal_{{vers}} (file (read getattr open)))
+(allow system_app_{{vers}} sysfs_thermal_{{vers}} (lnk_file (read getattr)))
+
+;; ---- 3) perf2 HAL / composer3 / SurfaceFlinger / system_server / platform_app 权限与静默审计 ----
+(allow domain hal_sensors_default (binder (call transfer)))
+(allow hal_sensors_default domain (binder (call transfer)))
+(allow hal_graphics_composer_default vendor_default_prop_{{vers}} (file (open read getattr map)))
+(allow surfaceflinger_{{vers}} vendor_default_prop_{{vers}} (file (open read getattr map)))
+(allow platform_app_{{vers}} sysfs_thermal_{{vers}} (dir (open read getattr search)))
+(dontaudit domain default_android_service_{{vers}} (service_manager (find)))
+(dontaudit cameraserver_{{vers}} cameraserver_{{vers}} (capability (fowner)))
+(dontaudit platform_app_{{vers}} proc_max_map_count_{{vers}} (file (open read getattr)))
+(dontaudit audioserver_{{vers}} vendor_default_prop_{{vers}} (file (open read getattr map)))
+(dontaudit pioneer system_prop_{{vers}} (file (open read getattr map)))
+(dontaudit pioneer default_prop_{{vers}} (file (open read getattr map)))
+(dontaudit pioneer kmsg_device_{{vers}} (chr_file (open write getattr)))

@@ -118,7 +118,7 @@ binder_status_t OplusDisplayColor_onTransact(AIBinder* /*binder*/,
 
 AIBinder_Class* GetOplusDisplayColorClass() {
   static AIBinder_Class* cls = ::ndk::ICInterface::defineClass(
-      kDescriptor, OplusDisplayColor_onTransact, nullptr, 0);
+      kDescriptor, OplusDisplayColor_onTransact);
   return cls;
 }
 

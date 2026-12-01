@@ -261,7 +261,7 @@ binder_status_t MlipayService_onTransact(AIBinder *_aidl_binder,
 }
 
 AIBinder_Class *gMlipayClass = ::ndk::ICInterface::defineClass(
-    kMlipayDescriptor, MlipayService_onTransact, nullptr, 0);
+    kMlipayDescriptor, MlipayService_onTransact);
 
 class IMlipayService : public ::ndk::ICInterface {
 public:
