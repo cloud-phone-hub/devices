@@ -1,0 +1,14 @@
+# 修复前：全新数据盘首启停在 Pixel 设置向导
+# 实例 2（oriole A14，同镜像）
+$ adb -s 127.0.0.1:5927 shell 'settings get secure user_setup_complete; settings get global device_provisioned'
+1
+1
+
+$ adb -s 127.0.0.1:5927 shell 'dumpsys activity activities | grep topResumedActivity'
+      topResumedActivity=ActivityRecord{b1390a0 u0 com.google.android.pixel.setupwizard/.user.WelcomeActivity t5}
+
+$ adb -s 127.0.0.1:5927 shell 'dumpsys package com.google.android.pixel.setupwizard | grep -E "versionName|User 0:"'
+    versionName=1.34.607923897
+    User 0: ceDataInode=3645 deDataInode=1540 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+
+# 说明：provision 两个标志已是 1，但向导包 enabled=0（未被禁用），向导写入标志后不自行退出。

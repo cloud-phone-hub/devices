@@ -362,6 +362,29 @@ pm disable com.android.provision 2>/dev/null || true
 pm disable com.miui.bugreport 2>/dev/null || true
 am force-stop com.android.provision 2>/dev/null || true
 
+# ---- Google Pixel（oriole 四版本等）OOBE 跳过 ----
+# Pixel 的向导是 com.google.android.pixel.setupwizard（不是 com.google.android.setupwizard，
+# 后者在 Pixel 上只是主题/壳）。它与 AOSP Wizard 一样在 device_provisioned=0 阶段被解析成
+# HOME 任务，写入 provision 标志后**不会自行退出**，表现就是首启停在 Welcome 页；
+# 必须 force-stop + disable 后再重新触发 HOME 才能让 NexusLauncher 接管。
+pixel_need_launcher_refresh=0
+if pm path com.google.android.pixel.setupwizard >/dev/null 2>&1; then
+    for px_pkg in \
+        com.google.android.pixel.setupwizard \
+        com.google.android.setupwizard; do
+        if pm path "$px_pkg" >/dev/null 2>&1; then
+            if [ "$was_provisioned" != "1" ] || [ -n "$(pidof "$px_pkg")" ]; then
+                pixel_need_launcher_refresh=1
+            fi
+            am force-stop "$px_pkg" 2>/dev/null || true
+            pm disable-user --user 0 "$px_pkg" 2>/dev/null || pm disable "$px_pkg" 2>/dev/null || true
+            am force-stop "$px_pkg" 2>/dev/null || true
+        fi
+    done
+    settings put secure user_setup_complete 1 2>/dev/null || true
+    settings put global device_provisioned 1 2>/dev/null || true
+fi
+
 # ---- Motorola（Razr 2024 aito / arcfox）OOBE 跳过 ----
 # Moto 的 com.motorola.setup（主 OOBE，含 CATEGORY_HOME + DEVICE_SETUP intent-filter）
 # 与 com.motorola.setupwizard.controller/phoneservice/devicesetup 会在 device_provisioned=0 阶段被
@@ -438,6 +461,13 @@ if [ "$hn_need_launcher_refresh" = "1" ]; then
     cmd window dismiss-keyguard 2>/dev/null || true
     am force-stop com.hihonor.android.launcher 2>/dev/null || true
     am force-stop com.huawei.android.launcher 2>/dev/null || true
+    am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
+fi
+if [ "$pixel_need_launcher_refresh" = "1" ]; then
+    # Pixel 首启：向导被 disable 后 HOME 解析生效需要一次显式拉起（同样放在
+    # 最终 dismiss-keyguard 之后，避免 NexusLauncher 在锁屏/向导过渡态被提前拉起）。
+    sleep 2
+    cmd window dismiss-keyguard 2>/dev/null || true
     am start -a android.intent.action.MAIN -c android.intent.category.HOME >/dev/null 2>&1 || true
 fi
 exit 0
