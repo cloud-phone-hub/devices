@@ -1,0 +1,33 @@
+=== AIDL 依赖补齐后校验：pipeline vendor-deps --android 14 --check keymint ===
+[..] 日志: out/devices/hal/android14/vendor-deps-log.txt
+[ok] keymint: AIDL 依赖齐全（4 包）
+
+=== 续建 pipeline device build "Motorola Razr 2024" --from build_hardware（2026-12-01 09:52-09:56）===
+25:[ok] android.hardware.keymint 构建完成：codegen + 编译 + 链接 -> /Volumes/work/cloud-phone-hub/out/devices/vendor/android14/bin/hw
+42:==> HAL 构建完成: 新编 1，复用 22，总计 23 个模块
+139:[ok] vendor_dlkm.img 构建完成: out/devices/devices/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/img/vendor_dlkm.img（14200832 字节，sha256 7313458b93bc）
+154:    模式:       案例 1 · 复制官方 super.img（不解析、不重排；vendor/vendor_dlkm 改动走 patch.img）
+155:    来源目录:   out/devices/roms/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/super.img（官方 super.img 22.00 GiB，mtime 2026-12-01 09:35:35）
+156:    产物:       out/devices/devices/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/img/super.img（不存在，将新建）
+163:    复制原因: img/ 下还没有 super.img
+164:==> [步骤 12.1] 识别来源 super.img
+165:    输入: out/devices/roms/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/super.img（22.00 GiB）
+174:    输出: out/devices/devices/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/img/super.img（22.00 GiB，sha256 8001799c5bcc）
+
+=== 产物核对 ===
+total 49021368
+drwxr-xr-x@ 2 cuimingqiang  staff          306 12  1 09:56 .
+drwxr-xr-x@ 3 cuimingqiang  staff          102 12  1 09:36 ..
+-rw-r--r--@ 1 cuimingqiang  staff       200040 12  1 09:56 data.qcow2
+-rw-r--r--@ 1 cuimingqiang  staff         1118 12  1 09:56 device.json
+-rw-r--r--@ 1 cuimingqiang  staff    402653184 12  1 09:56 patch.img
+-rw-r--r--@ 1 cuimingqiang  staff         1982 12  1 09:56 vda-info.txt
+-rw-r--r--@ 1 cuimingqiang  staff         8759 12  1 09:56 vda-log.txt
+-rw-r--r--@ 1 cuimingqiang  staff           17 12  1 09:56 vda-recipe.txt
+-rw-r--r--@ 1 cuimingqiang  staff  24696061952 12  1 09:56 vda.img
+
+=== 09/11/13 收尾关键行 ===
+825:[ok] vendor.img 构建完成: out/devices/devices/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/img/vendor.img（182280192 字节）
+918:[ok] patch.img 构建完成: out/devices/devices/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/img/patch.img
+997:    [ok] patch.img -> out/devices/dist/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/patch.img（384.0 MiB，sha256 57d9a3f35742）
+1002:    产物: out/devices/dist/motorola/aito/16-W1UCS36H.96-35-8-9-20260801（vda.img 23.00 GiB，6 个分区已刷新）

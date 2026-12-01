@@ -1,0 +1,30 @@
+=== 2026-12-01 09:34 整机构建（Web 运行 r_20261201_013434123）在 08_build_hardware 失败 ===
+ok=False duration=117s
+  [ok] 1 unpack 
+  [ok] 2 prepare 
+  [cached] 3 build_kernel 配方匹配，复用内核产物: 6.1-cdh-2eb6f7efa72d
+  [skipped] 4 build_modules 
+  [skipped] 5 build_boot 
+  [skipped] 6 build_vendor_boot 
+  [ok] 7 build_odm 
+  [failed] 8 build_hardware 
+  [skipped] 9 build_vendor 
+  [skipped] 10 build_vendor_dlkm 
+  [skipped] 11 build_patch 
+  [skipped] 12 pack_super 
+  [skipped] 13 pack_vda 
+
+错误原文:
+构建模块 android.hardware.keymint 失败: 依赖缺失：
+  - AIDL 未就绪: /Volumes/work/cloud-phone-hub/out/devices/hal/android14/aosp/aidl/keymint
+  先运行：cdh-vendor deps keymint --android 14
+
+=== 失败时 build.log 末 8 行 ===
+[skip] android.hardware.biometrics（变体 default）产物与源码指纹一致
+[skip] android.hardware.bluetooth（变体 default）产物与源码指纹一致
+[skip] android.hardware.camera（变体 motorola）产物与源码指纹一致
+[skip] android.hardware.gnss（变体 default）产物与源码指纹一致
+[skip] android.hardware.gpu（变体 default）产物与源码指纹一致
+[skip] android.hardware.health（变体 default）产物与源码指纹一致
+--> android.hardware.keymint（aidl）
+==> 构建报告: out/agent/web/runs/r_20261201_013434123/artifacts/build-report.json
