@@ -2,7 +2,7 @@
 
 `devices/manifest/` 是所有机型配置与公共兼容规则的唯一真相源，按职责分为三张机型数据表与两层公共规则目录，便于多电脑通过 Git 协作与合并：
 
-- `devices/<brand>/<device>.json`：设备表（`devices`），每台设备 1 个 JSON 文件；同目录下 `devices/<brand>/<device>/android<N>/device-profile.{json,md}` 按 Android 大版本独立留存该版本的真机实测与对齐档案（避免不同 Android 版本间基带/VINTF/内核/HAL 实测失真），根目录 `devices/<brand>/<device>/device-profile.{json,md}` 保留默认兼容副本
+- `devices/<brand>/<device>.json`：设备表（`devices`），每台设备 1 个 JSON 文件；真机档案严格按所属 Android 大版本存放在 `devices/<brand>/<device>/android<N>/device-profile.{json,md}`（不再在机型根目录保留共享副本，且每次反补仅对齐其对应版本的 `configs/.../<device>-android<N>/` 与 `vendor`）
 - `configs/<brand>/<device>/<name>/config.json`：配置模版表（`configs`），每套代际配置 1 个目录（只存**单机独有**配置；身份 `config.json` + 各步骤子目录，见「按 pipeline 步骤拆分的目录布局」）
 - `versions/<brand>/<device>/<buildId>/config.json`：版本表（`versions`），每个 ROM 版本 1 个目录（身份 `config.json` + 被覆盖步骤的子目录，见「版本表的目录布局」）
 - `profiles/<id>/`：构建期公共兼容层（`common`、芯片平台 `mtk`/`qti`/`unisoc`、品牌 `oplus`/`honor`/`tcl`/`asus`），由 `09_build_vendor` 在构建期按 `(brand, official, platform, soc)` 动态叠加，**不再由 `02_prepare` 拷贝到单机目录**
