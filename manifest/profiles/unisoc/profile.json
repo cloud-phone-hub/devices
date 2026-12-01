@@ -1,0 +1,20 @@
+{
+  "id": "unisoc",
+  "description": "展锐 Unisoc 平台构建期兼容规则（miscdata HAL 与 TEE 权限裁剪）",
+  "match": {
+    "platforms": ["unisoc"],
+    "socManufacturers": ["unisoc", "spreadtrum"]
+  },
+  "files": [
+    {"from": "official", "mode": "add", "optional": true, "source": "bin/hw/vendor.sprd.hardware.miscdata@1.0-service"},
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/init/vendor.sprd.hardware.miscdata@1.0-service.rc"},
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/vintf/manifest/vendor.sprd.hardware.miscdata@1.0-service.xml"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/vendor.sprd.hardware.miscdata@1.0.so"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/hw/vendor.sprd.hardware.miscdata@1.0-impl.so"}
+  ],
+  "prunePermissions": [
+    "vendor.sprd.hardware.ifaa.xml",
+    "vendor.sprd.hardware.soter.xml",
+    "vendor.sprd.hardware.tui.xml"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "android.hardware.drm",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "drm",
+  "aidlPackages": [
+    "android.hardware.common",
+    "android.hardware.drm.common",
+    "android.hardware.drm"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.common": "2",
+    "android.hardware.drm.common": "1",
+    "android.hardware.drm": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.drm-service.clearkey",
+      "mains": [
+        "drm_service.cpp"
+      ]
+    },
+    {
+      "name": "android.hardware.drm-service.widevine",
+      "mains": [
+        "drm_widevine_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

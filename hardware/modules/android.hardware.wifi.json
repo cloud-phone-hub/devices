@@ -1,0 +1,121 @@
+{
+  "name": "android.hardware.wifi",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "wifi",
+  "aidlPackages": [
+    "android.hardware.wifi.common",
+    "android.hardware.wifi"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.wifi.common": "1",
+    "android.hardware.wifi": "2"
+  },
+  "services": [
+    {
+      "name": "android.hardware.wifi-service",
+      "mains": [
+        "wifi_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "preloadParcelables": [
+    {
+      "path": "framework-ndk.aidl",
+      "body": "@JavaOnlyStableParcelable @NdkOnlyStableParcelable parcelable android.os.PersistableBundle cpp_header \"binder/PersistableBundle.h\" ndk_header \"android/persistable_bundle_aidl.h\";\n"
+    }
+  ],
+  "includeDirs": [
+    "src"
+  ],
+  "compile": {
+    "exceptions": true,
+    "platformHeaders": false,
+    "deprecatedWarn": false,
+    "defines": [
+      "-DCDH_WIFI_AIDL_VERSION=2"
+    ],
+    "extraFlags": [
+      "-ffunction-sections",
+      "-fdata-sections"
+    ]
+  },
+  "staticLibs": [
+    {
+      "name": "libxml2",
+      "root": "@platform/external/libxml2",
+      "archive": "libxml2.a",
+      "includes": [
+        "include"
+      ],
+      "defines": [
+        "STATIC_LIBXML=1"
+      ],
+      "cflags": [
+        "-Wall",
+        "-Wno-unused-function",
+        "-Wno-unused-parameter",
+        "-Wno-sign-compare",
+        "-Wno-missing-field-initializers",
+        "-Wno-tautological-pointer-compare",
+        "-Wno-self-assign",
+        "-Wno-ignored-attributes"
+      ],
+      "optionalSources": [
+        "xmlunicode.c",
+        "legacy.c"
+      ],
+      "sources": [
+        "entities.c",
+        "encoding.c",
+        "error.c",
+        "parserInternals.c",
+        "parser.c",
+        "tree.c",
+        "hash.c",
+        "list.c",
+        "xmlIO.c",
+        "xmlmemory.c",
+        "uri.c",
+        "valid.c",
+        "xlink.c",
+        "debugXML.c",
+        "xpath.c",
+        "xpointer.c",
+        "xinclude.c",
+        "catalog.c",
+        "globals.c",
+        "threads.c",
+        "c14n.c",
+        "xmlstring.c",
+        "buf.c",
+        "xmlregexp.c",
+        "xmlschemas.c",
+        "xmlschemastypes.c",
+        "xmlreader.c",
+        "relaxng.c",
+        "dict.c",
+        "SAX2.c",
+        "xmlwriter.c",
+        "chvalid.c",
+        "pattern.c",
+        "xmlsave.c",
+        "xmlmodule.c",
+        "schematron.c"
+      ]
+    }
+  ],
+  "linkFlags": [
+    "-Wl,--gc-sections"
+  ]
+}

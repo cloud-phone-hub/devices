@@ -1,0 +1,179 @@
+{
+  "name": "android.hardware.graphics.composer3",
+  "kind": "hidl",
+
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2",
+      "android.hidl.memory@1.0",
+      "android.hidl.safe_union@1.0",
+      "android.hardware.graphics.common@1.0",
+      "android.hardware.graphics.common@1.1",
+      "android.hardware.graphics.common@1.2",
+      "android.hardware.graphics.composer@2.1",
+      "android.hardware.graphics.composer@2.2",
+      "android.hardware.graphics.composer@2.3",
+      "android.hardware.graphics.composer@2.4"
+    ],
+    "expectHeaders": 104,
+    "aidlRoots": [
+      "@platform/hardware/interfaces/common/aidl",
+      "@platform/hardware/interfaces/drm/common/aidl",
+      "@platform/hardware/interfaces/graphics/common/aidl",
+      "@platform/hardware/interfaces/graphics/composer/aidl"
+    ],
+    "repos": [
+      "external/drm_hwcomposer",
+      "external/libdrm",
+      "frameworks/native",
+      "hardware/libhardware",
+      "system/libhidl",
+      "system/libhwbinder"
+    ],
+    "linkLibs": [
+      "android.hardware.graphics.composer@2.1-resources.so",
+      "android.hardware.graphics.composer@2.2-resources.so",
+      "android.hardware.graphics.composer3-V4-ndk.so",
+      "libbase.so",
+      "libbinder_ndk.so",
+      "libc++.so",
+      "libcutils.so",
+      "libdrm.so",
+      "libhardware.so",
+      "libhidlbase.so",
+      "libsync.so",
+      "libui.so",
+      "libutils.so"
+    ]
+  },
+
+  "compile": {
+    "std": "c++17",
+    "relaxedWarn": true,
+    "defines": [
+      "-DANDROID",
+      "-DHWC2_INCLUDE_STRINGIFICATION",
+      "-DHWC2_USE_CPP11",
+      "-DUSE_IMAPPER4_METADATA_API"
+    ],
+    "extraFlags": ["-O2", "-DNDEBUG", "-include", "set"]
+  },
+
+  "includeDirs": [
+    "src",
+    "@platform/external/drm_hwcomposer",
+    "@platform/external/libdrm/include/drm",
+    "@platform/external/libdrm",
+    "@platform/external/libdrm/android",
+    "@platform/hardware/interfaces/common/support/include",
+    "@platform/hardware/interfaces/graphics/composer/2.1/utils/hal/include",
+    "@platform/hardware/interfaces/graphics/composer/2.1/utils/passthrough/include",
+    "@platform/hardware/interfaces/graphics/composer/2.1/utils/command-buffer/include",
+    "@platform/hardware/interfaces/graphics/composer/2.1/utils/resources/include",
+    "@platform/hardware/interfaces/graphics/composer/2.2/utils/hal/include",
+    "@platform/hardware/interfaces/graphics/composer/2.2/utils/passthrough/include",
+    "@platform/hardware/interfaces/graphics/composer/2.2/utils/command-buffer/include",
+    "@platform/hardware/interfaces/graphics/composer/2.2/utils/resources/include",
+    "@platform/hardware/interfaces/graphics/composer/2.3/utils/hal/include",
+    "@platform/hardware/interfaces/graphics/composer/2.3/utils/passthrough/include",
+    "@platform/hardware/interfaces/graphics/composer/2.3/utils/command-buffer/include",
+    "@platform/hardware/interfaces/graphics/composer/2.4/utils/hal/include",
+    "@platform/hardware/interfaces/graphics/composer/2.4/utils/passthrough/include",
+    "@platform/hardware/interfaces/graphics/composer/2.4/utils/command-buffer/include",
+    "@platform/frameworks/native/libs/binder/include",
+    "@platform/frameworks/native/libs/binder/ndk/include_platform",
+    "@platform/frameworks/native/libs/ui/include",
+    "@platform/frameworks/native/libs/nativebase/include",
+    "@platform/frameworks/native/libs/nativewindow/include",
+    "@platform/frameworks/native/libs/arect/include",
+    "@platform/frameworks/native/libs/math/include",
+    "@platform/hardware/libhardware/include",
+    "@platform/system/core/libsync/include",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include"
+  ],
+
+  "externalSources": [
+    {
+      "root": "@platform/external/drm_hwcomposer",
+      "files": [
+        "bufferinfo/BufferInfoGetter.cpp",
+        "bufferinfo/BufferInfoMapperMetadata.cpp",
+        "bufferinfo/legacy/BufferInfoLibdrm.cpp",
+        "compositor/DrmKmsPlan.cpp",
+        "compositor/FlatteningController.cpp",
+        "drm/DrmAtomicStateManager.cpp",
+        "drm/DrmConnector.cpp",
+        "drm/DrmCrtc.cpp",
+        "drm/DrmDevice.cpp",
+        "drm/DrmDisplayPipeline.cpp",
+        "drm/DrmEncoder.cpp",
+        "drm/DrmFbImporter.cpp",
+        "drm/DrmHwc.cpp",
+        "drm/DrmMode.cpp",
+        "drm/DrmPlane.cpp",
+        "drm/DrmProperty.cpp",
+        "drm/ResourceManager.cpp",
+        "drm/UEventListener.cpp",
+        "drm/VSyncWorker.cpp",
+        "backend/Backend.cpp",
+        "backend/BackendClient.cpp",
+        "backend/BackendManager.cpp",
+        "hwc2_device/DrmHwcTwo.cpp",
+        "hwc2_device/HwcDisplay.cpp",
+        "hwc2_device/HwcDisplayConfigs.cpp",
+        "hwc2_device/HwcLayer.cpp",
+        "hwc2_device/hwc2_device.cpp",
+        "utils/fd.cpp",
+        "utils/properties.cpp",
+        "hwc3/Composer.cpp",
+        "hwc3/ComposerClient.cpp",
+        "hwc3/ComposerResources.cpp",
+        "hwc3/DrmHwcThree.cpp",
+        "hwc3/Utils.cpp"
+      ]
+    },
+    {
+      "root": "@platform/hardware/interfaces/common/support",
+      "files": [
+        "NativeHandle.cpp"
+      ]
+    }
+  ],
+
+  "linkFlags": ["-Wl,--allow-shlib-undefined"],
+
+  "services": [
+    {
+      "name": "android.hardware.composer.hwc3-service.drm",
+      "mains": ["service.cpp"],
+      "linkLibs": [
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ],
+
+  "variants": {
+    "oplus": {
+      "extraSourceDirs": [
+        "src/oplus"
+      ],
+      "compile": {
+        "defines": [
+          "-DANDROID",
+          "-DHWC2_INCLUDE_STRINGIFICATION",
+          "-DHWC2_USE_CPP11",
+          "-DUSE_IMAPPER4_METADATA_API",
+          "-DCDH_COMPOSER_OPLUS=1"
+        ]
+      }
+    }
+  }
+}

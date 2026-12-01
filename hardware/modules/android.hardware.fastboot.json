@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.fastboot",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "fastboot",
+  "aidlPackages": [
+    "android.hardware.fastboot"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.fastboot": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.fastboot-service",
+      "mains": [
+        "fastboot_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

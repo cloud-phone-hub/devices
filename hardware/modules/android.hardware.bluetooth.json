@@ -1,0 +1,49 @@
+{
+  "name": "android.hardware.bluetooth",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "bluetooth",
+  "aidlPackages": [
+    "android.hardware.bluetooth"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.bluetooth": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.bluetooth-service",
+      "mains": [
+        "bluetooth_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "variants": {
+    "samsung": {
+      "extraSourceDirs": [
+        "src/samsung"
+      ],
+      "includeDirs": [
+        "src",
+        "src/samsung"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_BLUETOOTH_SAMSUNG=1"
+        ]
+      },
+      "placeholderDropPrefixes": [
+        "vendor.samsung.hardware.bluetooth.ISehBluetooth/default"
+      ]
+    }
+  }
+}

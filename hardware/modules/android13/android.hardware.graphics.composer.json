@@ -1,0 +1,113 @@
+{
+  "sourceRoot": "hardware-hidl",
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2",
+      "android.hidl.memory@1.0",
+      "android.hidl.safe_union@1.0",
+      "android.hardware.graphics.common@1.0",
+      "android.hardware.graphics.common@1.1",
+      "android.hardware.graphics.common@1.2",
+      "android.hardware.graphics.mapper@2.0",
+      "android.hardware.graphics.mapper@2.1",
+      "android.hardware.graphics.mapper@3.0",
+      "android.hardware.graphics.mapper@4.0",
+      "android.hardware.graphics.composer@2.1",
+      "android.hardware.graphics.composer@2.2",
+      "android.hardware.graphics.composer@2.3",
+      "android.hardware.graphics.composer@2.4"
+    ],
+    "expectHeaders": 0
+  },
+  "sharedLibs": [
+    {
+      "name": "hwcomposer.${ro.board.platform}.so",
+      "soname": "hwcomposer.drm.so",
+      "dir": "lib64/hw",
+      "root": "@platform/external/drm_hwcomposer",
+      "sources": [
+        "bufferinfo/BufferInfoGetter.cpp",
+        "bufferinfo/BufferInfoMapperMetadata.cpp",
+        "bufferinfo/legacy/BufferInfoLibdrm.cpp",
+        "compositor/DrmKmsPlan.cpp",
+        "drm/DrmAtomicStateManager.cpp",
+        "drm/DrmConnector.cpp",
+        "drm/DrmCrtc.cpp",
+        "drm/DrmDevice.cpp",
+        "drm/DrmDisplayPipeline.cpp",
+        "drm/DrmEncoder.cpp",
+        "drm/DrmFbImporter.cpp",
+        "drm/DrmMode.cpp",
+        "drm/DrmPlane.cpp",
+        "drm/DrmProperty.cpp",
+        "drm/ResourceManager.cpp",
+        "drm/UEventListener.cpp",
+        "drm/VSyncWorker.cpp",
+        "backend/Backend.cpp",
+        "backend/BackendClient.cpp",
+        "backend/BackendManager.cpp",
+        "hwc2_device/DrmHwcTwo.cpp",
+        "hwc2_device/HwcDisplay.cpp",
+        "hwc2_device/HwcDisplayConfigs.cpp",
+        "hwc2_device/HwcLayer.cpp",
+        "hwc2_device/hwc2_device.cpp",
+        "utils/Worker.cpp",
+        "utils/hwcutils.cpp"
+      ],
+      "includes": [
+        "include",
+        "@platform/external/libdrm/include/drm",
+        "@platform/external/libdrm",
+        "@platform/external/libdrm/android",
+        "@platform/system/core/libsync/include"
+      ],
+      "defines": [
+        "-DHWC2_INCLUDE_STRINGIFICATION",
+        "-DHWC2_USE_CPP11",
+        "-DUSE_IMAPPER4_METADATA_API",
+        "-DPLATFORM_SDK_VERSION=33"
+      ],
+      "linkLibs": [
+        "libui.so",
+        "libcutils.so",
+        "libutils.so",
+        "libhardware.so",
+        "libhidlbase.so",
+        "libdrm.so",
+        "libbase.so",
+        "libc++.so",
+        "libsync.so",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    },
+    {
+      "name": "android.hardware.graphics.composer@2.1-resources.so",
+      "dir": "lib64",
+      "root": "@platform/hardware/interfaces",
+      "sources": [
+        "graphics/composer/2.1/utils/resources/ComposerResources.cpp"
+      ],
+      "linkLibs": [
+        "android.hardware.graphics.composer@2.1.so",
+        "libhidlbase.so",
+        "libbinder.so",
+        "libutils.so",
+        "libcutils.so",
+        "libbase.so",
+        "libhardware.so",
+        "libui.so",
+        "libc++.so",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ]
+}

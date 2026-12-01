@@ -1,0 +1,23 @@
+{
+  "id": "honor",
+  "description": "荣耀 Honor MagicOS 构建期兼容规则（hwfactoryinterface 与私有 NFC 服务上下文）",
+  "match": {
+    "brands": ["honor"],
+    "officials": ["荣耀"]
+  },
+  "files": [
+    {"from": "official", "mode": "add", "optional": true, "source": "bin/hw/vendor.honor.hardware.hwfactoryinterface-service"},
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/init/vendor.honor.hardware.hwfactoryinterface-service.rc"},
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/vintf/manifest/vendor.honor.hardware.hwfactoryinterface-service.xml"},
+    {"from": "official", "mode": "add", "optional": true, "source": "bin/hw/vendor.honor.hardware.hwfactoryinterface@1.1-service"},
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/init/vendor.honor.hardware.hwfactoryinterface@1.1-service.rc"},
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/vintf/manifest/vendor.honor.hardware.hwfactoryinterface@1.1-service.xml"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/libc_secshared.so"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/vendor.honor.hardware.hwfactoryinterface-V1-ndk.so"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/vendor.honor.hardware.hwfactoryinterface@1.0.so"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/vendor.honor.hardware.hwfactoryinterface@1.1.so"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/honor.system.hardware.hwfactorynormalcomm@1.0.so"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/libhidltransport.so"},
+    {"from": "official", "mode": "add", "optional": true, "source": "lib64/libhwbinder.so"}
+  ]
+}

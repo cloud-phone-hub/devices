@@ -1,0 +1,98 @@
+{
+  "kind": "hidl",
+  "srcDir": "src",
+  "workSubdir": "media-hidl-work",
+  "depsHal": "",
+  "aidlPackages": [],
+  "moduleAidlRoots": [],
+  "staticLibs": [],
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2",
+      "android.hidl.memory@1.0",
+      "android.hidl.safe_union@1.0",
+      "android.hardware.graphics.common@1.0",
+      "android.hardware.graphics.common@1.1",
+      "android.hardware.graphics.common@1.2",
+      "android.hardware.graphics.bufferqueue@1.0",
+      "android.hardware.graphics.bufferqueue@2.0",
+      "android.hardware.media@1.0",
+      "android.hardware.media.bufferpool@2.0",
+      "android.hardware.media.omx@1.0",
+      "android.hardware.media.c2@1.0",
+      "android.hardware.media.c2@1.1",
+      "android.hardware.media.c2@1.2"
+    ],
+    "expectHeaders": 0,
+    "repos": [
+      "hardware/interfaces",
+      "system/libhidl",
+      "system/libhwbinder"
+    ],
+    "linkLibs": [
+      "android.hardware.media.c2@1.0.so",
+      "android.hardware.media.c2@1.1.so",
+      "android.hardware.media.c2@1.2.so",
+      "libhidlbase.so",
+      "libutils.so",
+      "libcutils.so",
+      "libbase.so",
+      "libc++.so"
+    ]
+  },
+  "includeDirs": [
+    "src",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include"
+  ],
+  "compile": {
+    "relaxedWarn": true
+  },
+  "services": [
+    {
+      "name": "android.hardware.media.c2-mediatek",
+      "mains": [
+        "codec2_hidl_store_service.cpp"
+      ],
+      "linkLibs": [
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    },
+    {
+      "name": "vendor.dolby.media.c2-default-service-dax",
+      "mains": [
+        "codec2_hidl_store_service.cpp"
+      ],
+      "linkLibs": [
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    },
+    {
+      "name": "cdh-mediaserver",
+      "mains": [
+        "../../../hardware/android.hardware.media/src/mediaserver_64_service.cpp"
+      ],
+      "linkLibs": [
+        "-Wl,--as-needed",
+        "-lbinder_ndk",
+        "-lnativewindow",
+        "-llog",
+        "-ldl",
+        "-pthread",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ],
+  "sourceRoot": "hardware-hidl"
+}

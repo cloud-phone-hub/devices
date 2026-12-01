@@ -1,0 +1,43 @@
+{
+  "name": "android.hardware.confirmationui",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "confirmationui",
+  "aidlPackages": [
+    "android.hardware.security.secureclock",
+    "android.hardware.security.keymint",
+    "android.hardware.confirmationui"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.security.secureclock": "1",
+    "android.hardware.security.keymint": "3",
+    "android.hardware.confirmationui": "1"
+  },
+  "aidlPackageSubset": {
+    "android.hardware.security.secureclock": [
+      "Timestamp.aidl"
+    ],
+    "android.hardware.security.keymint": [
+      "HardwareAuthToken.aidl",
+      "HardwareAuthenticatorType.aidl"
+    ]
+  },
+  "services": [
+    {
+      "name": "android.hardware.confirmationui-service",
+      "mains": [
+        "confirmationui_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "name": "android.hardware.neuralnetworks",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "neuralnetworks",
+  "aidlPackages": [
+    "android.hardware.common",
+    "android.hardware.graphics.common",
+    "android.hardware.neuralnetworks"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.common": "2",
+    "android.hardware.graphics.common": "5",
+    "android.hardware.neuralnetworks": "4"
+  },
+  "services": [
+    {
+      "name": "android.hardware.neuralnetworks-service",
+      "mains": [
+        "neuralnetworks_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "variants": {
+    "mtk": {
+      "extraSourceDirs": [
+        "src/mtk"
+      ],
+      "includeDirs": [
+        "src",
+        "src/mtk"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_NN_MTK=1"
+        ]
+      }
+    },
+    "honor": {
+      "extraSourceDirs": [
+        "src/honor"
+      ],
+      "includeDirs": [
+        "src",
+        "src/honor"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_NN_HONOR=1"
+        ]
+      },
+      "placeholderAddServices": [
+        {
+          "target": "etc/cdh_nn_placeholders.txt",
+          "service": "vendor.honor.hardware.nxpnfc.INxpNfc/default",
+          "requireServiceContext": true
+        },
+        {
+          "target": "etc/cdh_nn_placeholders.txt",
+          "service": "vendor.honor.hardware.nfc.IHnNfc/default",
+          "requireServiceContext": true
+        }
+      ],
+      "vendorFallbackCopies": [
+        {
+          "target": "etc/libnfc-nci-sz.conf",
+          "sources": [
+            "etc/libnfc-nci.conf",
+            "etc/libnfc-nxp.conf"
+          ],
+          "glob": "etc/libnfc*.conf",
+          "requireServiceContext": [
+            "vendor.honor.hardware.nxpnfc.INxpNfc/default",
+            "vendor.honor.hardware.nfc.IHnNfc/default"
+          ]
+        },
+        {
+          "target": "etc/libnfc-nxp-sz.conf",
+          "sources": [
+            "etc/libnfc-nxp.conf",
+            "etc/libnfc-nci.conf"
+          ],
+          "glob": "etc/libnfc*.conf",
+          "requireServiceContext": [
+            "vendor.honor.hardware.nxpnfc.INxpNfc/default",
+            "vendor.honor.hardware.nfc.IHnNfc/default"
+          ]
+        }
+      ]
+    },
+    "vivo": {
+      "extraSourceDirs": [
+        "src/vivo"
+      ],
+      "includeDirs": [
+        "src",
+        "src/vivo"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_NN_VIVO=1"
+        ]
+      }
+    },
+    "nothing": {
+      "extraSourceDirs": [
+        "src/nothing"
+      ],
+      "includeDirs": [
+        "src",
+        "src/nothing"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_NN_NOTHING=1"
+        ]
+      }
+    },
+    "qti": {
+      "extraAidlRoots": [
+        {
+          "root": "aidl/qti",
+          "packages": [
+            "vendor/qti/diaghal"
+          ],
+          "version": "1",
+          "hasHash": true
+        }
+      ],
+      "extraSourceDirs": [
+        "src/qti"
+      ],
+      "includeDirs": [
+        "src",
+        "src/qti"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_NN_QTI=1"
+        ]
+      },
+      "placeholderDropPrefixes": [
+        "vendor.qti.diaghal.Idiag/default"
+      ]
+    },
+    "samsung": {
+      "extraAidlRoots": [
+        {
+          "root": "aidl/qti",
+          "packages": [
+            "vendor/qti/diaghal"
+          ],
+          "version": "1",
+          "hasHash": true
+        }
+      ],
+      "extraSourceDirs": [
+        "src/qti",
+        "src/samsung"
+      ],
+      "includeDirs": [
+        "src",
+        "src/qti",
+        "src/samsung"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_NN_QTI=1",
+          "-DCDH_NN_SAMSUNG=1"
+        ]
+      },
+      "placeholderDropPrefixes": [
+        "vendor.qti.diaghal.Idiag/default"
+      ]
+    }
+  }
+}

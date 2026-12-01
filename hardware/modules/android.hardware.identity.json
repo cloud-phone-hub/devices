@@ -1,0 +1,34 @@
+{
+  "name": "android.hardware.identity",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "identity",
+  "aidlPackages": [
+    "android.hardware.keymaster",
+    "android.hardware.security.rkp",
+    "android.hardware.identity"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.keymaster": "4",
+    "android.hardware.security.rkp": "3",
+    "android.hardware.identity": "5"
+  },
+  "services": [
+    {
+      "name": "android.hardware.identity-service",
+      "mains": [
+        "identity_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

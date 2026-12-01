@@ -1,0 +1,22 @@
+{
+  "aidlPackages": [
+    "android.hardware.security.secureclock",
+    "android.hardware.security.sharedsecret"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.security.secureclock": "1",
+    "android.hardware.security.sharedsecret": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.security-service",
+      "mains": [
+        "security_service.cpp"
+      ]
+    }
+  ],
+  "vendorTreeExclude": [
+    "etc/init/android.hardware.security.authgraph-service.rc",
+    "etc/vintf/manifest/android.hardware.security.authgraph-service.xml"
+  ]
+}

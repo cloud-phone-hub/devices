@@ -1,0 +1,129 @@
+{
+  "name": "android.hardware.audio",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "audio",
+  "aidlPackages": [
+    "android.hardware.common",
+    "android.hardware.common.fmq",
+    "android.hardware.audio.common",
+    "android.hardware.audio.core",
+    "android.hardware.audio.core.sounddose",
+    "android.hardware.audio.effect"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.common": "2",
+    "android.hardware.common.fmq": "1",
+    "android.hardware.audio.common": "2",
+    "android.hardware.audio.core": "2",
+    "android.hardware.audio.core.sounddose": "1",
+    "android.hardware.audio.effect": "2"
+  },
+  "services": [
+    {
+      "name": "android.hardware.audio.service",
+      "mains": [
+        "AudioServiceMain.cpp"
+      ]
+    },
+    {
+      "name": "android.hardware.audio.effect.service",
+      "mains": [
+        "EffectServiceMain.cpp"
+      ]
+    },
+    {
+      "name": "cdh_audio_parameter_parser",
+      "mains": [
+        "ParameterParserMain.cpp"
+      ]
+    }
+  ],
+  "staticLibs": [
+    {
+      "name": "libxml2",
+      "root": "@platform/external/libxml2",
+      "archive": "libxml2.a",
+      "includes": [
+        "include"
+      ],
+      "defines": [
+        "STATIC_LIBXML=1"
+      ],
+      "cflags": [
+        "-Wall",
+        "-Wno-unused-function",
+        "-Wno-unused-parameter",
+        "-Wno-sign-compare",
+        "-Wno-missing-field-initializers",
+        "-Wno-tautological-pointer-compare",
+        "-Wno-self-assign",
+        "-Wno-ignored-attributes"
+      ],
+      "optionalSources": [
+        "xmlunicode.c",
+        "legacy.c"
+      ],
+      "sources": [
+        "entities.c",
+        "encoding.c",
+        "error.c",
+        "parserInternals.c",
+        "parser.c",
+        "tree.c",
+        "hash.c",
+        "list.c",
+        "xmlIO.c",
+        "xmlmemory.c",
+        "uri.c",
+        "valid.c",
+        "xlink.c",
+        "debugXML.c",
+        "xpath.c",
+        "xpointer.c",
+        "xinclude.c",
+        "catalog.c",
+        "globals.c",
+        "threads.c",
+        "c14n.c",
+        "xmlstring.c",
+        "buf.c",
+        "xmlregexp.c",
+        "xmlschemas.c",
+        "xmlschemastypes.c",
+        "xmlreader.c",
+        "relaxng.c",
+        "dict.c",
+        "SAX2.c",
+        "xmlwriter.c",
+        "chvalid.c",
+        "pattern.c",
+        "xmlsave.c",
+        "xmlmodule.c",
+        "schematron.c"
+      ]
+    }
+  ],
+  "linkFlags": [
+    "-Wl,--gc-sections"
+  ],
+  "compile": {
+    "extraFlags": [
+      "-ffunction-sections",
+      "-fdata-sections"
+    ]
+  },
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "frameworkTypes": [
+    "android/media/audio/common"
+  ]
+}

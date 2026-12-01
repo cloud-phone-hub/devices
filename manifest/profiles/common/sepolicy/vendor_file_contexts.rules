@@ -1,0 +1,4 @@
+# 32 位 mediaserver 重定向至 64 位载体占位二进制时保留 mediaserver_exec 上下文
+# @when-file bin/hw/cdh-mediaserver
+/(vendor|system/vendor)/bin/hw/cdh-mediaserver u:object_r:mediaserver_exec:s0
+# @end

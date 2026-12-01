@@ -1,0 +1,68 @@
+{
+  "kind": "hidl",
+  "srcDir": "src",
+  "workSubdir": "audio-hidl-work",
+  "depsHal": "",
+  "aidlPackages": [],
+  "frameworkTypes": [],
+  "staticLibs": [],
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2"
+    ],
+    "expectHeaders": 0,
+    "repos": [
+      "system/libhidl",
+      "system/libhwbinder"
+    ],
+    "linkLibs": [
+      "libhidlbase.so",
+      "libutils.so",
+      "libcutils.so",
+      "libbase.so",
+      "libc++.so"
+    ]
+  },
+  "includeDirs": [
+    "src",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include",
+    "@platform/system/core/libcutils/include"
+  ],
+  "compile": {
+    "relaxedWarn": true
+  },
+  "services": [
+    {
+      "name": "android.hardware.audio.service",
+      "mains": [
+        "AudioHidlServiceMain.cpp"
+      ],
+      "linkLibs": [
+        "-lbinder_ndk",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    },
+    {
+      "name": "cdh_audio_parameter_parser",
+      "mains": [
+        "ParameterParserMain.cpp"
+      ],
+      "linkLibs": [
+        "-lbinder_ndk",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ],
+  "sourceRoot": "hardware-hidl"
+}

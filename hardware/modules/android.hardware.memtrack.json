@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.memtrack",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "memtrack",
+  "aidlPackages": [
+    "android.hardware.memtrack"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.memtrack": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.memtrack-service",
+      "mains": [
+        "memtrack_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

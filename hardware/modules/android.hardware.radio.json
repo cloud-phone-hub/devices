@@ -1,0 +1,130 @@
+{
+  "name": "android.hardware.radio",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "radio",
+  "aidlPackages": [
+    "android.hardware.radio",
+    "android.hardware.radio.config",
+    "android.hardware.radio.data",
+    "android.hardware.radio.messaging",
+    "android.hardware.radio.modem",
+    "android.hardware.radio.network",
+    "android.hardware.radio.sim",
+    "android.hardware.radio.voice"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.radio": "3",
+    "android.hardware.radio.config": "3",
+    "android.hardware.radio.data": "3",
+    "android.hardware.radio.messaging": "3",
+    "android.hardware.radio.modem": "3",
+    "android.hardware.radio.network": "3",
+    "android.hardware.radio.sim": "3",
+    "android.hardware.radio.voice": "3"
+  },
+  "services": [
+    {
+      "name": "android.hardware.radio-service",
+      "mains": [
+        "main.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "compile": {
+    "std": "c++20",
+    "platformHeaders": false,
+    "deprecatedWarn": true
+  },
+  "variants": {
+    "mtk": {
+      "extraAidlRoots": [
+        {
+          "root": "aidl/mtk",
+          "packages": [
+            "vendor/mediatek/hardware/mtkradioex/rsu",
+            "vendor/mediatek/hardware/mtkradioex/se",
+            "vendor/mediatek/hardware/mtkradioex/sim"
+          ],
+          "version": "2",
+          "hasHash": false
+        }
+      ],
+      "extraSourceDirs": [
+        "src/mtk"
+      ],
+      "includeDirs": [
+        "src",
+        "src/mtk"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_RADIO_MTK=1"
+        ]
+      },
+      "placeholderDropPrefixes": [
+        "vendor.mediatek.hardware.mtkradioex.data.",
+        "vendor.mediatek.hardware.mtkradioex.messaging.",
+        "vendor.mediatek.hardware.mtkradioex.modem.",
+        "vendor.mediatek.hardware.mtkradioex.network.",
+        "vendor.mediatek.hardware.mtkradioex.sim.",
+        "vendor.mediatek.hardware.mtkradioex.voice."
+      ]
+    },
+    "qti": {
+      "extraSourceDirs": [
+        "src/qti"
+      ],
+      "includeDirs": [
+        "src",
+        "src/qti"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_RADIO_QTI=1"
+        ]
+      }
+    },
+    "unisoc": {
+      "extraSourceDirs": [
+        "src/unisoc"
+      ],
+      "includeDirs": [
+        "src",
+        "src/unisoc"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_RADIO_UNISOC=1"
+        ]
+      }
+    },
+    "samsung": {
+      "extraSourceDirs": [
+        "src/qti",
+        "src/samsung"
+      ],
+      "includeDirs": [
+        "src",
+        "src/qti",
+        "src/samsung"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_RADIO_QTI=1",
+          "-DCDH_RADIO_SAMSUNG=1"
+        ]
+      }
+    }
+  }
+}

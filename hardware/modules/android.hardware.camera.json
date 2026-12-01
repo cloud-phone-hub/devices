@@ -1,0 +1,224 @@
+{
+  "name": "android.hardware.camera",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "camera",
+  "aidlPackages": [
+    "android.hardware.common",
+    "android.hardware.common.fmq",
+    "android.hardware.graphics.common",
+    "android.hardware.camera.common",
+    "android.hardware.camera.metadata",
+    "android.hardware.camera.device",
+    "android.hardware.camera.provider"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.common": "2",
+    "android.hardware.common.fmq": "1",
+    "android.hardware.graphics.common": "5",
+    "android.hardware.camera.common": "1",
+    "android.hardware.camera.metadata": "3",
+    "android.hardware.camera.device": "3",
+    "android.hardware.camera.provider": "3"
+  },
+  "services": [
+    {
+      "name": "android.hardware.camera-service",
+      "mains": [
+        "camera_provider_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "cSources": [
+    {
+      "dir": "camera-metadata",
+      "file": "camera_metadata.c",
+      "hidden": true
+    },
+    {
+      "dir": "camera-metadata",
+      "file": "camera_metadata_log_shim.c",
+      "hidden": false
+    }
+  ],
+  "trailingIncludeDirs": [
+    "src/camera-metadata"
+  ],
+  "variants": {
+    "pixel": {
+      "extraSourceDirs": [
+        "src/pixel"
+      ],
+      "includeDirs": [
+        "src",
+        "src/pixel"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_PIXEL=1"
+        ]
+      }
+    },
+    "oplus": {
+      "extraSourceDirs": [
+        "src/oplus"
+      ],
+      "includeDirs": [
+        "src",
+        "src/oplus"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_OPLUS=1"
+        ]
+      }
+    },
+    "samsung": {
+      "extraSourceDirs": [
+        "src/samsung"
+      ],
+      "includeDirs": [
+        "src",
+        "src/samsung"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_SAMSUNG=1"
+        ]
+      }
+    },
+    "meizu": {
+      "extraSourceDirs": [
+        "src/meizu"
+      ],
+      "includeDirs": [
+        "src",
+        "src/meizu"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_MEIZU=1"
+        ]
+      }
+    },
+    "honor": {
+      "extraSourceDirs": [
+        "src/honor"
+      ],
+      "includeDirs": [
+        "src",
+        "src/honor"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_HONOR=1"
+        ]
+      }
+    },
+    "vivo": {
+      "extraSourceDirs": [
+        "src/vivo"
+      ],
+      "includeDirs": [
+        "src",
+        "src/vivo"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_VIVO=1"
+        ]
+      }
+    },
+    "nothing": {
+      "extraSourceDirs": [
+        "src/nothing"
+      ],
+      "includeDirs": [
+        "src",
+        "src/nothing"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_NOTHING=1"
+        ]
+      }
+    },
+    "motorola": {
+      "extraSourceDirs": [
+        "src/motorola"
+      ],
+      "includeDirs": [
+        "src",
+        "src/motorola"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_MOTOROLA=1"
+        ]
+      }
+    },
+    "nubia": {
+      "extraSourceDirs": [
+        "src/nubia"
+      ],
+      "includeDirs": [
+        "src",
+        "src/nubia"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_NUBIA=1"
+        ]
+      }
+    },
+    "unisoc": {
+      "extraSourceDirs": [
+        "src/unisoc"
+      ],
+      "includeDirs": [
+        "src",
+        "src/unisoc"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_UNISOC=1"
+        ]
+      }
+    },
+    "tcl": {
+      "extraSourceDirs": [
+        "src/tcl"
+      ],
+      "includeDirs": [
+        "src",
+        "src/tcl"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_CAMERA_HAS_VENDOR_EXT=1",
+          "-DCDH_CAMERA_TCL=1"
+        ]
+      }
+    }
+  }
+}

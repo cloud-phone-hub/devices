@@ -1,0 +1,55 @@
+{
+  "kind": "hidl",
+  "srcDir": "src",
+  "workSubdir": "confirmationui-hidl-work",
+  "depsHal": "",
+  "aidlPackages": [],
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2",
+      "android.hardware.keymaster@4.0",
+      "android.hardware.confirmationui@1.0"
+    ],
+    "expectHeaders": 0,
+    "repos": [
+      "hardware/interfaces",
+      "system/libhidl",
+      "system/libhwbinder"
+    ],
+    "linkLibs": [
+      "android.hardware.confirmationui@1.0.so",
+      "libhidlbase.so",
+      "libutils.so",
+      "libcutils.so",
+      "libbase.so",
+      "libc++.so"
+    ]
+  },
+  "includeDirs": [
+    "src",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include"
+  ],
+  "compile": {
+    "relaxedWarn": true
+  },
+  "services": [
+    {
+      "name": "android.hardware.confirmationui@1.0-service",
+      "mains": [
+        "confirmationui_hidl_service.cpp"
+      ],
+      "linkLibs": [
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ],
+  "sourceRoot": "hardware-hidl"
+}

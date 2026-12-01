@@ -1,0 +1,24 @@
+{
+  "aidlPackageVersions": {
+    "android.hardware.common": "2",
+    "android.hardware.keymaster": "3",
+    "android.hardware.biometrics.common": "2",
+    "android.hardware.biometrics.fingerprint": "2",
+    "android.hardware.biometrics.face": "2"
+  },
+  "extraAidlRoots": [],
+  "services": [
+    {
+      "name": "android.hardware.biometrics.fingerprint-service",
+      "mains": [
+        "fingerprint_service.cpp"
+      ]
+    },
+    {
+      "name": "android.hardware.biometrics.face-service",
+      "mains": [
+        "face_service.cpp"
+      ]
+    }
+  ]
+}

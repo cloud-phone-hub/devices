@@ -1,0 +1,40 @@
+{
+  "name": "android.hardware.security",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "security",
+  "aidlPackages": [
+    "android.hardware.security.secureclock",
+    "android.hardware.security.sharedsecret",
+    "android.hardware.security.authgraph"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.security.secureclock": "1",
+    "android.hardware.security.sharedsecret": "1",
+    "android.hardware.security.authgraph": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.security-service",
+      "mains": [
+        "security_service.cpp"
+      ]
+    },
+    {
+      "name": "android.hardware.security.authgraph-service",
+      "mains": [
+        "authgraph_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

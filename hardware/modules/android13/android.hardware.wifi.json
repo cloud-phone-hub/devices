@@ -1,0 +1,76 @@
+{
+  "kind": "hidl",
+  "srcDir": "src",
+  "workSubdir": "wifi-hidl-work",
+  "depsHal": "",
+  "aidlPackages": [],
+  "preloadParcelables": [],
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2",
+      "android.hardware.wifi@1.0",
+      "android.hardware.wifi@1.1",
+      "android.hardware.wifi@1.2",
+      "android.hardware.wifi@1.3",
+      "android.hardware.wifi@1.4",
+      "android.hardware.wifi@1.5",
+      "android.hardware.wifi@1.6"
+    ],
+    "sourcePackages": [
+      "android.hardware.wifi@1.0",
+      "android.hardware.wifi@1.1",
+      "android.hardware.wifi@1.2",
+      "android.hardware.wifi@1.3",
+      "android.hardware.wifi@1.4",
+      "android.hardware.wifi@1.5",
+      "android.hardware.wifi@1.6"
+    ],
+    "expectHeaders": 0,
+    "repos": [
+      "hardware/interfaces",
+      "system/libhidl",
+      "system/libhwbinder"
+    ],
+    "linkLibs": [
+      "libhidlbase.so",
+      "libutils.so",
+      "libcutils.so",
+      "libbase.so",
+      "libc++.so"
+    ]
+  },
+  "includeDirs": [
+    "src",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include"
+  ],
+  "compile": {
+    "exceptions": false,
+    "platformHeaders": true,
+    "relaxedWarn": true,
+    "defines": [],
+    "forceIncludes": [
+      "include/undef_nan.h"
+    ]
+  },
+  "services": [
+    {
+      "name": "android.hardware.wifi@1.0-service",
+      "mains": [
+        "wifi_hidl_service.cpp"
+      ],
+      "linkLibs": [
+        "libxml2.a",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ],
+  "sourceRoot": "hardware-hidl"
+}

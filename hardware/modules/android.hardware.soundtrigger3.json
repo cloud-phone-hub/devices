@@ -1,0 +1,39 @@
+{
+  "name": "android.hardware.soundtrigger3",
+  "kind": "aidl",
+  "srcDir": "src",
+  "workSubdir": "tmp/soundtrigger3-work",
+  "depsHal": "audio",
+  "frameworkTypes": [
+    "android/media/soundtrigger",
+    "android/media/audio/common"
+  ],
+  "extraAidlRoots": [
+    {
+      "root": "aidl",
+      "packages": [
+        "android/hardware/soundtrigger3"
+      ],
+      "version": "3",
+      "hasHash": false
+    }
+  ],
+  "services": [
+    {
+      "name": "android.hardware.soundtrigger3-service.example",
+      "mains": [
+        "main.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

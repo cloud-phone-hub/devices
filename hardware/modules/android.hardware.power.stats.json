@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.power.stats",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "power.stats",
+  "aidlPackages": [
+    "android.hardware.power.stats"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.power.stats": "2"
+  },
+  "services": [
+    {
+      "name": "android.hardware.power.stats-service",
+      "mains": [
+        "power_stats_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

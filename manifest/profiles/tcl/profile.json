@@ -1,0 +1,11 @@
+{
+  "id": "tcl",
+  "description": "TCL 品牌官方配置文件规则（default_feature_config / product_dynamic_feature_config）",
+  "match": {
+    "brands": ["tcl"]
+  },
+  "files": [
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/default_feature_config.json"},
+    {"from": "official", "mode": "add", "optional": true, "source": "etc/product_dynamic_feature_config.json"}
+  ]
+}

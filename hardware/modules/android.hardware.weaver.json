@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.weaver",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "weaver",
+  "aidlPackages": [
+    "android.hardware.weaver"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.weaver": "2"
+  },
+  "services": [
+    {
+      "name": "android.hardware.weaver-service",
+      "mains": [
+        "weaver_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

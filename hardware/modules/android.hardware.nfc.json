@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.nfc",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "nfc",
+  "aidlPackages": [
+    "android.hardware.nfc"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.nfc": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.nfc-service",
+      "mains": [
+        "nfc_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

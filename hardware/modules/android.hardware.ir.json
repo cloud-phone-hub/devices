@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.ir",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "ir",
+  "aidlPackages": [
+    "android.hardware.ir"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.ir": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.ir-service",
+      "mains": [
+        "consumerir_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

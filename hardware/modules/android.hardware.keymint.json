@@ -1,0 +1,120 @@
+{
+  "name": "android.hardware.keymint",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "keymint",
+  "aidlPackages": [
+    "android.hardware.security.keymint",
+    "android.hardware.security.rkp",
+    "android.hardware.security.secureclock",
+    "android.hardware.security.sharedsecret"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.security.keymint": "3",
+    "android.hardware.security.rkp": "3",
+    "android.hardware.security.secureclock": "1",
+    "android.hardware.security.sharedsecret": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.security.keymint-service",
+      "mains": [
+        "@cuttlefish-workspace/device-cuttlefish/guest/hals/keymint/remote/service.cpp"
+      ]
+    }
+  ],
+  "externalSources": [
+    {
+      "root": "@cuttlefish-workspace/device-cuttlefish/guest/hals/keymint/remote",
+      "files": [
+        "remote_keymaster.cpp",
+        "remote_keymint_device.cpp",
+        "remote_keymint_operation.cpp",
+        "remote_remotely_provisioned_component.cpp",
+        "remote_secure_clock.cpp",
+        "remote_shared_secret.cpp"
+      ]
+    },
+    {
+      "root": "@cuttlefish/source/system-keymaster/ng",
+      "files": [
+        "KeyMintUtils.cpp"
+      ]
+    },
+    {
+      "root": "@cuttlefish/source/system-keymaster/android_keymaster",
+      "files": [
+        "keymaster_configuration.cpp"
+      ]
+    },
+    {
+      "root": "@cuttlefish-workspace/device-cuttlefish/common/libs/security",
+      "files": [
+        "keymaster_channel.cpp"
+      ]
+    }
+  ],
+  "includeDirs": [
+    "src/shims",
+    "@cuttlefish-workspace/device-cuttlefish",
+    "@cuttlefish/source/system-keymaster/include",
+    "@cuttlefish/source/system-keymaster/ng/include",
+    "@cuttlefish/source/system-core/libcutils/include",
+    "@cuttlefish/source/system-core/libsystem/include",
+    "@cuttlefish/source/hardware-libhardware/include",
+    "@cuttlefish/source/system-libcppbor/include",
+    "@cuttlefish/source/system-libcppbor/include/cppbor",
+    "@cuttlefish/source/system-libbase/include",
+    "@cuttlefish/source/system-logging/liblog/include",
+    "@cuttlefish/source/frameworks-native/libs/binder/ndk/include_platform",
+    "@cuttlefish/source/external-boringssl/src/include"
+  ],
+  "compile": {
+    "std": "c++20",
+    "platformHeaders": false,
+    "exceptions": true,
+    "forceIncludes": [
+      "include/ndk-r29-compat.h"
+    ],
+    "extraFlags": [
+      "-Xclang",
+      "-Wno-deprecated-anon-enum-enum-conversion",
+      "-Wno-deprecated-declarations"
+    ]
+  },
+  "linkFlags": [
+    "-Wl,--as-needed"
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbase.so",
+    "libbinder_ndk.so",
+    "libcrypto.so",
+    "libkeymaster_messages.so",
+    "liblog.so"
+  ],
+  "extraLibs": [
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "variants": {
+    "samsung": {
+      "extraSourceDirs": [
+        "src/samsung"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_KEYMINT_SAMSUNG=1"
+        ]
+      },
+      "linkFlags": [
+        "-Wl,--as-needed",
+        "-Wl,--wrap=ABinderProcess_joinThreadPool"
+      ],
+      "placeholderDropPrefixes": [
+        "vendor.samsung.hardware.keymint.ISehKeyMintExtension"
+      ]
+    }
+  }
+}

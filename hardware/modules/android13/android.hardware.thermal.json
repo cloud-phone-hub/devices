@@ -1,0 +1,58 @@
+{
+  "kind": "hidl",
+  "srcDir": "src",
+  "workSubdir": "thermal-hidl-work",
+  "depsHal": "",
+  "aidlPackages": [],
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2",
+      "android.hardware.thermal@1.0",
+      "android.hardware.thermal@2.0"
+    ],
+    "expectHeaders": 0,
+    "repos": [
+      "hardware/interfaces",
+      "system/libhidl",
+      "system/libhwbinder"
+    ],
+    "linkLibs": [
+      "android.hardware.thermal@1.0.so",
+      "android.hardware.thermal@2.0.so",
+      "libhidlbase.so",
+      "libutils.so",
+      "libcutils.so",
+      "libbase.so",
+      "libc++.so"
+    ]
+  },
+  "includeDirs": [
+    "src",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include"
+  ],
+  "compile": {
+    "relaxedWarn": true,
+    "defines": []
+  },
+  "services": [
+    {
+      "name": "android.hardware.thermal@2.0-service.mock",
+      "mains": [
+        "thermal_hidl_service.cpp"
+      ],
+      "linkLibs": [
+        "libxml2.a",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ],
+  "sourceRoot": "hardware-hidl"
+}

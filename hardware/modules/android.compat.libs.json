@@ -1,0 +1,62 @@
+{
+  "name": "android.compat.libs",
+  "kind": "shared",
+  "compile": {
+    "platformHeaders": false,
+    "extraFlags": ["-O2", "-ffunction-sections", "-fdata-sections"]
+  },
+  "linkFlags": ["-Wl,--gc-sections"],
+  "sharedLibs": [
+    {
+      "name": "libapexsupport.so",
+      "dir": "lib64",
+      "soname": "libapexsupport.so",
+      "root": "src",
+      "sources": ["apexsupport.c"],
+      "linkLibs": ["-ldl", "-lc"]
+    },
+    {
+      "name": "libcdh_binder_ndk_compat.so",
+      "dir": "lib64",
+      "soname": "libcdh_binder_ndk_compat.so",
+      "versionScript": "binder_ndk_compat.map",
+      "root": "src",
+      "sources": ["binder_ndk_compat.c"],
+      "linkLibs": ["-lc"]
+    },
+    {
+      "name": "libWlanServiceJni.so",
+      "dir": "lib64",
+      "soname": "libWlanServiceJni.so",
+      "root": "src",
+      "sources": ["wlan_service_jni.c"],
+      "linkLibs": ["-lc"]
+    },
+    {
+      "name": "libAlgoProcess.so",
+      "dir": "lib64",
+      "soname": "libAlgoProcess.so",
+      "ndkStaticCxx": true,
+      "root": "src",
+      "sources": ["algo_process_oplus.cpp"],
+      "linkLibs": ["-lnativewindow", "-llog", "-lm", "-ldl", "-lc"]
+    },
+    {
+      "name": "libtctcameraalgo.so",
+      "dir": "lib64",
+      "soname": "libtctcameraalgo.so",
+      "ndkStaticCxx": true,
+      "root": "src",
+      "sources": ["algo_process_tcl.cpp"],
+      "linkLibs": ["-lnativewindow", "-llog", "-lm", "-ldl", "-lc"]
+    },
+    {
+      "name": "libtclbokeh.so",
+      "dir": "lib64",
+      "soname": "libtclbokeh.so",
+      "root": "src",
+      "sources": ["tcl_bokeh_stub.c"],
+      "linkLibs": ["-lc"]
+    }
+  ]
+}

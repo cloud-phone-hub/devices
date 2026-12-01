@@ -1,0 +1,108 @@
+{
+  "name": "android.hardware.gpu",
+  "kind": "gpu",
+  "srcDir": "src",
+  "workSubdir": "gpu-interposer-work",
+  "compile": {
+    "platformHeaders": false
+  },
+  "gpu": {
+    "targets": {
+      "gl_vendor": "ARM",
+      "gl_renderer": "Mali-G57 MC2",
+      "gl_version": "OpenGL ES 3.2 v1.r49p1-03bet0.569c83bf81f68e2ce8910542c6846b7e",
+      "gl_shading_language_version": "OpenGL ES GLSL ES 3.20",
+      "vulkan_device_name": "Mali-G57 MC2"
+    },
+    "gl-extensions-strip-prefixes": [
+      "GL_MESA_",
+      "GL_APPLE_",
+      "GL_ANGLE_",
+      "GL_NV_",
+      "GL_EXT_texture_compression_s3tc",
+      "GL_EXT_texture_compression_dxt1",
+      "GL_EXT_texture_compression_bptc",
+      "GL_EXT_texture_compression_rgtc",
+      "=GL_EXT_EGL_image_storage_compression",
+      "=GL_EXT_blend_func_extended",
+      "=GL_EXT_compressed_ETC1_RGB8_sub_texture",
+      "=GL_EXT_debug_label",
+      "=GL_EXT_depth_clamp",
+      "=GL_EXT_disjoint_timer_query",
+      "=GL_EXT_draw_buffers",
+      "=GL_EXT_draw_instanced",
+      "=GL_EXT_frag_depth",
+      "=GL_EXT_instanced_arrays",
+      "=GL_EXT_map_buffer_range",
+      "=GL_EXT_multi_draw_arrays",
+      "=GL_EXT_render_snorm",
+      "=GL_EXT_separate_shader_objects",
+      "=GL_EXT_shader_integer_mix",
+      "=GL_EXT_texture_query_lod",
+      "=GL_EXT_texture_storage_compression",
+      "=GL_KHR_context_flush_control",
+      "=GL_KHR_no_error",
+      "=GL_KHR_parallel_shader_compile",
+      "=GL_OES_stencil8",
+      "=GL_OES_texture_float",
+      "=GL_OES_texture_half_float",
+      "=GL_OES_texture_half_float_linear"
+    ],
+    "interposers": [
+      {
+        "tag": "egl",
+        "base-image-path": "/lib64/egl/libEGL_mesa.so",
+        "base-soname": "libEGL_mesa.so",
+        "stage-path": "lib64/egl/libEGL_meow.so",
+        "overrides": ["eglGetProcAddress", "eglCreateContext", "eglChooseConfig", "eglCreateWindowSurface"]
+      },
+      {
+        "tag": "gles1",
+        "base-image-path": "/lib64/egl/libGLESv1_CM_mesa.so",
+        "base-soname": "libGLESv1_CM_mesa.so",
+        "stage-path": "lib64/egl/libGLESv1_CM_meow.so",
+        "overrides": ["glGetString", "glGetIntegerv"]
+      },
+      {
+        "tag": "gles2",
+        "base-image-path": "/lib64/egl/libGLESv2_mesa.so",
+        "base-soname": "libGLESv2_mesa.so",
+        "stage-path": "lib64/egl/libGLESv2_meow.so",
+        "overrides": ["glGetString", "glGetStringi", "glGetIntegerv", "glShaderSource", "glFramebufferTexture2D"]
+      }
+    ],
+    "vulkan": {
+      "base-image-path": "/lib64/hw/vulkan.virtio.so",
+      "base-soname": "vulkan.virtio.so",
+      "stage-path": "lib64/hw/vulkan.mali.so",
+      "sources": [
+        "cdh_vulkan_mali.c"
+      ]
+    }
+  },
+  "variants": {
+    "pastel": {
+      "workSubdir": "gpu-interposer-pastel-work",
+      "includeDirs": [
+        "src",
+        "src/pastel"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_VK_PASTEL_COMPAT=1"
+        ]
+      },
+      "gpu": {
+        "vulkan": {
+          "base-image-path": "/lib64/hw/vulkan.pastel.so",
+          "base-soname": "vulkan.pastel.so",
+          "stage-path": "lib64/hw/vulkan.mali.so",
+          "sources": [
+            "cdh_vulkan_mali.c",
+            "pastel/cdh_vulkan_pastel.c"
+          ]
+        }
+      }
+    }
+  }
+}

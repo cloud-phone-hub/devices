@@ -1,0 +1,101 @@
+{
+  "id": "common",
+  "description": "全机型通用构建期兼容规则（e2fs/fsck SELinux、cdh-mediaserver 上下文、基底冲突表、条件属性收口、无物理守护进程权限裁剪与特征自触发 compatLibs）",
+  "match": {
+    "always": true
+  },
+  "propOverrides": [
+    {
+      "key": "vendor.sf.hwc_repaint_fmt",
+      "value": "1",
+      "whenPresent": true,
+      "comment": "MTK HWC 重绘格式对齐 RGBA_8888，避免云机 DRM 合成器格式不匹配"
+    }
+  ],
+  "prunePermissions": [
+    "vendor.sprd.hardware.ifaa.xml",
+    "vendor.sprd.hardware.soter.xml",
+    "vendor.sprd.hardware.tui.xml"
+  ],
+  "compatLibs": [
+    {
+      "id": "qti-wlan-service-jni",
+      "libs": ["libWlanServiceJni.so"],
+      "publicLibs": ["libWlanServiceJni.so"],
+      "selinuxLabel": "u:object_r:same_process_hal_file:s0",
+      "detectOfficialFiles": [
+        "vendor:app/IWlanService/IWlanService.apk"
+      ],
+      "detectPlaceholderSubstrings": ["vendor.qti.hardware.data.iwlandata.IIWlan/"],
+      "buildProps": {
+        "ro.telephony.iwlan_operation_mode": "legacy"
+      },
+      "buildPropOnlyIfMissing": true
+    },
+    {
+      "id": "oplus-algo-process",
+      "libs": ["libAlgoProcess.so"],
+      "publicLibs": ["libAlgoProcess.so"],
+      "selinuxLabel": "u:object_r:same_process_hal_file:s0",
+      "detectOfficialFiles": [
+        "vendor:lib64/libAlgoProcess.so",
+        "odm:lib64/libAlgoProcess.so",
+        "odm:odm/lib64/libAlgoProcess.so",
+        "product:lib64/libAPSClient-cmd-jni.so",
+        "product:product/lib64/libAPSClient-cmd-jni.so"
+      ],
+      "detectPlaceholderSubstrings": ["vendor.oplus.hardware."]
+    },
+    {
+      "id": "tcl-camera-algo",
+      "libs": ["libtctcameraalgo.so", "libtclbokeh.so"],
+      "publicLibs": ["libtctcameraalgo.so", "libtclbokeh.so"],
+      "selinuxLabel": "u:object_r:same_process_hal_file:s0",
+      "detectOfficialFiles": [
+        "vendor:lib64/libtctcameraalgo.so",
+        "system_ext:lib64/libtctcameraalgo_jni.tct.so",
+        "system_ext:system_ext/lib64/libtctcameraalgo_jni.tct.so"
+      ],
+      "detectPlaceholderSubstrings": ["vendor.tcl.", "vendor.tct."],
+      "dropPlaceholderSubstrings": ["vendor.tcl.camera.algoservice.ITctCameraAlgoService"],
+      "buildProps": {
+        "debug.vendor.camera.ns": "sphal"
+      },
+      "buildPropOnlyIfMissing": true
+    }
+  ],
+  "baseHalConflicts": [
+    {
+      "whenFile": "bin/hw/android.hardware.health-service",
+      "removeFiles": [
+        "bin/hw/android.hardware.health-service.batteryless",
+        "etc/init/android.hardware.health-service.batteryless.rc",
+        "etc/vintf/manifest/android.hardware.health-service.batteryless.xml"
+      ]
+    },
+    {
+      "whenFile": "bin/hw/android.hardware.power-service",
+      "removeFiles": [
+        "bin/hw/android.hardware.power-service.example",
+        "etc/init/android.hardware.power-service.example.rc",
+        "etc/vintf/manifest/power-default.xml"
+      ]
+    },
+    {
+      "whenFile": "bin/hw/android.hardware.memtrack-service",
+      "removeFiles": [
+        "bin/hw/android.hardware.memtrack-service.example",
+        "etc/init/android.hardware.memtrack-service.example.rc",
+        "etc/vintf/manifest/memtrack-default.xml"
+      ]
+    }
+  ],
+  "mapperSuffixHints": {
+    "mediatek": "mtk",
+    "qti": "qti",
+    "arm": "arm",
+    "gs101": "gs101",
+    "gs201": "gs201",
+    "zuma": "zuma"
+  }
+}

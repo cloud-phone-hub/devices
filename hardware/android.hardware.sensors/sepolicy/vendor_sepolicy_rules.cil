@@ -1,0 +1,8 @@
+;; 自研 Sensors HAL 读取已声明厂商身份属性类型（原 sepolicy_cil.go:reconcileSensorsIdentityPropsCIL 下放）
+;; @when-file bin/hw/android.hardware.sensors-service
+;; @when-declared hal_sensors_default
+(allow hal_sensors_default vendor_initprop_bin_prop (file (read getattr map open)))
+(allow hal_sensors_default vendor_deviceid_prop (file (read getattr map open)))
+(allow hal_sensors_default vendor_default_prop (file (read getattr map open)))
+;; @end
+;; @end

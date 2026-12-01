@@ -1,0 +1,18 @@
+;; 全机型通用：为版本化 e2fs_<vers> / fsck_<vers> 补齐读取 /sys/dev/block/*/queue/zoned 与 /proc/version 只读授权，
+;; 避免 f2fs userdata 首启格式化时 make_f2fs 报 EACCES 导致 Rebooting into recovery。
+;; @when-declared e2fs_{{vers}} sysfs_{{vers}}
+(allow e2fs_{{vers}} sysfs_{{vers}} (dir (search read open getattr)))
+(allow e2fs_{{vers}} sysfs_{{vers}} (file (read open getattr)))
+(allow e2fs_{{vers}} sysfs_{{vers}} (lnk_file (read getattr)))
+;; @end
+;; @when-declared e2fs_{{vers}} proc_version_{{vers}}
+(allow e2fs_{{vers}} proc_version_{{vers}} (file (read open getattr)))
+;; @end
+;; @when-declared fsck_{{vers}} sysfs_{{vers}}
+(allow fsck_{{vers}} sysfs_{{vers}} (dir (search read open getattr)))
+(allow fsck_{{vers}} sysfs_{{vers}} (file (read open getattr)))
+(allow fsck_{{vers}} sysfs_{{vers}} (lnk_file (read getattr)))
+;; @end
+;; @when-declared fsck_{{vers}} proc_version_{{vers}}
+(allow fsck_{{vers}} proc_version_{{vers}} (file (read open getattr)))
+;; @end

@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.boot",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "boot",
+  "aidlPackages": [
+    "android.hardware.boot"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.boot": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.boot-service.default",
+      "mains": [
+        "boot_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

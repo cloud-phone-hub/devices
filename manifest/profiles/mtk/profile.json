@@ -1,0 +1,19 @@
+{
+  "id": "mtk",
+  "description": "联发科 MTK 平台构建期兼容规则（bootanim、audio_parameter_parser、netdiag_socket、hwc_repaint_fmt、孤立 c2-mediatek.rc 清理）",
+  "match": {
+    "platforms": ["mtk"],
+    "socManufacturers": ["mediatek", "mtk"]
+  },
+  "propOverrides": [
+    {
+      "key": "vendor.sf.hwc_repaint_fmt",
+      "value": "1",
+      "whenPresent": true,
+      "comment": "MTK HWC 重绘格式对齐 RGBA_8888，避免云机 DRM 合成器格式不匹配"
+    }
+  ],
+  "dropFiles": [
+    "etc/init/android.hardware.media.c2-mediatek.rc"
+  ]
+}

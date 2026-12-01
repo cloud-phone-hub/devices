@@ -1,0 +1,72 @@
+{
+  "name": "android.hardware.power",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "power",
+  "aidlPackages": [
+    "android.hardware.common",
+    "android.hardware.common.fmq",
+    "android.hardware.power"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.common": "2",
+    "android.hardware.common.fmq": "1",
+    "android.hardware.power": "5"
+  },
+  "services": [
+    {
+      "name": "android.hardware.power-service",
+      "mains": [
+        "power_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ],
+  "variants": {
+    "qti": {
+      "extraAidlRoots": [
+        {
+          "root": "aidl/qti/perf2",
+          "packages": [
+            "vendor/qti/hardware/perf2"
+          ],
+          "version": "1",
+          "hasHash": true
+        },
+        {
+          "root": "aidl/qti/servicetrackeraidl",
+          "packages": [
+            "vendor/qti/hardware/servicetrackeraidl"
+          ],
+          "version": "1",
+          "hasHash": true
+        }
+      ],
+      "extraSourceDirs": [
+        "src/qti"
+      ],
+      "includeDirs": [
+        "src",
+        "src/qti"
+      ],
+      "compile": {
+        "defines": [
+          "-DCDH_POWER_QTI=1"
+        ]
+      },
+      "placeholderDropPrefixes": [
+        "vendor.qti.hardware.perf2.IPerf/default",
+        "vendor.qti.hardware.servicetrackeraidl.IServicetracker/default"
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "kind": "hidl",
+  "srcDir": "src",
+  "workSubdir": "fastboot-hidl-work",
+  "depsHal": "",
+  "aidlPackages": [],
+  "hidl": {
+    "packages": [
+      "android.hidl.base@1.0",
+      "android.hidl.manager@1.0",
+      "android.hidl.manager@1.1",
+      "android.hidl.manager@1.2",
+      "android.hardware.fastboot@1.0",
+      "android.hardware.fastboot@1.1"
+    ],
+    "sourcePackages": [
+      "android.hardware.fastboot@1.0",
+      "android.hardware.fastboot@1.1"
+    ],
+    "expectHeaders": 0,
+    "repos": [
+      "hardware/interfaces",
+      "system/libhidl",
+      "system/libhwbinder"
+    ],
+    "linkLibs": [
+      "libhidlbase.so",
+      "libutils.so",
+      "libcutils.so",
+      "libbase.so",
+      "libc++.so"
+    ]
+  },
+  "includeDirs": [
+    "src",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include"
+  ],
+  "compile": {
+    "relaxedWarn": true
+  },
+  "services": [
+    {
+      "name": "android.hardware.fastboot@1.1-service",
+      "mains": [
+        "fastboot_hidl_service.cpp"
+      ],
+      "linkLibs": [
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ],
+  "sourceRoot": "hardware-hidl"
+}

@@ -1,0 +1,168 @@
+{
+  "hidl": {
+    "linkLibs": [
+      "android.hardware.graphics.allocator-V1-ndk.so",
+      "android.hardware.graphics.mapper@4.0.so",
+      "libbase.so",
+      "libbinder_ndk.so",
+      "libc++.so",
+      "libcutils.so",
+      "libdrm.so",
+      "libgralloctypes.so",
+      "libhidlbase.so",
+      "libnativewindow.so",
+      "libsync.so",
+      "libutils.so"
+    ]
+  },
+  "compile": {
+    "defines": [
+      "-D_GNU_SOURCE=1",
+      "-D_FILE_OFFSET_BITS=64",
+      "-DANDROID_API_LEVEL=33",
+      "-DHAS_DMABUF_SYSTEM_HEAP=1"
+    ]
+  },
+  "includeDirs": [
+    "src",
+    "@platform/external/minigbm",
+    "@platform/external/minigbm/cros_gralloc",
+    "@platform/external/libdrm/include/drm",
+    "@platform/external/libdrm",
+    "@platform/hardware/interfaces/common/support/include",
+    "@platform/frameworks/native/libs/gralloc/types/include",
+    "@platform/frameworks/native/libs/binder/ndk/include_platform",
+    "@platform/frameworks/native/libs/nativebase/include",
+    "@platform/frameworks/native/libs/nativewindow/include",
+    "@platform/frameworks/native/libs/arect/include",
+    "@platform/hardware/libhardware/include",
+    "@platform/system/core/libsync/include",
+    "@platform/system/libhidl/base/include",
+    "@platform/system/libhidl/transport/include",
+    "@platform/system/libhwbinder/include"
+  ],
+  "staticLibs": [
+    {
+      "name": "minigbm_core",
+      "root": "@platform/external/minigbm",
+      "archive": "libminigbm_core.a",
+      "includes": [
+        ".",
+        "@platform/external/libdrm/include/drm",
+        "@platform/external/libdrm",
+        "@platform/system/core/libcutils/include",
+        "@platform/system/core/libsync/include"
+      ],
+      "defines": [
+        "_GNU_SOURCE=1",
+        "_FILE_OFFSET_BITS=64",
+        "ANDROID_API_LEVEL=33",
+        "HAS_DMABUF_SYSTEM_HEAP=1"
+      ],
+      "cflags": [
+        "-Wno-unused-parameter",
+        "-Wno-sign-compare",
+        "-Wno-missing-field-initializers"
+      ],
+      "sources": [
+        "amdgpu.c",
+        "drv.c",
+        "drv_array_helpers.c",
+        "drv_helpers.c",
+        "dumb_driver.c",
+        "i915.c",
+        "mediatek.c",
+        "msm.c",
+        "rockchip.c",
+        "vc4.c",
+        "virtgpu.c",
+        "virtgpu_cross_domain.c",
+        "virtgpu_virgl.c"
+      ],
+      "optionalSources": [
+        "backend_mock.c"
+      ]
+    }
+  ],
+  "sharedLibs": [
+    {
+      "name": "mapper.minigbm.so",
+      "dir": "lib64/hw",
+      "soname": "-",
+      "root": "src",
+      "includes": [
+        "@platform/external/minigbm"
+      ],
+      "sources": [
+        "cdh_os_option_wrap.cpp",
+        "@platform/external/minigbm/cros_gralloc/cros_gralloc_buffer.cc",
+        "@platform/external/minigbm/cros_gralloc/cros_gralloc_helpers.cc",
+        "@platform/external/minigbm/cros_gralloc/cros_gralloc_driver.cc",
+        "@platform/external/minigbm/cros_gralloc/gralloc0/gralloc0.cc",
+        "@platform/external/minigbm/cros_gralloc/gralloc4/CrosGralloc4Utils.cc",
+        "@platform/external/minigbm/cros_gralloc/gralloc4/CrosGralloc4Mapper.cc",
+        "@platform/hardware/interfaces/common/support/NativeHandle.cpp"
+      ],
+      "linkLibs": [
+        "libminigbm_core.a",
+        "android.hardware.graphics.mapper@4.0.so",
+        "libbase.so",
+        "libc++.so",
+        "libcutils.so",
+        "libdrm.so",
+        "libgralloctypes.so",
+        "libhidlbase.so",
+        "libnativewindow.so",
+        "libsync.so",
+        "libutils.so",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    },
+    {
+      "name": "gralloc.minigbm.so",
+      "dir": "lib64/hw",
+      "soname": "-",
+      "root": "src",
+      "includes": [
+        "@platform/system/core/libcutils/include",
+        "@platform/system/logging/liblog/include"
+      ],
+      "sources": [
+        "gralloc_proxy.c"
+      ],
+      "linkLibs": [
+        "libcutils.so",
+        "-llog",
+        "-ldl",
+        "-lc"
+      ]
+    }
+  ],
+  "linkFlags": [
+    "-Wl,--gc-sections",
+    "-Wl,--allow-shlib-undefined",
+    "-Wl,--wrap=drv_resolve_format_and_use_flags",
+    "-Wl,--wrap=drv_bo_create",
+    "-Wl,--wrap=drv_bo_create_with_modifiers",
+    "-Wl,--wrap=_ZN19cros_gralloc_buffer4lockEPK9rectanglejPPh",
+    "-Wl,--wrap=_ZN19cros_gralloc_buffer6unlockEv"
+  ],
+  "services": [
+    {
+      "name": "android.hardware.graphics.allocator-V1-service.minigbm",
+      "mains": [
+        "service.cpp"
+      ],
+      "linkLibs": [
+        "libminigbm_core.a",
+        "-llog",
+        "-ldl",
+        "-lm",
+        "-lc"
+      ]
+    }
+  ]
+}

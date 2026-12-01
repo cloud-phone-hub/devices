@@ -1,0 +1,38 @@
+{
+  "name": "android.hardware.usb",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "usb",
+  "aidlPackages": [
+    "android.hardware.usb",
+    "android.hardware.usb.gadget"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.usb": "3",
+    "android.hardware.usb.gadget": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.usb-service",
+      "mains": [
+        "usb_service.cpp"
+      ]
+    },
+    {
+      "name": "android.hardware.usb.gadget-service",
+      "mains": [
+        "usb_gadget_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}

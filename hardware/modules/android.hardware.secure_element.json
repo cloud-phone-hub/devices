@@ -1,0 +1,30 @@
+{
+  "name": "android.hardware.secure_element",
+  "kind": "aidl",
+  "srcDir": "src",
+  "depsHal": "secure_element",
+  "aidlPackages": [
+    "android.hardware.secure_element"
+  ],
+  "aidlPackageVersions": {
+    "android.hardware.secure_element": "1"
+  },
+  "services": [
+    {
+      "name": "android.hardware.secure_element-service",
+      "mains": [
+        "secure_element_service.cpp"
+      ]
+    }
+  ],
+  "runtimeLibs": [
+    "libc++.so",
+    "libbinder_ndk.so"
+  ],
+  "extraLibs": [
+    "-llog",
+    "-ldl",
+    "-lm",
+    "-lc"
+  ]
+}
