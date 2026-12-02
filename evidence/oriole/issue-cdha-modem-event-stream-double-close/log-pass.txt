@@ -1,0 +1,45 @@
+# 通过现场（2026-12-02，实例 9，oriole A15）
+# 条件：out/agent/dist/cdha 为修复后重编版本；vhost-modem-controller 为支持
+# --control-sock / --event-sock 的重编版本（10:22 发布）。
+
+# 1) 控制器改用可重连 UDS 启动，不再每 500 ms 失败重启
+$ ps -ax -o pid,command | grep libexec/vhost-modem-controller | grep -v grep | head -1
+19732 /Volumes/work/cloud-phone-hub/out/qemu/dist/darwin/libexec/vhost-modem-controller \
+  --supervision-fd=3 --guest-fd=4 --event-fd=5 --source=simulated --console-port=5910 \
+  --control-sock=/tmp/stage-4d4bba3d/modem-ctl.sock --event-sock=/tmp/stage-4d4bba3d/modem-evt.sock
+
+# 2) 连续 3 次 kill -9 控制器：每次都被 supervise 原地拉起，进程号持续前进
+== kill #1 pid=19732
+  new: 19881
+== kill #2 pid=19881
+  new: 19902
+== kill #3 pid=19902
+  new: 19924
+
+2026/12/02 10:26:43 INFO modem-controller 已重启 module=vm pid=19881
+2026/12/02 10:26:47 INFO modem-controller 已重启 module=vm pid=19902
+2026/12/02 10:26:51 INFO modem-controller 已重启 module=vm pid=19924
+
+# 3) 平台全程存活，panic 计数 0
+$ grep -c "^panic:" out/agent/tmp/cdha.log
+0
+
+$ lsof -nP -iTCP:9050 -sTCP:LISTEN | tail -1
+cdha    19615 cuimingqiang    7u  IPv4 0x26e22d096e747e67  0t0  TCP 127.0.0.1:9050 (LISTEN)
+
+# 4) 客机正常开机，中继仍注册着两张卡
+$ adb -s fmvwkrheonugvgjb shell getprop sys.boot_completed
+1
+
+$ curl -s "http://127.0.0.1:9050/api/daemon/relay/status?token=cdh-dev-token"
+{"endpoints":[{"spec":"oriole_15-BP1A.250505.005-20250326","index":"9",
+ "numbers":{"0":"+8613215555910","1":"+8613215565910"},
+ "slots":[{"slot":0,"present":true,"enabled":true,"number":"+8613215555910","operator":"中国联通", ...},
+          {"slot":1,"present":true,"enabled":true,"number":"+8613215565910","operator":"中国移动", ...}]}]}
+
+# 5) 单测（新增两条回归）
+$ cd agent/modules/daemon && GOWORK=off go test ./backend/modem/ -run 'TestEventStream|TestStopSignal'
+--- PASS: TestAttachAndReconnectableUDS (0.00s)
+--- PASS: TestEventStreamCloseIdempotent (0.00s)
+--- PASS: TestStopSignalCloseIdempotent (0.00s)
+ok  	cloud-phone-hub/agent/modules/daemon/backend/modem	0.281s

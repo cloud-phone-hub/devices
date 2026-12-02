@@ -1,0 +1,61 @@
+# 失败现场：cdha 反复退出（out/agent/tmp/cdha.log.bak-101832）
+# 1) 旧版 vhost-modem-controller 不认 --control-sock / --event-sock，每次拉起即失败，
+#    superviseModemController 每 500 ms 重新 Relaunch，形成 Stop/Detach 循环。
+$ tail -15 out/core/daemon/runtime/oriole_15-BP1A.250505.005-20250326/9/runtime/modem-controller/controller.log
+cdh-modem-controller:Guest Radio通道已断开
+cdh-modem-controller:flag provided but not defined: -control-sock
+cdh-modem-controller:Guest Radio通道已断开
+cdh-modem-controller:flag provided but not defined: -control-sock
+cdh-modem-controller:Guest Radio通道已断开
+cdh-modem-controller:flag provided but not defined: -control-sock
+
+$ grep -c "modem-controller 已重启" out/agent/tmp/cdha.log.bak-101832
+（同一秒内连续多条：10:21:56 / 10:21:57 / 10:21:57 / 10:21:58 / 10:21:58 / 10:21:59 …）
+
+# 2) 第一次 panic：Relaunch 失败路径里 relaunched.Stop() 与后续副本重复关闭同一条停止信号
+panic: close of closed channel
+
+goroutine 345 [running]:
+cloud-phone-hub/agent/modules/daemon/backend/modem.(*Process).Detach.func2()
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:617 +0x28
+sync.(*Once).doSlow(0x7f032631a388?, 0x0?)
+	/opt/homebrew/Cellar/go/1.26.5/libexec/src/sync/once.go:78 +0xdc
+sync.(*Once).Do(...)
+	/opt/homebrew/Cellar/go/1.26.5/libexec/src/sync/once.go:69
+cloud-phone-hub/agent/modules/daemon/backend/modem.(*Process).Detach(0x7f032631a388)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:615 +0x74
+cloud-phone-hub/agent/modules/daemon/backend/modem.(*Process).Stop(0x7f032631a388)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:628 +0x28
+cloud-phone-hub/agent/modules/daemon/backend/modem.launchModemControllerMode({_, _}, {_, _}, _, {{0x7f03259c41e0, 0x22}, {0x7f032566e748, 0x7}, {0x7f032566e770, ...}, ...}, ...)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:353 +0xd38
+cloud-phone-hub/agent/modules/daemon/backend/modem.launchModemController({_, _}, {_, _}, _, {{0x7f03259c41e0, 0x22}, {0x7f032566e748, 0x7}, {0x7f032566e770, ...}, ...}, ...)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:220 +0x88
+cloud-phone-hub/agent/modules/daemon/backend/modem.(*Process).Relaunch(0x7f03261d4008)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:489 +0x210
+cloud-phone-hub/agent/modules/daemon/internal/vm.superviseModemController(0x7f03261d4008, 0x7f032690bc00, 0x7f0325894500)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/internal/vm/qemu.go:501 +0xd0
+created by cloud-phone-hub/agent/modules/daemon/internal/vm.(*Manager).launchQemu in goroutine 53
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/internal/vm/qemu.go:182 +0x8a0
+
+# 3) 第二次 panic：同一条上行事件通道被多个 Process 副本各自 close
+panic: close of closed channel
+
+goroutine 555 [running]:
+cloud-phone-hub/agent/modules/daemon/backend/modem.(*Process).closeEventStream(0x5b2babdf9508?)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:642 +0xdc
+cloud-phone-hub/agent/modules/daemon/backend/modem.(*Process).Detach(0x5b2babdf9508)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:627 +0x54
+cloud-phone-hub/agent/modules/daemon/backend/modem.(*Process).Stop(0x5b2babdf9508)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/backend/modem/process.go:662 +0x28
+cloud-phone-hub/agent/modules/daemon/internal/vm.(*HostRuntime).Stop(0x5b2bac7d1600)
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/internal/vm/hosts.go:308 +0x108
+cloud-phone-hub/agent/modules/daemon/internal/vm.(*Manager).launchQemu.func2()
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/internal/vm/qemu.go:197 +0x94
+cloud-phone-hub/agent/modules/daemon/internal/vm.startQemu.func1()
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/internal/vm/qemu.go:311 +0x38
+created by cloud-phone-hub/agent/modules/daemon/internal/vm.startQemu in goroutine 403
+	/Volumes/work/cloud-phone-hub/agent/modules/daemon/internal/vm/qemu.go:308 +0x2c4
+
+# 结果：panic 直接带走整个 cdha 进程，QEMU 一并退出；9050 无监听。
+$ lsof -nP -iTCP:9050 -sTCP:LISTEN
+（空）
