@@ -36,7 +36,7 @@
 * 存储 `storage`
     * `[128000, 256000]`
 * 扩展信息 `extra`
-    * `board`、`verifiedBootHash`、`hostHvc`、`cmdline`
+    * `board`、`hostHvc`、`cmdline`、`skuCombinations`（随版本变化的 `verified-boot-hash` 与 `baseband-version` 归属 `configs/.../vda/config.json`，版本差异覆写见 `versions/.../vda/config.json`）
 
 ---
 
@@ -166,7 +166,7 @@ configs/google/oriole/
 * `factoryTgz`：官方刷机包文件名
 * `factoryDir`：官方刷机包解包目录名（可选）
 * `overrides`：该版本相对 `configs` 模版各构建步骤（`unpack` / `buildKernel` / `buildModules` / `buildVendorBoot` / `buildOdm` / `buildVendor` / `buildVendorDlkm` / `buildPatch` / `buildSuper` / `buildVda`）的差异覆盖（默认 `{}`，支持按阶段对 Map 键值覆盖/`null` 剔除、对数组 `{"add":[...],"remove":[...]}` 增删或直接替换）；属于某个步骤的键拆在同名目录的 `<步骤>/config.json`，身份文件里只留不属于任何步骤的键；`buildKernel` 例外——模版不承载内核，版本里的那份就是完整内容（不是差异）
-* `extra`：版本级补充信息（如 `comment`、`verifiedBootHash`）；`osVersion` / `securityPatch` 只存顶层字段，不再往 `extra` 里拷一份（读侧仅为旧记录保留回退）
+* `extra`：版本级补充信息（如 `comment`、`partitionAndroidVersions`）；`osVersion` / `securityPatch` 只存顶层字段，不再往 `extra` 里拷一份；`baseband-version` / `verified-boot-hash` 归属 `vda/config.json`（读侧仅为旧记录保留回退）
 
 ---
 
