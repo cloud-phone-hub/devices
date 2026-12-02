@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/types.h>
 #include <vector>
 #include <xf86drm.h>
@@ -343,6 +344,22 @@ extern "C" int32_t __wrap__ZN19cros_gralloc_buffer6unlockEv(
     cdh_deinterleave_nv21_to_yvu420(self, write_base);
   }
   return __real__ZN19cros_gralloc_buffer6unlockEv(self);
+}
+
+// 5. CPU 映射读写权限兼容（drv_get_prot，Android 13+）：
+//    上游 minigbm drv_get_prot() 仅在 BO_MAP_WRITE 置位时附带 PROT_WRITE，对仅声明
+//    GRALLOC_USAGE_SW_READ_OFTEN 的 ImageReader 缓冲（如 Pixel GoogleCamera HDR+
+//    pck-temporal-bi 消费的 RAW10 帧）以只读 r-- 映射。真机厂商 Gralloc 的 dma-buf mmap
+//    普遍提供 PROT_READ | PROT_WRITE，GoogleCamera 等应用会对 RAW10 缓冲做原地写入，
+//    在 r-- 映射下触发 SIGSEGV (SEGV_ACCERR)。此处通过 --wrap=drv_get_prot 在 map_flags
+//    非 0 时返回 PROT_READ | PROT_WRITE，且不改变 map_flags，避免 unlock() 多余 GPU 写回。
+extern "C" int __real_drv_get_prot(uint32_t map_flags);
+
+extern "C" int __wrap_drv_get_prot(uint32_t map_flags) {
+  if (map_flags != 0) {
+    return PROT_READ | PROT_WRITE;
+  }
+  return __real_drv_get_prot(map_flags);
 }
 
 // Android 13 的 external/minigbm 尚未引入 drv_get_os_option 与 !is_running_with_software_rendering_ 门控；
