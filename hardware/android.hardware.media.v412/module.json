@@ -138,7 +138,6 @@
   "libyuvArchive": "libyuv_cdh.a",
   "variants": {
     "hidl": {
-      "sourceRoot": "hardware-hidl",
       "aidlPackages": [
         "android.hardware.common",
         "android.hardware.common.fmq",
@@ -156,7 +155,8 @@
         "libcodec2_hidl@1.2.so",
         "libcodec2_soft_common.so",
         "android.hardware.common-V2-ndk.so"
-      ]
+      ],
+      "sourceSubdir": "hidl"
     }
   }
 }
