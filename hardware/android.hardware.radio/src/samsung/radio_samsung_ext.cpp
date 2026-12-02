@@ -558,6 +558,13 @@ struct SehNetService : private RadioServiceState {
     cbs.ind_class = GetOrDefineRemoteCallbackClass(kSehNetIndDesc);
   }
 
+  bool IsNrActive() const {
+    const auto snap = SnapshotState();
+    return snap.has_value() &&
+           (snap->network.data_registration.rat == RadioAccessTechnology::kNr ||
+            snap->network.voice_registration.rat == RadioAccessTechnology::kNr);
+  }
+
   void NotifySignalBar() {
     const auto snap = SnapshotState();
     const bool present = snap.has_value() && snap->sim.present &&
@@ -609,8 +616,16 @@ binder_status_t OnSehNetTransact(AIBinder *binder, transaction_code_t code,
   // TX 1..20 -> Resp TX 1..20；TX 22..31 -> Resp TX 21..30
   const transaction_code_t resp_tx = code < 21 ? code : (code - 1);
   switch (code) {
-    case 7:   // getNrIconType -> (info, int=0)
-    case 8:   // getNrMode -> (info, int=0)
+    case 7: {  // getNrIconType -> (info, int: 1=BASIC 5G, 0=NONE)
+      const int32_t icon_type = svc->IsNrActive() ? 1 : 0;
+      SendOnewayCallback(cbs->AcquireResp(), resp_tx,
+                         [serial, icon_type](AParcel *p) {
+                           WriteSehResponseInfo(p, serial, kErrorNone);
+                           AParcel_writeInt32(p, icon_type);
+                         });
+      break;
+    }
+    case 8:   // getNrMode -> (info, int=0: NSA+SA)
     case 11:  // getVendorSpecificConfiguration -> (info, array len=0)
       ReplyWithTail(cbs, resp_tx, serial, kErrorNone, TailKind::kIntZero);
       break;

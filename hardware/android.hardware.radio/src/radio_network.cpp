@@ -7,26 +7,42 @@
 #include <aidl/android/hardware/radio/RadioIndicationType.h>
 #include <aidl/android/hardware/radio/RadioTechnology.h>
 #include <aidl/android/hardware/radio/RadioTechnologyFamily.h>
+#include <aidl/android/hardware/radio/network/AccessTechnologySpecificInfo.h>
 #include <aidl/android/hardware/radio/network/BnRadioNetwork.h>
 #include <aidl/android/hardware/radio/network/CdmaRoamingType.h>
 #include <aidl/android/hardware/radio/network/CellConnectionStatus.h>
 #include <aidl/android/hardware/radio/network/CellIdentity.h>
 #include <aidl/android/hardware/radio/network/CellIdentityLte.h>
+#include <aidl/android/hardware/radio/network/CellIdentityNr.h>
 #include <aidl/android/hardware/radio/network/CellInfo.h>
 #include <aidl/android/hardware/radio/network/CellInfoLte.h>
+#include <aidl/android/hardware/radio/network/CellInfoNr.h>
 #include <aidl/android/hardware/radio/network/CellInfoRatSpecificInfo.h>
 #if !defined(CDH_ANDROID_VERSION) || CDH_ANDROID_VERSION >= 14
 #include <aidl/android/hardware/radio/network/EmergencyRegResult.h>
 #endif
+#include <aidl/android/hardware/radio/network/EutranBands.h>
+#include <aidl/android/hardware/radio/network/EutranRegistrationInfo.h>
 #include <aidl/android/hardware/radio/network/IRadioNetworkIndication.h>
 #include <aidl/android/hardware/radio/network/IRadioNetworkResponse.h>
 #include <aidl/android/hardware/radio/network/LteSignalStrength.h>
+#include <aidl/android/hardware/radio/network/LteVopsInfo.h>
+#include <aidl/android/hardware/radio/network/NgranBands.h>
+#include <aidl/android/hardware/radio/network/NrIndicators.h>
+#include <aidl/android/hardware/radio/network/NrSignalStrength.h>
+#include <aidl/android/hardware/radio/network/NrVopsInfo.h>
 #include <aidl/android/hardware/radio/network/OperatorInfo.h>
+#include <aidl/android/hardware/radio/network/PhysicalChannelConfig.h>
+#include <aidl/android/hardware/radio/network/PhysicalChannelConfigBand.h>
 #include <aidl/android/hardware/radio/network/RadioBandMode.h>
 #include <aidl/android/hardware/radio/network/RegState.h>
 #include <aidl/android/hardware/radio/network/RegStateResult.h>
 #include <aidl/android/hardware/radio/network/SignalStrength.h>
 #include <aidl/android/hardware/radio/network/UsageSetting.h>
+
+#ifdef __ANDROID__
+#include <sys/system_properties.h>
+#endif
 
 #include <algorithm>
 #include <atomic>
@@ -100,6 +116,49 @@ network::OperatorInfo ToOperatorInfo(const Operator &source) {
   };
 }
 
+constexpr std::int32_t kNrBit =
+    static_cast<std::int32_t>(aidl_radio::RadioAccessFamily::NR);
+
+bool DeviceDisables5GByProp() {
+#ifdef __ANDROID__
+  char value[PROP_VALUE_MAX] = {};
+  if (__system_property_get("ro.vendor.radio.5g", value) > 0) {
+    return std::string(value) == "0";
+  }
+#endif
+  return false;
+}
+
+struct NrBandSpec {
+  network::NgranBands band;
+  std::int32_t nrarfcn;
+  std::int32_t bandwidth_khz;
+};
+
+// 按注册运营商 PLMN 选择真实 5G NR 主频段与频点（对齐现网 5G SA 频点）。
+NrBandSpec NrBandForOperator(const Operator &source) {
+  const std::string &plmn = source.numeric;
+  // 中国移动：n41 (2.6 GHz, 100 MHz)
+  if (plmn == "46000" || plmn == "46002" || plmn == "46004" ||
+      plmn == "46007" || plmn == "46008" || plmn == "46020") {
+    return {network::NgranBands::BAND_41, 504990, 100000};
+  }
+  // 中国广电：n28 (700 MHz, 30 MHz)
+  if (plmn == "46015") {
+    return {network::NgranBands::BAND_28, 152690, 30000};
+  }
+  // 美国 T-Mobile：n41 (2.5 GHz, 100 MHz)
+  if (plmn == "310260" || plmn == "310160" || plmn == "310200" ||
+      plmn == "310210" || plmn == "310220" || plmn == "310230" ||
+      plmn == "310240" || plmn == "310250" || plmn == "310270" ||
+      plmn == "310310" || plmn == "310490" || plmn == "310660" ||
+      plmn == "310800") {
+    return {network::NgranBands::BAND_41, 520110, 100000};
+  }
+  // 中国联通 / 中国电信及其他默认：n78 (3.5 GHz 共建共享, 100 MHz)
+  return {network::NgranBands::BAND_78, 633984, 100000};
+}
+
 network::CellIdentityLte ToCellIdentityLte(const Operator &source) {
   std::string mcc;
   std::string mnc;
@@ -118,24 +177,87 @@ network::CellIdentityLte ToCellIdentityLte(const Operator &source) {
       .bandwidth = 20000,
       .additionalPlmns = {},
       .csgInfo = std::nullopt,
-      .bands = {},
+      .bands = {network::EutranBands::BAND_3},
   };
 }
 
-network::CellIdentity ToCellIdentity(const Operator &source) {
+network::CellIdentityNr ToCellIdentityNr(const Operator &source) {
+  std::string mcc;
+  std::string mnc;
+  if (source.numeric.size() >= 5) {
+    mcc = source.numeric.substr(0, 3);
+    mnc = source.numeric.substr(3);
+  }
+  const NrBandSpec spec = NrBandForOperator(source);
+  return network::CellIdentityNr{
+      .mcc = std::move(mcc),
+      .mnc = std::move(mnc),
+      .nci = 0x0001555600LL,
+      .pci = 128,
+      .tac = 1000,
+      .nrarfcn = spec.nrarfcn,
+      .operatorNames = ToOperatorInfo(source),
+      .additionalPlmns = {},
+      .bands = {spec.band},
+  };
+}
+
+network::CellIdentity ToCellIdentity(const Operator &source,
+                                     RadioAccessTechnology rat) {
+  if (rat == RadioAccessTechnology::kNr) {
+    return network::CellIdentity::make<network::CellIdentity::nr>(
+        ToCellIdentityNr(source));
+  }
   return network::CellIdentity::make<network::CellIdentity::lte>(
       ToCellIdentityLte(source));
 }
 
+network::AccessTechnologySpecificInfo
+ToAccessTechSpecificInfo(RadioAccessTechnology rat) {
+  if (rat == RadioAccessTechnology::kNr) {
+    network::NrVopsInfo vops{
+        .vopsSupported = network::NrVopsInfo::VOPS_INDICATOR_VOPS_OVER_3GPP,
+        .emcSupported =
+            network::NrVopsInfo::EMC_INDICATOR_NR_CONNECTED_TO_5GCN,
+        .emfSupported =
+            network::NrVopsInfo::EMF_INDICATOR_NR_CONNECTED_TO_5GCN,
+    };
+    return network::AccessTechnologySpecificInfo::make<
+        network::AccessTechnologySpecificInfo::ngranNrVopsInfo>(vops);
+  }
+  if (rat == RadioAccessTechnology::kLte) {
+    network::EutranRegistrationInfo eutran{
+        .lteVopsInfo =
+            network::LteVopsInfo{
+                .isVopsSupported = true,
+                .isEmcBearerSupported = true,
+            },
+        .nrIndicators =
+            network::NrIndicators{
+                .isEndcAvailable = false,
+                .isDcNrRestricted = false,
+                .isNrAvailable = false,
+            },
+        .lteAttachResultType =
+            network::EutranRegistrationInfo::AttachResultType::COMBINED,
+        .extraInfo = 0,
+    };
+    return network::AccessTechnologySpecificInfo::make<
+        network::AccessTechnologySpecificInfo::eutranInfo>(eutran);
+  }
+  return {};
+}
+
 network::RegStateResult ToRegistration(const Network &source,
-                                       const Registration &registration) {
+                                       const Registration &registration,
+                                       RadioAccessTechnology effective_rat) {
   return network::RegStateResult{
       .regState = ToRegState(registration),
-      .rat = ToRadioTechnology(registration.rat),
+      .rat = ToRadioTechnology(effective_rat),
       .reasonForDenial = network::RegistrationFailCause::NONE,
-      .cellIdentity = ToCellIdentity(source.operator_info),
+      .cellIdentity = ToCellIdentity(source.operator_info, effective_rat),
       .registeredPlmn = source.operator_info.numeric,
-      .accessTechnologySpecificInfo = {},
+      .accessTechnologySpecificInfo = ToAccessTechSpecificInfo(effective_rat),
   };
 }
 
@@ -152,6 +274,20 @@ network::LteSignalStrength ToLteSignalStrength(const Signal &source) {
   return output;
 }
 
+network::NrSignalStrength ToNrSignalStrength(const Signal &source) {
+  network::NrSignalStrength output;
+  if (!source.valid)
+    return output;
+  output.ssRsrp = -source.rsrp_dbm;
+  output.ssRsrq = -source.rsrq_db;
+  output.ssSinr = source.rssnr_db;
+  output.csiRsrp = output.ssRsrp;
+  output.csiRsrq = output.ssRsrq;
+  output.csiSinr = output.ssSinr;
+  output.csiCqiTableIndex = 1;
+  return output;
+}
+
 network::SignalStrength ToSignalStrength(const Signal &source) {
   network::SignalStrength output;
   if (!source.valid)
@@ -159,13 +295,7 @@ network::SignalStrength ToSignalStrength(const Signal &source) {
   output.gsm.signalStrength = std::clamp((source.rssi_dbm + 113) / 2, 0, 31);
   output.gsm.bitErrorRate = 0;
   output.lte = ToLteSignalStrength(source);
-  output.nr.ssRsrp = -source.rsrp_dbm;
-  output.nr.ssRsrq = -source.rsrq_db;
-  output.nr.ssSinr = source.rssnr_db;
-  output.nr.csiRsrp = output.nr.ssRsrp;
-  output.nr.csiRsrq = output.nr.ssRsrq;
-  output.nr.csiSinr = output.nr.ssSinr;
-  output.nr.csiCqiTableIndex = 1;
+  output.nr = ToNrSignalStrength(source);
   return output;
 }
 
@@ -174,26 +304,84 @@ bool IsRegistered(const Registration &registration) {
          registration.state == RegistrationState::kRoaming;
 }
 
-network::CellInfo ToCellInfo(const Snapshot &snapshot) {
+network::CellInfo ToCellInfo(const Snapshot &snapshot,
+                             RadioAccessTechnology effective_rat) {
   const bool registered =
       IsRegistered(snapshot.network.voice_registration) ||
       IsRegistered(snapshot.network.data_registration);
+  const auto conn_status =
+      registered ? network::CellConnectionStatus::PRIMARY_SERVING
+                 : network::CellConnectionStatus::NONE;
+  if (effective_rat == RadioAccessTechnology::kNr) {
+    network::CellInfoNr nr{
+        .cellIdentityNr = ToCellIdentityNr(snapshot.network.operator_info),
+        .signalStrengthNr = ToNrSignalStrength(snapshot.network.signal),
+    };
+    return network::CellInfo{
+        .registered = registered,
+        .connectionStatus = conn_status,
+        .ratSpecificInfo = network::CellInfoRatSpecificInfo::make<
+            network::CellInfoRatSpecificInfo::nr>(std::move(nr)),
+    };
+  }
   network::CellInfoLte lte{
       .cellIdentityLte = ToCellIdentityLte(snapshot.network.operator_info),
       .signalStrengthLte = ToLteSignalStrength(snapshot.network.signal),
   };
   return network::CellInfo{
       .registered = registered,
-      .connectionStatus = registered
-                              ? network::CellConnectionStatus::PRIMARY_SERVING
-                              : network::CellConnectionStatus::NONE,
+      .connectionStatus = conn_status,
       .ratSpecificInfo = network::CellInfoRatSpecificInfo::make<
           network::CellInfoRatSpecificInfo::lte>(std::move(lte)),
   };
 }
 
-std::vector<network::CellInfo> ToCellInfoList(const Snapshot &snapshot) {
-  return {ToCellInfo(snapshot)};
+std::vector<network::CellInfo>
+ToCellInfoList(const Snapshot &snapshot, RadioAccessTechnology effective_rat) {
+  return {ToCellInfo(snapshot, effective_rat)};
+}
+
+std::vector<network::PhysicalChannelConfig>
+ToPhysicalChannelConfigs(const Snapshot &snapshot,
+                         RadioAccessTechnology effective_rat) {
+  if (!IsRegistered(snapshot.network.data_registration) &&
+      !IsRegistered(snapshot.network.voice_registration)) {
+    return {};
+  }
+  std::vector<std::int32_t> context_ids;
+  for (const DataCall &call : snapshot.data_calls) {
+    if (call.state == DataCallState::kActive) {
+      context_ids.push_back(call.id);
+    }
+  }
+  if (effective_rat == RadioAccessTechnology::kNr) {
+    const NrBandSpec spec = NrBandForOperator(snapshot.network.operator_info);
+    return {network::PhysicalChannelConfig{
+        .status = network::CellConnectionStatus::PRIMARY_SERVING,
+        .rat = aidl_radio::RadioTechnology::NR,
+        .downlinkChannelNumber = spec.nrarfcn,
+        .uplinkChannelNumber = spec.nrarfcn,
+        .cellBandwidthDownlinkKhz = spec.bandwidth_khz,
+        .cellBandwidthUplinkKhz = spec.bandwidth_khz,
+        .contextIds = std::move(context_ids),
+        .physicalCellId = 128,
+        .band = network::PhysicalChannelConfigBand::make<
+            network::PhysicalChannelConfigBand::ngranBand>(spec.band),
+    }};
+  }
+  return {network::PhysicalChannelConfig{
+      .status = network::CellConnectionStatus::PRIMARY_SERVING,
+      .rat = aidl_radio::RadioTechnology::LTE,
+      .downlinkChannelNumber = 1650,
+      .uplinkChannelNumber = 19650,
+      .cellBandwidthDownlinkKhz = 20000,
+      .cellBandwidthUplinkKhz = 20000,
+      .contextIds = std::move(context_ids),
+      .physicalCellId = 100,
+      .band = network::PhysicalChannelConfigBand::make<
+          network::PhysicalChannelConfigBand::eutranBand>(
+          network::EutranBands::BAND_3),
+  }};
 }
 
 aidl_radio::RadioError SnapshotError(const std::optional<Snapshot> &snapshot) {
@@ -213,13 +401,7 @@ public:
           const auto indication = callbacks_.IndicationCallback();
           if (indication == nullptr)
             return;
-          const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
-          indication->currentSignalStrength(
-              type, ToSignalStrength(snapshot->network.signal));
-          indication->voiceRadioTechChanged(
-              type, ToRadioTechnology(snapshot->network.voice_registration.rat));
-          indication->cellInfoList(type, ToCellInfoList(*snapshot));
-          indication->networkStateChanged(type);
+          PushNetworkIndications(indication, *snapshot);
         }) {}
 
   ::ndk::ScopedAStatus getAllowedNetworkTypesBitmap(int32_t serial) override {
@@ -277,8 +459,10 @@ public:
     const auto snapshot = SnapshotState();
     return response->getCellInfoListResponse(
         ResponseInfo(serial, SnapshotError(snapshot)),
-        snapshot.has_value() ? ToCellInfoList(*snapshot)
-                             : std::vector<network::CellInfo>{});
+        snapshot.has_value()
+            ? ToCellInfoList(*snapshot,
+                             EffectiveRAT(snapshot->network.data_registration.rat))
+            : std::vector<network::CellInfo>{});
   }
 
   ::ndk::ScopedAStatus getDataRegistrationState(int32_t serial) override {
@@ -352,7 +536,8 @@ public:
     return response->getVoiceRadioTechnologyResponse(
         ResponseInfo(serial, SnapshotError(snapshot)),
         snapshot.has_value()
-            ? ToRadioTechnology(snapshot->network.voice_registration.rat)
+            ? ToRadioTechnology(
+                  EffectiveRAT(snapshot->network.voice_registration.rat))
             : aidl_radio::RadioTechnology::UNKNOWN);
   }
 
@@ -374,11 +559,22 @@ public:
   setAllowedNetworkTypesBitmap(int32_t serial,
                                int32_t network_type_bitmap) override {
     const bool valid = network_type_bitmap != 0;
-    if (valid)
-      allowed_network_types_.store(network_type_bitmap);
-    return RespondLocal(
+    std::int32_t prev = allowed_network_types_.load();
+    if (valid) {
+      prev = allowed_network_types_.exchange(network_type_bitmap);
+    }
+    auto status = RespondLocal(
         serial, valid,
         &network::IRadioNetworkResponse::setAllowedNetworkTypesBitmapResponse);
+    // 用户在系统设置切换「首选网络类型」（开关 5G NR）时，实时通知 Framework 刷新驻网制式与状态栏图标。
+    if (valid && ((prev & kNrBit) != (network_type_bitmap & kNrBit))) {
+      const auto indication = callbacks_.IndicationCallback();
+      const auto snapshot = SnapshotState();
+      if (indication != nullptr && snapshot.has_value()) {
+        PushNetworkIndications(indication, *snapshot);
+      }
+    }
+    return status;
   }
 
   ::ndk::ScopedAStatus setBandMode(int32_t serial,
@@ -470,19 +666,7 @@ public:
     const auto snapshot = SnapshotState();
     if (!snapshot.has_value())
       return ::ndk::ScopedAStatus::ok();
-    const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
-    auto status = indication->currentSignalStrength(
-        type, ToSignalStrength(snapshot->network.signal));
-    if (!status.isOk())
-      return status;
-    status = indication->voiceRadioTechChanged(
-        type, ToRadioTechnology(snapshot->network.voice_registration.rat));
-    if (!status.isOk())
-      return status;
-    status = indication->cellInfoList(type, ToCellInfoList(*snapshot));
-    if (!status.isOk())
-      return status;
-    return indication->networkStateChanged(type);
+    return PushNetworkIndications(indication, *snapshot);
   }
 
   ::ndk::ScopedAStatus setSignalStrengthReportingCriteria(
@@ -652,6 +836,40 @@ private:
       network::IRadioNetworkResponse::*)(const aidl_radio::RadioResponseInfo &,
                                          bool);
 
+  RadioAccessTechnology EffectiveRAT(RadioAccessTechnology host_rat) const {
+    if (host_rat == RadioAccessTechnology::kNr) {
+      const bool nr_allowed =
+          ((allowed_network_types_.load() & kNrBit) != 0) &&
+          !DeviceDisables5GByProp();
+      return nr_allowed ? RadioAccessTechnology::kNr
+                        : RadioAccessTechnology::kLte;
+    }
+    return host_rat;
+  }
+
+  ::ndk::ScopedAStatus PushNetworkIndications(
+      const std::shared_ptr<network::IRadioNetworkIndication> &indication,
+      const Snapshot &snapshot) {
+    const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
+    const auto voice_rat = EffectiveRAT(snapshot.network.voice_registration.rat);
+    const auto data_rat = EffectiveRAT(snapshot.network.data_registration.rat);
+    auto status = indication->currentSignalStrength(
+        type, ToSignalStrength(snapshot.network.signal));
+    if (!status.isOk())
+      return status;
+    status = indication->voiceRadioTechChanged(type, ToRadioTechnology(voice_rat));
+    if (!status.isOk())
+      return status;
+    status = indication->cellInfoList(type, ToCellInfoList(snapshot, data_rat));
+    if (!status.isOk())
+      return status;
+    status = indication->currentPhysicalChannelConfigs(
+        type, ToPhysicalChannelConfigs(snapshot, data_rat));
+    if (!status.isOk())
+      return status;
+    return indication->networkStateChanged(type);
+  }
+
   ::ndk::ScopedAStatus RespondRegistration(int32_t serial, bool voice) {
     const auto response = callbacks_.ResponseCallback();
     if (response == nullptr)
@@ -659,9 +877,10 @@ private:
     const auto snapshot = SnapshotState();
     network::RegStateResult registration;
     if (snapshot.has_value()) {
-      registration = ToRegistration(
-          snapshot->network, voice ? snapshot->network.voice_registration
-                                   : snapshot->network.data_registration);
+      const auto &raw_reg = voice ? snapshot->network.voice_registration
+                                  : snapshot->network.data_registration;
+      registration =
+          ToRegistration(snapshot->network, raw_reg, EffectiveRAT(raw_reg.rat));
     }
     if (voice) {
       return response->getVoiceRegistrationStateResponse(
