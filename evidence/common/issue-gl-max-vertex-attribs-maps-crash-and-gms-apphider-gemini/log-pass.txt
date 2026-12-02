@@ -1,0 +1,20 @@
+=== [验证] Motorola Razr 2024 #1 (aito) 修复后实机验收日志 ===
+--- 1. C 宿主单测 ---
+[pass] cdh_gl_strings_test: 12/12 passed
+--- 2. patch.img 校验 ---
+cd7025b6881e2412f0b26cc31e5268d6a73e6e9ba96c9b62548c946b05240844  out/devices/dist/motorola/aito/16-W1UCS36H.96-35-8-9-20260801/patch.img
+--- 3. ro.com.google.apphider 属性与 SELinux 上下文 ---
+[ro.com.google.apphider]: [u:object_r:exported_config_prop:s0]
+ro.com.google.apphider=off
+--- 4. qemu.log apphider SELinux 报错检查 ---
+clean (0 errors)
+--- 5. Gemini / Google TV 启用状态（含强制触发 GSERVICES_CHANGED 后）---
+    User 0: ceDataInode=6354 deDataInode=3531 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=1 instant=false virtual=false quarantined=false
+      lastDisabledCaller: shell:1000
+    User 0:
+    User 0: ceDataInode=6530 deDataInode=3763 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=1 instant=false virtual=false quarantined=false
+      lastDisabledCaller: shell:1000
+    User 0:
+--- 6. Google Maps 进程与 crash buffer ---
+Maps PID: 5048
+0 maps crashes

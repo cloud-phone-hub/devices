@@ -161,8 +161,12 @@ public:
   RadioSim(Channel &channel, StateStore &state_store, std::int32_t slot)
       : RadioServiceState(channel, state_store, slot), last_msisdn_([&state_store] {
           const auto snapshot = state_store.Current();
-          return snapshot.has_value() ? snapshot->sim.identity.e164
-                                      : std::string{};
+          if (!snapshot.has_value() || !snapshot->sim.present)
+            return std::string{};
+          return snapshot->sim.identity.e164 + "|" +
+                 snapshot->sim.identity.iccid + "|" +
+                 snapshot->sim.identity.imsi + "|" +
+                 snapshot->sim.identity.operator_numeric;
         }()),
         observer_(state_store, [this](const Snapshot &) {
           const auto snapshot = SnapshotState();
@@ -542,21 +546,28 @@ private:
       const aidl_radio::RadioResponseInfo &, const sim::IccIoResult &);
 
   void NotifyStateChange(const Snapshot &snapshot) {
-    bool msisdn_changed = false;
+    bool identity_changed = false;
+    const std::string key = snapshot.sim.identity.e164 + "|" +
+                            snapshot.sim.identity.iccid + "|" +
+                            snapshot.sim.identity.imsi + "|" +
+                            snapshot.sim.identity.operator_numeric;
     {
       std::lock_guard<std::mutex> lock(sim_identity_mutex_);
-      msisdn_changed = last_msisdn_ != snapshot.sim.identity.e164;
-      last_msisdn_ = snapshot.sim.identity.e164;
+      identity_changed =
+          snapshot.sim.present && !last_msisdn_.empty() && last_msisdn_ != key;
+      if (snapshot.sim.present) {
+        last_msisdn_ = key;
+      }
     }
 
     const auto indication = callbacks_.IndicationCallback();
     if (indication == nullptr)
       return;
     const auto type = aidl_radio::RadioIndicationType::UNSOLICITED;
-    if (msisdn_changed) {
+    if (identity_changed) {
       indication->simRefresh(type,
                              sim::SimRefreshResult{
-                                 .type = sim::SimRefreshResult::TYPE_SIM_INIT,
+                                 .type = sim::SimRefreshResult::TYPE_SIM_RESET,
                                  .efId = 0,
                                  .aid = kUsimAid,
                              });

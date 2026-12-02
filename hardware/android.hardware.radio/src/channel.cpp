@@ -1112,8 +1112,10 @@ private:
       return false;
     }
     bool unchanged = false;
+    bool was_ready = false;
     {
       std::lock_guard<std::mutex> lock(status_mutex_);
+      was_ready = ready_;
       unchanged =
           ready_ && session_id_ == frame.header.session_id &&
           boot_generation_ == frame.header.boot_generation &&
@@ -1162,13 +1164,18 @@ private:
       ready_ = true;
     }
     CDH_RADIO_LOGI("Radio channel ready: v%u session=%llu boot=%llu gen=%llu "
-                   "seq=%llu",
+                   "seq=%llu hot_reload=%d",
                    static_cast<unsigned>(frame.header.version),
                    static_cast<unsigned long long>(frame.header.session_id),
                    static_cast<unsigned long long>(frame.header.boot_generation),
                    static_cast<unsigned long long>(frame.header.provider_generation),
-                   static_cast<unsigned long long>(frame.header.sequence));
-    store->NotifyCurrent();
+                   static_cast<unsigned long long>(frame.header.sequence),
+                   was_ready ? 1 : 0);
+    if (was_ready) {
+      store->NotifyHotReload();
+    } else {
+      store->NotifyCurrent();
+    }
     status_cv_.notify_all();
     return true;
   }

@@ -1,0 +1,69 @@
+=== [问题 1] Motorola Razr 2024 #1 (aito) Google Maps 闪退现场日志 ===
+motorola/aito_g_sysu/aito:16/W1UCS36H.96-35-8-9/4907d6-43c152:user/release-keys
+--- /vendor/lib64/egl/gpu_id.cfg (关键行) ---
+ro.vendor.cdh.gpu.gl_renderer=Mali-G615 MC2
+ro.vendor.cdh.gpu.gl_version=OpenGL ES 3.2 v1.r44p1-01eac0.9f1c3e7a5b2d6480c1f9a7e3b5d2c8f6
+ro.vendor.cdh.gpu.max_vertex_attribs=32
+--- crash logcat (Maps) ---
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: FATAL EXCEPTION: GL-Map
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: Process: com.google.android.apps.maps, PID: 5646
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: bkfn: GL context is unusable again after 9ms
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bjsj.k(PG:391)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bkcx.run(PG:755)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: Caused by: bkfn: glCreateShader failed with return value 22 and GL error code 1281
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: GL info log: 
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: <no info log>
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: Shader vert source: 
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: <unused source>
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bkde.b(PG:71)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bkde.a(PG:4)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bkey.c(PG:34)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bkcg.z(PG:36)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bkel.a(PG:21)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	at bjsj.k(PG:47)
+12-02 16:08:20.402  5646 10111 E AndroidRuntime: 	... 1 more
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: FATAL EXCEPTION: GL-Map
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: Process: com.google.android.apps.maps, PID: 10234
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: bkfn: GL context is unusable again after 9ms
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bjsj.k(PG:391)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bkcx.run(PG:755)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: Caused by: bkfn: glCreateShader failed with return value 22 and GL error code 1281
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: GL info log: 
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: <no info log>
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: Shader vert source: 
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: <unused source>
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bkde.b(PG:71)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bkde.a(PG:4)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bkey.c(PG:34)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bkcg.z(PG:36)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bkel.a(PG:21)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	at bjsj.k(PG:50)
+12-02 16:08:26.359 10234 10328 E AndroidRuntime: 	... 1 more
+
+=== [问题 2] Motorola Razr 2024 #1 (aito) Gemini / Google TV 被 PartnerSetup 禁用现场 ===
+[gsm.operator.alpha]: [中国联通,]
+[gsm.operator.iso-country]: [cn,]
+[gsm.operator.isroaming]: [false,false]
+[gsm.operator.numeric]: [46001,]
+[gsm.sim.operator.alpha]: [UNICOM]
+[gsm.sim.operator.iso-country]: [cn]
+[gsm.sim.operator.numeric]: [46001]
+[ro.boot.hardware.sku]: [XT2453-3]
+[ro.carrier]: [retus]
+[ro.vendor.cdh.gms]: [true]
+--- dumpsys package com.google.android.apps.bard ---
+    User 0: ceDataInode=6354 deDataInode=3531 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=2 instant=false virtual=false quarantined=false
+      lastDisabledCaller: com.google.android.partnersetup
+    User 0:
+--- dumpsys package com.google.android.videos ---
+    User 0: ceDataInode=6530 deDataInode=3763 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=2 instant=false virtual=false quarantined=false
+      lastDisabledCaller: com.google.android.partnersetup
+    User 0:
+--- logcat GservicesChangedReceiver 禁用时间线 ---
+12-02 15:32:46.388   785   882 I ActivityManager: Start proc 6989:com.google.android.partnersetup/u0a283 for broadcast {com.google.android.partnersetup/com.google.android.partnersetup.GservicesChangedReceiver}
+12-02 15:32:46.565   785  2581 I AppsFilter: interaction: PackageSetting{d5d1fef com.oem.euiccpartnerapp/10276} -> PackageSetting{232e394 com.google.android.apps.bard/10377} BLOCKED
+12-02 15:32:46.567   785  1210 I AppsFilter: interaction: PackageSetting{d5d1fef com.oem.euiccpartnerapp/10276} -> PackageSetting{824a500 com.google.android.videos/10411} BLOCKED
+12-02 15:32:46.569   785  1067 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) }
+12-02 15:32:46.569   785  1067 D ShortcutService: changing package: com.google.android.apps.bard userId=0
+12-02 15:32:46.594   785  1067 D ShortcutService: received package broadcast intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package: flg=0x5000010 (has extras) }
+12-02 15:32:46.594   785  1067 D ShortcutService: changing package: com.google.android.videos userId=0

@@ -90,6 +90,8 @@ struct Identity {
   std::string iccid;
   std::string operator_numeric;
   std::string operator_alpha;
+  // 可选 15 位硬件 IMEI（CDRM TLV tag 8，非空时覆写默认派生 IMEI）。
+  std::string imei;
 };
 
 struct Modem {
@@ -249,6 +251,10 @@ public:
   std::uint64_t AddListener(Listener listener);
   void RemoveListener(std::uint64_t id);
   void NotifyCurrent();
+  // NotifyHotReload 用于运行态重新收到新代次 Hello 快照时，向框架推送一次
+  // RADIO_OFF(SIM ABSENT/空数据连接) -> 短暂间隔 -> RADIO_ON(新 SIM/IMEI/制式)
+  // 跳变，实现免重启热换卡与硬件 IMEI 实时刷新。
+  void NotifyHotReload();
   void Reset();
 
 private:

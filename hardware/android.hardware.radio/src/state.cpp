@@ -3,8 +3,10 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <limits>
 #include <set>
+#include <thread>
 #include <utility>
 
 namespace cdh::radio {
@@ -276,6 +278,7 @@ bool DecodeModem(View payload, Modem *modem, std::string *error) {
 
 bool DecodeIdentity(View payload, Identity *identity, std::string *error) {
   std::vector<Record> records;
+  identity->imei.clear();
   return ParseRecords(payload, &records, error) &&
          ReadString(records, 1, &identity->country_code, error) &&
          ReadString(records, 2, &identity->national_number, error) &&
@@ -283,7 +286,8 @@ bool DecodeIdentity(View payload, Identity *identity, std::string *error) {
          ReadString(records, 4, &identity->imsi, error) &&
          ReadString(records, 5, &identity->iccid, error) &&
          ReadString(records, 6, &identity->operator_numeric, error) &&
-         ReadString(records, 7, &identity->operator_alpha, error);
+         ReadString(records, 7, &identity->operator_alpha, error) &&
+         ReadOptionalString(records, 8, &identity->imei, error);
 }
 
 bool DecodeSim(View payload, Sim *sim, std::string *error) {
@@ -1146,6 +1150,50 @@ void StateStore::NotifyCurrent() {
   }
   if (snapshot.has_value())
     Notify(*snapshot, listeners);
+}
+
+void StateStore::NotifyHotReload() {
+  std::optional<Snapshot> target;
+  std::vector<Listener> listeners;
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    target = current_;
+    if (!target.has_value())
+      return;
+    listeners = CopyListeners(listeners_);
+    // 构造短暂的 RADIO_OFF + SIM_ABSENT 过渡态，促使各 Radio HAL observer
+    // 向 Android Telephony 完整广播 OFF -> ON 热换卡与 IMEI 刷新序列。
+    Snapshot offline = *target;
+    auto markOffline = [](Modem &modem, Sim &sim, Subscription &sub,
+                          Network &net, std::vector<DataCall> &data_calls) {
+      modem.power = RadioPower::kOff;
+      sim.present = false;
+      sim.state = SimState::kAbsent;
+      sub.active = false;
+      net.voice_registration.state = RegistrationState::kNotRegistered;
+      net.data_registration.state = RegistrationState::kNotRegistered;
+      net.signal.valid = false;
+      data_calls.clear();
+    };
+    markOffline(offline.modem, offline.sim, offline.subscription,
+                offline.network, offline.data_calls);
+    for (SlotSnapshot &slot : offline.slots) {
+      markOffline(slot.modem, slot.sim, slot.subscription, slot.network,
+                  slot.data_calls);
+    }
+    current_ = offline;
+  }
+  // 推送 OFF/ABSENT 过渡通知（observer 通过 CurrentSlot 读取到临时过渡态）
+  if (const auto off_snap = Current(); off_snap.has_value()) {
+    Notify(*off_snap, listeners);
+  }
+  std::this_thread::sleep_for(std::chrono::milliseconds(180));
+  {
+    std::lock_guard<std::mutex> lock(mutex_);
+    current_ = *target;
+    listeners = CopyListeners(listeners_);
+  }
+  Notify(*target, listeners);
 }
 
 void StateStore::RemoveListener(std::uint64_t id) {

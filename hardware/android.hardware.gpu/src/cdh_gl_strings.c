@@ -273,7 +273,8 @@ void *eglGetProcAddress(const char *procname) {
             strcmp(procname, "glGetStringi") == 0 ||
             strcmp(procname, "glGetIntegerv") == 0 ||
             strcmp(procname, "glShaderSource") == 0 ||
-            strcmp(procname, "glFramebufferTexture2D") == 0) {
+            strcmp(procname, "glFramebufferTexture2D") == 0 ||
+            strcmp(procname, "glDisableVertexAttribArray") == 0) {
             void *fn = cdh_lookup_gles2_ovr(procname);
             if (fn) {
                 return fn;
@@ -315,6 +316,11 @@ void *cdh_ovr_glShaderSource __attribute__((visibility("hidden")));
 #endif
 #ifdef CDH_HAS_GLFRAMEBUFFERTEXTURE2D
 void *cdh_ovr_glFramebufferTexture2D __attribute__((visibility("hidden")));
+#endif
+#ifdef CDH_HAS_GLDISABLEVERTEXATTRIBARRAY
+void *cdh_ovr_glDisableVertexAttribArray __attribute__((visibility("hidden")));
+typedef void (*cdh_glDisableVertexAttribArray_t)(unsigned int);
+static int cdh_real_max_vert_attribs;
 #endif
 
 #define CDH_GL_VENDOR 0x1F00
@@ -690,6 +696,11 @@ void glGetIntegerv(unsigned int pname, int *params) {
         }
         break;
     case CDH_GL_MAX_VERTEX_ATTRIBS:
+#ifdef CDH_HAS_GLDISABLEVERTEXATTRIBARRAY
+        if (*params > 0) {
+            cdh_real_max_vert_attribs = *params;
+        }
+#endif
         if (cdh_lim_max_vert_attribs > 0) {
             *params = cdh_lim_max_vert_attribs;
         }
@@ -858,6 +869,38 @@ void glFramebufferTexture2D(unsigned int target, unsigned int attachment,
         real_fn(target, attachment, CDH_GL_TEXTURE_2D, cdh_ext_fbo_fallback_tex, 0);
         while (cdh_base_glGetError() != 0) {}
     }
+}
+#endif
+#ifdef CDH_HAS_GLDISABLEVERTEXATTRIBARRAY
+// 当 gpu_id.cfg 为真机指纹对齐而上报高于宿主 Mesa/VirGL 真实能力的
+// GL_MAX_VERTEX_ATTRIBS（如 Mali-G615 报 32、宿主 Apple GL 4.1 仅 16）时，
+// Google Maps 等渲染引擎在每帧状态重置会循环 0..maxVertexAttribs-1 调用
+// glDisableVertexAttribArray(i)。超出底层真实槽位但仍在声明范围内的索引（16..31）
+// 在底层本就未启用，直接静默返回可避免向 Mesa 透传产生 GL_INVALID_VALUE (1281)
+// 污染 GL 错误队列、导致后续 glCreateShader 误判上下文损坏并闪退。
+__attribute__((visibility("default")))
+void glDisableVertexAttribArray(unsigned int index) {
+    if (!cdh_ovr_glDisableVertexAttribArray) {
+        return;
+    }
+    cdh_init_gl_limits();
+    if (cdh_lim_max_vert_attribs > 0) {
+        int real_max = cdh_real_max_vert_attribs;
+        if (real_max <= 0 && cdh_ovr_glGetIntegerv) {
+            int queried = 0;
+            ((cdh_glGetIntegerv_t)cdh_ovr_glGetIntegerv)(CDH_GL_MAX_VERTEX_ATTRIBS, &queried);
+            if (queried > 0) {
+                real_max = queried;
+                cdh_real_max_vert_attribs = queried;
+            }
+        }
+        if (real_max > 0 && cdh_lim_max_vert_attribs > real_max &&
+            index >= (unsigned int)real_max &&
+            index < (unsigned int)cdh_lim_max_vert_attribs) {
+            return;
+        }
+    }
+    ((cdh_glDisableVertexAttribArray_t)cdh_ovr_glDisableVertexAttribArray)(index);
 }
 #endif
 #endif  // CDH_HAS_GLGETSTRING

@@ -4,6 +4,7 @@
 #define CDH_GL_STRINGS_HOST_TEST 1
 #define CDH_HAS_GLGETSTRING 1
 #define CDH_HAS_GLGETSTRINGI 1
+#define CDH_HAS_GLDISABLEVERTEXATTRIBARRAY 1
 #define CDH_ID_GL_VENDOR "ARM"
 #define CDH_ID_GL_RENDERER "Mali-G57 MC2"
 #define CDH_ID_GL_VERSION "OpenGL ES 3.2 v1.r49p1"
@@ -288,6 +289,57 @@ static void test_sso_vertex_layout_out_redeclares_gl_per_vertex(void) {
     cdh_free_patched_sources(&res);
 }
 
+static int host_disable_attrib_calls;
+static unsigned int host_disable_attrib_last_idx;
+
+static void host_fake_glGetIntegerv(unsigned int pname, int *params) {
+    if (pname == CDH_GL_MAX_VERTEX_ATTRIBS && params) {
+        *params = 16;
+    }
+}
+
+static void host_fake_glDisableVertexAttribArray(unsigned int index) {
+    host_disable_attrib_calls++;
+    host_disable_attrib_last_idx = index;
+}
+
+static void test_disable_vertex_attrib_array_clamps_virtual_slots(void) {
+    // 模拟宿主 Mesa/VirGL 真实上限 16，但 gpu_id.cfg 为指纹对齐声明 32（如 Mali-G615）：
+    // - 0..15 正常透传给底层驱动；
+    // - 16..31 为虚拟对齐槽位，静默忽略不透传（避免 Google Maps 触发 GL_INVALID_VALUE 1281）；
+    // - >=32 为真实越界，仍透传底层按 OpenGL ES 规范报错。
+    cdh_ovr_glGetIntegerv = (void *)&host_fake_glGetIntegerv;
+    cdh_ovr_glDisableVertexAttribArray = (void *)&host_fake_glDisableVertexAttribArray;
+    cdh_limits_ready = 1;
+    cdh_lim_max_vert_attribs = 32;
+    cdh_real_max_vert_attribs = 0;
+    host_disable_attrib_calls = 0;
+    host_disable_attrib_last_idx = 0xFFFFFFFFu;
+
+    int reported = 0;
+    glGetIntegerv(CDH_GL_MAX_VERTEX_ATTRIBS, &reported);
+    assert(reported == 32);
+    assert(cdh_real_max_vert_attribs == 16);
+
+    for (unsigned int i = 0; i < 32; i++) {
+        glDisableVertexAttribArray(i);
+    }
+    assert(host_disable_attrib_calls == 16);
+    assert(host_disable_attrib_last_idx == 15);
+
+    // >= reported(32) 仍应转发到底层
+    glDisableVertexAttribArray(32);
+    assert(host_disable_attrib_calls == 17);
+    assert(host_disable_attrib_last_idx == 32);
+
+    // 清理状态，不污染其他用例
+    cdh_limits_ready = 0;
+    cdh_lim_max_vert_attribs = 0;
+    cdh_real_max_vert_attribs = 0;
+    cdh_ovr_glGetIntegerv = NULL;
+    cdh_ovr_glDisableVertexAttribArray = NULL;
+}
+
 int main(void) {
     test_single_chunk_320_with_extension();
     test_explicit_length_array_prevents_truncation();
@@ -300,6 +352,7 @@ int main(void) {
     test_skia_vertex_shader_no_sso_extension();
     test_sso_vertex_with_gl_per_vertex_gets_extension();
     test_sso_vertex_layout_out_redeclares_gl_per_vertex();
-    printf("[pass] cdh_gl_strings_test: 11/11 passed\n");
+    test_disable_vertex_attrib_array_clamps_virtual_slots();
+    printf("[pass] cdh_gl_strings_test: 12/12 passed\n");
     return 0;
 }

@@ -207,9 +207,14 @@ DeviceIdentityFromSnapshot(const std::optional<Snapshot> &snapshot,
   const std::string base_snr_str = FormatSixDigits(base_snr);
   const std::string slot_snr_str = FormatSixDigits(base_snr + slot_offset);
 
-  std::string imei =
-      slot <= 0 ? ReadProperty("ro.vendor.oem.imei")
-                : ReadProperty("ro.vendor.oem.imei2");
+  std::string imei;
+  if (snapshot.has_value() && IsExactDigits(snapshot->sim.identity.imei, 15)) {
+    imei = snapshot->sim.identity.imei;
+  }
+  if (!IsExactDigits(imei, 15)) {
+    imei = slot <= 0 ? ReadProperty("ro.vendor.oem.imei")
+                     : ReadProperty("ro.vendor.oem.imei2");
+  }
   if (!IsExactDigits(imei, 15)) {
     const std::string body = tac + slot_snr_str;
     imei = body + LuhnCheckDigit(body);
