@@ -47,6 +47,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -261,8 +262,88 @@ network::RegStateResult ToRegistration(const Network &source,
   };
 }
 
+constexpr std::int32_t kUnavailable = std::numeric_limits<std::int32_t>::max();
+
+network::GsmSignalStrength EmptyGsmSignalStrength() {
+  return network::GsmSignalStrength{
+      .signalStrength = kUnavailable,
+      .bitErrorRate = kUnavailable,
+      .timingAdvance = kUnavailable,
+  };
+}
+
+network::CdmaSignalStrength EmptyCdmaSignalStrength() {
+  return network::CdmaSignalStrength{
+      .dbm = kUnavailable,
+      .ecio = kUnavailable,
+  };
+}
+
+network::EvdoSignalStrength EmptyEvdoSignalStrength() {
+  return network::EvdoSignalStrength{
+      .dbm = kUnavailable,
+      .ecio = kUnavailable,
+      .signalNoiseRatio = kUnavailable,
+  };
+}
+
+network::LteSignalStrength EmptyLteSignalStrength() {
+  return network::LteSignalStrength{
+      .signalStrength = kUnavailable,
+      .rsrp = kUnavailable,
+      .rsrq = kUnavailable,
+      .rssnr = kUnavailable,
+      .cqi = kUnavailable,
+      .timingAdvance = kUnavailable,
+      .cqiTableIndex = kUnavailable,
+  };
+}
+
+network::TdscdmaSignalStrength EmptyTdscdmaSignalStrength() {
+  return network::TdscdmaSignalStrength{
+      .signalStrength = kUnavailable,
+      .bitErrorRate = kUnavailable,
+      .rscp = kUnavailable,
+  };
+}
+
+network::WcdmaSignalStrength EmptyWcdmaSignalStrength() {
+  return network::WcdmaSignalStrength{
+      .signalStrength = kUnavailable,
+      .bitErrorRate = kUnavailable,
+      .rscp = kUnavailable,
+      .ecno = kUnavailable,
+  };
+}
+
+network::NrSignalStrength EmptyNrSignalStrength() {
+  return network::NrSignalStrength{
+      .ssRsrp = kUnavailable,
+      .ssRsrq = kUnavailable,
+      .ssSinr = kUnavailable,
+      .csiRsrp = kUnavailable,
+      .csiRsrq = kUnavailable,
+      .csiSinr = kUnavailable,
+      .csiCqiTableIndex = kUnavailable,
+      .csiCqiReport = {},
+      .timingAdvance = kUnavailable,
+  };
+}
+
+network::SignalStrength EmptySignalStrength() {
+  return network::SignalStrength{
+      .gsm = EmptyGsmSignalStrength(),
+      .cdma = EmptyCdmaSignalStrength(),
+      .evdo = EmptyEvdoSignalStrength(),
+      .lte = EmptyLteSignalStrength(),
+      .tdscdma = EmptyTdscdmaSignalStrength(),
+      .wcdma = EmptyWcdmaSignalStrength(),
+      .nr = EmptyNrSignalStrength(),
+  };
+}
+
 network::LteSignalStrength ToLteSignalStrength(const Signal &source) {
-  network::LteSignalStrength output;
+  network::LteSignalStrength output = EmptyLteSignalStrength();
   if (!source.valid)
     return output;
   output.signalStrength = std::clamp((source.rssi_dbm + 113) / 2, 0, 31);
@@ -275,7 +356,7 @@ network::LteSignalStrength ToLteSignalStrength(const Signal &source) {
 }
 
 network::NrSignalStrength ToNrSignalStrength(const Signal &source) {
-  network::NrSignalStrength output;
+  network::NrSignalStrength output = EmptyNrSignalStrength();
   if (!source.valid)
     return output;
   output.ssRsrp = -source.rsrp_dbm;
@@ -288,14 +369,23 @@ network::NrSignalStrength ToNrSignalStrength(const Signal &source) {
   return output;
 }
 
-network::SignalStrength ToSignalStrength(const Signal &source) {
-  network::SignalStrength output;
+network::SignalStrength ToSignalStrength(const Signal &source,
+                                         RadioAccessTechnology effective_rat) {
+  network::SignalStrength output = EmptySignalStrength();
   if (!source.valid)
     return output;
-  output.gsm.signalStrength = std::clamp((source.rssi_dbm + 113) / 2, 0, 31);
-  output.gsm.bitErrorRate = 0;
-  output.lte = ToLteSignalStrength(source);
-  output.nr = ToNrSignalStrength(source);
+  switch (effective_rat) {
+  case RadioAccessTechnology::kNr:
+    output.nr = ToNrSignalStrength(source);
+    break;
+  case RadioAccessTechnology::kLte:
+    output.lte = ToLteSignalStrength(source);
+    break;
+  default:
+    output.gsm.signalStrength = std::clamp((source.rssi_dbm + 113) / 2, 0, 31);
+    output.gsm.bitErrorRate = 0;
+    break;
+  }
   return output;
 }
 
@@ -511,8 +601,10 @@ public:
     const auto snapshot = SnapshotState();
     return response->getSignalStrengthResponse(
         ResponseInfo(serial, SnapshotError(snapshot)),
-        snapshot.has_value() ? ToSignalStrength(snapshot->network.signal)
-                             : network::SignalStrength{});
+        snapshot.has_value()
+            ? ToSignalStrength(snapshot->network.signal,
+                               EffectiveRAT(snapshot->network.data_registration.rat))
+            : EmptySignalStrength());
   }
 
   ::ndk::ScopedAStatus getSystemSelectionChannels(int32_t serial) override {
@@ -854,7 +946,7 @@ private:
     const auto voice_rat = EffectiveRAT(snapshot.network.voice_registration.rat);
     const auto data_rat = EffectiveRAT(snapshot.network.data_registration.rat);
     auto status = indication->currentSignalStrength(
-        type, ToSignalStrength(snapshot.network.signal));
+        type, ToSignalStrength(snapshot.network.signal, data_rat));
     if (!status.isOk())
       return status;
     status = indication->voiceRadioTechChanged(type, ToRadioTechnology(voice_rat));

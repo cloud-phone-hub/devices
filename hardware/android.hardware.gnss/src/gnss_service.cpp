@@ -203,7 +203,7 @@ static int parseInt(const std::map<std::string, std::string> &values,
 }
 
 static GnssLocation buildLocation(double longitude, double latitude,
-                                  double altitude, double speed,
+                                  double altitude, double speed, double bearing,
                                   double horizontalAccuracy, int64_t timeMs) {
   GnssLocation location;
   location.gnssLocationFlags =
@@ -215,9 +215,13 @@ static GnssLocation buildLocation(double longitude, double latitude,
   location.latitudeDegrees = latitude;
   location.longitudeDegrees = longitude;
   location.altitudeMeters = altitude;
-  location.speedMetersPerSec = speed;
-  location.bearingDegrees = 0.0;
-  location.horizontalAccuracyMeters = horizontalAccuracy;
+  location.speedMetersPerSec = std::max(0.0, speed);
+  double normBearing = std::fmod(bearing, 360.0);
+  if (normBearing < 0.0) {
+    normBearing += 360.0;
+  }
+  location.bearingDegrees = normBearing;
+  location.horizontalAccuracyMeters = std::max(0.1, horizontalAccuracy);
   location.verticalAccuracyMeters = 1.0;
   location.speedAccuracyMetersPerSecond = 0.1;
   location.bearingAccuracyDegrees = 1.0;
@@ -228,6 +232,13 @@ static GnssLocation buildLocation(double longitude, double latitude,
   location.elapsedRealtime.timestampNs = elapsedRealtimeNanos();
   location.elapsedRealtime.timeUncertaintyNs = 1000.0;
   return location;
+}
+
+static GnssLocation buildDefaultLocation(const GnssConfig &cfg) {
+  return buildLocation(cfg.defaultLongitude, cfg.defaultLatitude,
+                       cfg.defaultAltitudeMeters,
+                       cfg.defaultSpeedMetersPerSecond, 0.0,
+                       cfg.defaultHorizontalAccuracyMeters, nowMillis());
 }
 
 // 走 C stdio 而不是 std::ifstream：android14 线链接的是 lineage-21.0 的
@@ -268,19 +279,50 @@ static bool readControlFix(GnssLocation *out, int *satellitesOut,
   const double longitude =
       parseDouble(values, "longitude", cfg.defaultLongitude);
   const double latitude = parseDouble(values, "latitude", cfg.defaultLatitude);
+  if (!std::isfinite(latitude) || !std::isfinite(longitude) ||
+      latitude < -90.0 || latitude > 90.0 || longitude < -180.0 ||
+      longitude > 180.0) {
+    return false;
+  }
   const double altitude =
       parseDouble(values, "altitude", cfg.defaultAltitudeMeters);
   const double speed =
       parseDouble(values, "velocity", cfg.defaultSpeedMetersPerSecond);
+  const double bearing = parseDouble(values, "bearing", 0.0);
   const double accuracy =
       parseDouble(values, "accuracy", cfg.defaultHorizontalAccuracyMeters);
-  const double timeMsDouble = parseDouble(values, "time_ms", nowMillis());
+  // 重启后若控制文件里仍是历史 time_ms，直接用当前实时时间避免被框架丢弃。
+  const int64_t now = nowMillis();
+  const double parsedTime = parseDouble(values, "time_ms", static_cast<double>(now));
+  int64_t timeMs = static_cast<int64_t>(parsedTime);
+  if (std::llabs(now - timeMs) > 60000LL) {
+    timeMs = now;
+  }
   const int satellites =
       parseInt(values, "satellites", cfg.defaultSatellites, 1, 64);
-  *out = buildLocation(longitude, latitude, altitude, speed, accuracy,
-                       static_cast<int64_t>(timeMsDouble));
+  *out = buildLocation(longitude, latitude, altitude, speed, bearing, accuracy,
+                       timeMs);
   *satellitesOut = satellites;
   return true;
+}
+
+static uint8_t nmeaChecksum(const char *body) {
+  uint8_t sum = 0;
+  for (const char *p = body; *p != '\0'; ++p) {
+    sum ^= static_cast<uint8_t>(*p);
+  }
+  return sum;
+}
+
+static void formatNmeaCoord(double absDeg, bool isLon, char *buf,
+                            size_t bufSize) {
+  const int deg = static_cast<int>(std::floor(absDeg));
+  const double mins = (absDeg - static_cast<double>(deg)) * 60.0;
+  if (isLon) {
+    snprintf(buf, bufSize, "%03d%07.4f", deg, mins);
+  } else {
+    snprintf(buf, bufSize, "%02d%07.4f", deg, mins);
+  }
 }
 
 // 配置路径：env GNSS_CONFIG_XML 优先，否则 /vendor/etc/gnss_config.xml。
@@ -588,24 +630,28 @@ public:
 
 class NoopGnssDebug : public BnGnssDebug {
 public:
-  explicit NoopGnssDebug(const GnssLocation *location) : location_(location) {}
+  NoopGnssDebug(std::mutex *mutex, const GnssLocation *location)
+      : mutex_(mutex), location_(location) {}
 
   ScopedAStatus getDebugData(IGnssDebug::DebugData *out) override {
+    GnssLocation snapshot;
+    {
+      std::lock_guard<std::mutex> lock(*mutex_);
+      snapshot = *location_;
+    }
     out->position.valid = true;
-    out->position.latitudeDegrees = location_->latitudeDegrees;
-    out->position.longitudeDegrees = location_->longitudeDegrees;
-    out->position.altitudeMeters =
-        static_cast<float>(location_->altitudeMeters);
+    out->position.latitudeDegrees = snapshot.latitudeDegrees;
+    out->position.longitudeDegrees = snapshot.longitudeDegrees;
+    out->position.altitudeMeters = static_cast<float>(snapshot.altitudeMeters);
     out->position.speedMetersPerSec =
-        static_cast<float>(location_->speedMetersPerSec);
-    out->position.horizontalAccuracyMeters =
-        location_->horizontalAccuracyMeters;
-    out->position.verticalAccuracyMeters = location_->verticalAccuracyMeters;
+        static_cast<float>(snapshot.speedMetersPerSec);
+    out->position.horizontalAccuracyMeters = snapshot.horizontalAccuracyMeters;
+    out->position.verticalAccuracyMeters = snapshot.verticalAccuracyMeters;
     out->position.speedAccuracyMetersPerSecond =
-        location_->speedAccuracyMetersPerSecond;
-    out->position.bearingAccuracyDegrees = location_->bearingAccuracyDegrees;
+        snapshot.speedAccuracyMetersPerSecond;
+    out->position.bearingAccuracyDegrees = snapshot.bearingAccuracyDegrees;
     out->position.ageSeconds = 0.0f;
-    out->time.timeEstimateMs = location_->timestampMillis;
+    out->time.timeEstimateMs = snapshot.timestampMillis;
     out->time.timeUncertaintyNs = 1000.0f;
     out->time.frequencyUncertaintyNsPerSec = 0.0f;
     out->satelliteDataArray.clear();
@@ -613,6 +659,7 @@ public:
   }
 
 private:
+  std::mutex *mutex_;
   const GnssLocation *location_;
 };
 
@@ -644,11 +691,7 @@ class GnssService : public BnGnss {
 public:
   explicit GnssService(GnssConfig cfg)
       : cfg_(std::move(cfg)),
-        location_(buildLocation(cfg_.defaultLongitude, cfg_.defaultLatitude,
-                                cfg_.defaultAltitudeMeters,
-                                cfg_.defaultSpeedMetersPerSecond,
-                                cfg_.defaultHorizontalAccuracyMeters,
-                                nowMillis())),
+        location_(buildDefaultLocation(cfg_)),
         satellites_(cfg_.defaultSatellites),
         configuration_(ndk::SharedRefBase::make<NoopGnssConfiguration>()),
         measurement_(ndk::SharedRefBase::make<NoopGnssMeasurement>()),
@@ -663,7 +706,7 @@ public:
         psds_(ndk::SharedRefBase::make<NoopGnssPsds>()),
         agnss_(ndk::SharedRefBase::make<NoopAGnss>()),
         agnssRil_(ndk::SharedRefBase::make<NoopAGnssRil>()),
-        debug_(ndk::SharedRefBase::make<NoopGnssDebug>(&location_)),
+        debug_(ndk::SharedRefBase::make<NoopGnssDebug>(&mutex_, &location_)),
         visibility_(ndk::SharedRefBase::make<NoopGnssVisibilityControl>()),
         antenna_(ndk::SharedRefBase::make<NoopGnssAntennaInfo>()) {
     poller_ = std::thread([this] { pollControlFile(); });
@@ -681,6 +724,11 @@ public:
     {
       std::lock_guard<std::mutex> lock(mutex_);
       callback_ = callback;
+      if (callback != nullptr && hasControlFix_) {
+        // 开机阶段若已提前读取持久化控制文件，待框架注册回调后主动补推一次，
+        // 避免重启后 LocationManager 的 gps provider last location 为空。
+        pendingForceLocation_ = true;
+      }
     }
     if (callback != nullptr) {
       // Android framework calls setCallback() during init/cleanup probing.
@@ -801,7 +849,11 @@ public:
     return ScopedAStatus::ok();
   }
 
-  ScopedAStatus setPositionMode(const IGnss::PositionModeOptions &) override {
+  ScopedAStatus setPositionMode(const IGnss::PositionModeOptions &options) override {
+    if (options.minIntervalMs > 0) {
+      std::lock_guard<std::mutex> lock(mutex_);
+      minIntervalMs_ = std::max(250, std::min(5000, options.minIntervalMs));
+    }
     return ScopedAStatus::ok();
   }
 
@@ -820,19 +872,29 @@ public:
   ScopedAStatus startSvStatus() override {
     {
       std::lock_guard<std::mutex> lock(mutex_);
+      svStatusEnabled_ = true;
       pendingSvStatus_ = true;
     }
     return ScopedAStatus::ok();
   }
-  ScopedAStatus stopSvStatus() override { return ScopedAStatus::ok(); }
+  ScopedAStatus stopSvStatus() override {
+    std::lock_guard<std::mutex> lock(mutex_);
+    svStatusEnabled_ = false;
+    return ScopedAStatus::ok();
+  }
   ScopedAStatus startNmea() override {
     {
       std::lock_guard<std::mutex> lock(mutex_);
+      nmeaEnabled_ = true;
       pendingNmea_ = true;
     }
     return ScopedAStatus::ok();
   }
-  ScopedAStatus stopNmea() override { return ScopedAStatus::ok(); }
+  ScopedAStatus stopNmea() override {
+    std::lock_guard<std::mutex> lock(mutex_);
+    nmeaEnabled_ = false;
+    return ScopedAStatus::ok();
+  }
 
 private:
   void setLocation(const GnssLocation &location, bool forcePublish) {
@@ -872,8 +934,16 @@ private:
     {
       std::lock_guard<std::mutex> lock(mutex_);
       callback = callback_;
-      location = location_;
       running = running_;
+      if (callback != nullptr && (running || forcePublish)) {
+        location_.timestampMillis = nowMillis();
+        location_.elapsedRealtime.flags =
+            ElapsedRealtime::HAS_TIMESTAMP_NS |
+            ElapsedRealtime::HAS_TIME_UNCERTAINTY_NS;
+        location_.elapsedRealtime.timestampNs = elapsedRealtimeNanos();
+        location_.elapsedRealtime.timeUncertaintyNs = 1000.0;
+      }
+      location = location_;
     }
     if (callback != nullptr && (running || forcePublish)) {
       callback->gnssLocationCb(location);
@@ -927,19 +997,45 @@ private:
     if (callback == nullptr) {
       return;
     }
-    // NMEA 用 snprintf 拼：不用 ostringstream。Android 14 平台的 libc++.so 不导出
-    // basic_stringbuf/stringstream 符号，14 线一旦引用就在链接期报未定义。
-    char nmea[192];
-    snprintf(nmea, sizeof(nmea),
-             "$GPGGA,000000,%.6f,N,%.6f,E,1,%d,1.0,%.1f,M,0.0,M,,",
-             std::fabs(location.latitudeDegrees),
-             std::fabs(location.longitudeDegrees), satellites,
-             location.altitudeMeters);
-    callback->gnssNmeaCb(location.timestampMillis, nmea);
+    const int64_t tsMs = nowMillis();
+    const time_t sec = static_cast<time_t>(tsMs / 1000);
+    struct tm utc {};
+    gmtime_r(&sec, &utc);
+
+    char latBuf[24];
+    char lonBuf[24];
+    formatNmeaCoord(std::fabs(location.latitudeDegrees), false, latBuf,
+                    sizeof(latBuf));
+    formatNmeaCoord(std::fabs(location.longitudeDegrees), true, lonBuf,
+                    sizeof(lonBuf));
+    const char latHem = location.latitudeDegrees >= 0.0 ? 'N' : 'S';
+    const char lonHem = location.longitudeDegrees >= 0.0 ? 'E' : 'W';
+
+    // NMEA 用 snprintf 拼：不用 ostringstream（Android 14 libc++.so 不导出 stringstream）。
+    char ggaBody[160];
+    snprintf(ggaBody, sizeof(ggaBody),
+             "GPGGA,%02d%02d%02d.00,%s,%c,%s,%c,1,%02d,1.0,%.1f,M,0.0,M,,",
+             utc.tm_hour, utc.tm_min, utc.tm_sec, latBuf, latHem, lonBuf,
+             lonHem, std::min(satellites, 99), location.altitudeMeters);
+    char gga[192];
+    snprintf(gga, sizeof(gga), "$%s*%02X\r\n", ggaBody, nmeaChecksum(ggaBody));
+    callback->gnssNmeaCb(tsMs, gga);
+
+    const double knots = location.speedMetersPerSec * 1.943844;
+    char rmcBody[160];
+    snprintf(rmcBody, sizeof(rmcBody),
+             "GPRMC,%02d%02d%02d.00,A,%s,%c,%s,%c,%.2f,%.1f,%02d%02d%02d,,,A",
+             utc.tm_hour, utc.tm_min, utc.tm_sec, latBuf, latHem, lonBuf,
+             lonHem, knots, location.bearingDegrees, utc.tm_mday,
+             utc.tm_mon + 1, (utc.tm_year + 1900) % 100);
+    char rmc[192];
+    snprintf(rmc, sizeof(rmc), "$%s*%02X\r\n", rmcBody, nmeaChecksum(rmcBody));
+    callback->gnssNmeaCb(tsMs, rmc);
   }
 
   void pollControlFile() {
     int64_t lastMtime = 0;
+    int64_t lastPeriodicMs = 0;
     int tick = 0;
     while (!stopPoller_) {
       bool doStart = false;
@@ -947,6 +1043,10 @@ private:
       bool doForceLoc = false;
       bool doSvStatus = false;
       bool doNmea = false;
+      bool isRunning = false;
+      bool svEnabled = false;
+      bool nmeaEnabled = false;
+      int intervalMs = 1000;
       {
         std::lock_guard<std::mutex> lock(mutex_);
         std::swap(doStart, pendingStart_);
@@ -954,11 +1054,22 @@ private:
         std::swap(doForceLoc, pendingForceLocation_);
         std::swap(doSvStatus, pendingSvStatus_);
         std::swap(doNmea, pendingNmea_);
+        isRunning = running_;
+        svEnabled = svStatusEnabled_;
+        nmeaEnabled = nmeaEnabled_;
+        intervalMs = minIntervalMs_;
       }
       if (doStart) {
         notifyStatus(IGnssCallback::GnssStatusValue::ENGINE_ON);
         notifyStatus(IGnssCallback::GnssStatusValue::SESSION_BEGIN);
         publishLocation();
+        if (svEnabled) {
+          publishSvStatus();
+        }
+        if (nmeaEnabled) {
+          publishNmea();
+        }
+        lastPeriodicMs = nowMillis();
       }
       if (doStop) {
         notifyStatus(IGnssCallback::GnssStatusValue::SESSION_END);
@@ -976,16 +1087,51 @@ private:
 
       if (tick % 10 == 0) {
         struct stat st {};
-        if (stat(cfg_.controlFile.c_str(), &st) == 0 &&
-            statMtimeToken(st) != lastMtime) {
-          lastMtime = statMtimeToken(st);
-          GnssLocation location;
-          int satellites = cfg_.defaultSatellites;
-          // fishbridge 写入的控制文件是 console geo fix 到 GNSS HAL 的唯一输入；
-          // 这里消费后强制推送一次 HAL fix，让 adb emu geo fix 在无前台 listener
-          // 时也能更新 framework 的 GPS provider 状态。
-          if (readControlFix(&location, &satellites, cfg_)) {
-            setLocation(location, satellites, true);
+        if (stat(cfg_.controlFile.c_str(), &st) == 0) {
+          const int64_t mtime = statMtimeToken(st);
+          if (mtime != lastMtime) {
+            lastMtime = mtime;
+            GnssLocation location;
+            int satellites = cfg_.defaultSatellites;
+            // 控制文件 /data/vendor/gps/fix 更新后强制推送一次 HAL fix，
+            // 使控制台注入与开机恢复在无前台 listener 时也能立即刷新 LocationManager。
+            if (readControlFix(&location, &satellites, cfg_)) {
+              {
+                std::lock_guard<std::mutex> lock(mutex_);
+                hasControlFix_ = true;
+              }
+              setLocation(location, satellites, true);
+              if (svEnabled) {
+                publishSvStatus();
+              }
+              if (nmeaEnabled) {
+                publishNmea();
+              }
+            }
+          }
+        } else if (lastMtime != 0) {
+          // 控制文件被清除（用户点击恢复默认）：还原机型默认定位并推送。
+          lastMtime = 0;
+          {
+            std::lock_guard<std::mutex> lock(mutex_);
+            hasControlFix_ = false;
+          }
+          setLocation(buildDefaultLocation(cfg_), cfg_.defaultSatellites, true);
+        }
+      }
+
+      // 定位会话活跃（如地图/导航 App 持续监听）时，按 minIntervalMs_ 周期推送
+      // 新鲜时间戳的 Location + SvStatus + NMEA，防止框架判定位信号超时。
+      if (isRunning) {
+        const int64_t now = nowMillis();
+        if (now - lastPeriodicMs >= intervalMs) {
+          lastPeriodicMs = now;
+          publishLocation();
+          if (svEnabled) {
+            publishSvStatus();
+          }
+          if (nmeaEnabled) {
+            publishNmea();
           }
         }
       }
@@ -999,7 +1145,11 @@ private:
   GnssConfig cfg_;
   GnssLocation location_;
   int satellites_;
+  int minIntervalMs_ = 1000;
   bool running_ = false;
+  bool hasControlFix_ = false;
+  bool svStatusEnabled_ = false;
+  bool nmeaEnabled_ = false;
   bool pendingStart_ = false;
   bool pendingStop_ = false;
   bool pendingForceLocation_ = false;

@@ -25,10 +25,12 @@ use serde_json::{json, Value};
 use std::ffi::{c_char, CString};
 use std::fs::{File, OpenOptions};
 use std::io::{self, ErrorKind, Read, Write};
+use std::os::unix::fs::PermissionsExt;
 use std::os::unix::io::{AsRawFd, FromRawFd};
+use std::path::Path;
 use std::ptr::{null, null_mut};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 // 默认事件通道设备（v3 顺延布局与旧布局均为 hvc7）；rc 显式传参覆盖。
 pub const HVC_EVENT_DEFAULT: &str = "/dev/hvc7";
@@ -294,11 +296,104 @@ fn handle_event(v: &Value) {
                 (true, format!("connecting {ssid} ({security})"))
             }
         }
+        // GPS 坐标模拟注入：原子写入虚拟 GNSS HAL 控制文件 /data/vendor/gps/fix，
+        // HAL 在 250ms 内感知 mtime 变化并推送真实非 mock 的 GnssLocation。
+        "gps_set" => handle_gps_set(v),
+        "gps_clear" => handle_gps_clear(),
         "" => (false, "missing type".into()),
         other => (false, format!("unknown type {other}")),
     };
     kmsg(&format!("hvc-event: {typ} 处理完成 ok={ok} {detail}"));
     send_event(&json!({"type": "ack", "for": typ, "ok": ok, "detail": detail}));
+}
+
+const GPS_DIR: &str = "/data/vendor/gps";
+const GPS_FIX_PATH: &str = "/data/vendor/gps/fix";
+const GPS_FIX_TMP: &str = "/data/vendor/gps/.fix.tmp";
+
+fn handle_gps_set(v: &Value) -> (bool, String) {
+    let lat = match v.get("latitude").and_then(Value::as_f64) {
+        Some(n) if n.is_finite() && (-90.0..=90.0).contains(&n) => n,
+        _ => return (false, "latitude 须在 [-90, 90] 范围内".into()),
+    };
+    let lon = match v.get("longitude").and_then(Value::as_f64) {
+        Some(n) if n.is_finite() && (-180.0..=180.0).contains(&n) => n,
+        _ => return (false, "longitude 须在 [-180, 180] 范围内".into()),
+    };
+    let alt = v
+        .get("altitude")
+        .and_then(Value::as_f64)
+        .filter(|n| n.is_finite())
+        .unwrap_or(15.5);
+    let acc = v
+        .get("accuracy")
+        .and_then(Value::as_f64)
+        .filter(|n| n.is_finite() && *n > 0.0)
+        .unwrap_or(3.0);
+    let speed = v
+        .get("speed")
+        .or_else(|| v.get("velocity"))
+        .and_then(Value::as_f64)
+        .filter(|n| n.is_finite() && *n >= 0.0)
+        .unwrap_or(0.0);
+    let bearing = v
+        .get("bearing")
+        .and_then(Value::as_f64)
+        .filter(|n| n.is_finite())
+        .map(|b| b.rem_euclid(360.0))
+        .unwrap_or(0.0);
+    let sats = v
+        .get("satellites")
+        .and_then(Value::as_i64)
+        .map(|s| s.clamp(1, 64))
+        .unwrap_or(12);
+    let now_ms = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0);
+
+    if !Path::new(GPS_DIR).exists() {
+        if let Err(e) = std::fs::create_dir_all(GPS_DIR) {
+            return (false, format!("创建 {GPS_DIR} 失败: {e}"));
+        }
+        let _ = std::fs::set_permissions(GPS_DIR, std::fs::Permissions::from_mode(0o775));
+    }
+    let content = format!(
+        "latitude={lat:.6}\nlongitude={lon:.6}\naltitude={alt:.2}\nvelocity={speed:.2}\nbearing={bearing:.2}\naccuracy={acc:.2}\nsatellites={sats}\ntime_ms={now_ms}\n"
+    );
+    {
+        let mut f = match OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .open(GPS_FIX_TMP)
+        {
+            Ok(f) => f,
+            Err(e) => return (false, format!("打开 {GPS_FIX_TMP} 失败: {e}")),
+        };
+        if let Err(e) = f.write_all(content.as_bytes()) {
+            return (false, format!("写入 {GPS_FIX_TMP} 失败: {e}"));
+        }
+        // 强制 fsync 文件数据块，防止硬关机/强杀 QEMU 断电后 ext4 出现零填充空洞。
+        let _ = f.sync_all();
+    }
+    let _ = std::fs::set_permissions(GPS_FIX_TMP, std::fs::Permissions::from_mode(0o664));
+    if let Err(e) = std::fs::rename(GPS_FIX_TMP, GPS_FIX_PATH) {
+        let _ = std::fs::remove_file(GPS_FIX_TMP);
+        return (false, format!("替换 {GPS_FIX_PATH} 失败: {e}"));
+    }
+    if let Ok(dir) = File::open(GPS_DIR) {
+        let _ = dir.sync_all();
+    }
+    (true, format!("gps fix updated: {lat:.6},{lon:.6}"))
+}
+
+fn handle_gps_clear() -> (bool, String) {
+    match std::fs::remove_file(GPS_FIX_PATH) {
+        Ok(()) => (true, "gps fix cleared".into()),
+        Err(e) if e.kind() == ErrorKind::NotFound => (true, "gps fix already absent".into()),
+        Err(e) => (false, format!("删除 {GPS_FIX_PATH} 失败: {e}")),
+    }
 }
 
 /// 后台执行 `cmd wifi connect-network`：不等待结果（连接可能耗时数秒），

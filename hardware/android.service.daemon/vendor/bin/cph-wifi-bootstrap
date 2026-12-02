@@ -25,10 +25,14 @@
 set -u
 
 LOG=/data/local/tmp/cph-wifi.log
+BOOTSTRAPPED_MARK=/data/local/tmp/.cph_wifi_bootstrapped
 SCAN_PROFILE=/sys/module/mac80211_hwsim/parameters/scan_profile
 DISABLE_HE_PARAM=/sys/module/mac80211_hwsim/parameters/disable_he
 DEFAULT_SSID="TP-LINK_2464"
 SECURITY="${CPH_WIFI_SECURITY:-open}"
+
+HAD_PREV_LOG=0
+[ -s "${LOG}" ] && HAD_PREV_LOG=1
 
 log() { /system/bin/log -t cph-wifi-bootstrap "$@"; }
 exec >>"${LOG}" 2>&1
@@ -102,9 +106,15 @@ if [ "${ready}" -ne 1 ]; then
 fi
 say "WifiService 就绪（等待 ${i} 轮）"
 
-# 1) 开 Wi-Fi
+# 1) 开 Wi-Fi：仅首次冷启（尚未完成引导标记）自动打开；若后续用户手动关闭 Wi-Fi（如切纯 5G 蜂窝），
+#    重启后应尊重用户关闭态，不再强行重开 Wi-Fi 覆盖状态栏 5G 图标。
 if /system/bin/cmd wifi status 2>/dev/null | /system/bin/grep -q 'Wifi is disabled'; then
-    say "Wi-Fi 处于关闭态，打开"
+    if [ -f "${BOOTSTRAPPED_MARK}" ] || [ "${HAD_PREV_LOG}" -eq 1 ]; then
+        : > "${BOOTSTRAPPED_MARK}" 2>/dev/null || true
+        say "Wi-Fi 已由用户关闭（已完成过首次引导），重启保持关闭态"
+        exit 0
+    fi
+    say "首次开机 Wi-Fi 处于关闭态，打开"
     /system/bin/cmd wifi set-wifi-enabled enabled
     i=0
     while [ "${i}" -lt 30 ]; do
@@ -115,6 +125,7 @@ if /system/bin/cmd wifi status 2>/dev/null | /system/bin/grep -q 'Wifi is disabl
         /system/bin/sleep 2
     done
 fi
+: > "${BOOTSTRAPPED_MARK}" 2>/dev/null || true
 
 # 1.5) 清理历史遗留的旧版虚拟热点保存项（VirtWifi / CDH-*），确保持久化 data 卷平滑切换
 /system/bin/cmd wifi list-networks 2>/dev/null | while read -r net_id net_ssid _rest; do
