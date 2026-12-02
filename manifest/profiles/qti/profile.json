@@ -2,7 +2,11 @@
   "id": "qti",
   "description": "高通 QTI 平台兼容规则（保留扩展入口，通用特征探针位于 common）",
   "match": {
-    "platforms": ["qcom", "qti"],
+    "platforms": ["qcom", "qti", "pineapple"],
     "socManufacturers": ["qualcomm", "qti", "qcom"]
+  },
+  "cellularInterface": {
+    "prefix": "rmnet_data",
+    "count": 8
   }
 }

@@ -29,7 +29,7 @@ configure)
     mgmt_src=""
     for dev in /sys/class/net/*; do
         name="${dev##*/}"
-        case "${name}" in mgmt0|ccmni0|ccmni1|ccmni2|lo|dummy0) continue ;; esac
+        case "${name}" in mgmt0|ccmni*|rmnet*|seth_lte*|lo|dummy0) continue ;; esac
         if [ "$(cat "${dev}/address" 2>/dev/null)" = "52:54:00:12:34:56" ]; then
             mgmt_src="${name}"
             break
@@ -43,54 +43,72 @@ configure)
     fi
     ;;
 fingerprint)
-    # 1) net2 真蜂窝承载网卡（默认 MAC c2:36:b4:12:34:58，兼容旧宿主 52:54:00:12:34:58）改名 ccmni1，mtu 1400；
+    # 按主板平台属性（devices/manifest/profiles/ 注入到 vendor/build.prop）确定蜂窝网口前缀与数量：
+    #   MTK: ccmni (21) / 高通 QTI: rmnet_data (8) / Tensor/Exynos: rmnet (8) / 展锐: seth_lte (8)
+    # 旧镜像未写入该属性时回退 ccmni / 21 保持向后兼容。
+    cell_prefix="$(/system/bin/getprop ro.vendor.cdh.cellular.iface_prefix 2>/dev/null || true)"
+    case "${cell_prefix}" in
+        ""|*[!A-Za-z0-9_]*) cell_prefix="ccmni" ;;
+    esac
+    cell_count="$(/system/bin/getprop ro.vendor.cdh.cellular.iface_count 2>/dev/null || true)"
+    case "${cell_count}" in
+        ""|*[!0-9]*) cell_count=21 ;;
+    esac
+    if [ "${cell_count}" -lt 2 ]; then
+        cell_count=2
+    fi
+    cell_ims="${cell_prefix}0"
+    cell_def="${cell_prefix}1"
+    cell_max=$((cell_count - 1))
+
+    # 1) net2 真蜂窝承载网卡（默认 MAC c2:36:b4:12:34:58，兼容旧宿主 52:54:00:12:34:58）改名 ${cell_def}，mtu 1400；
     #    关闭内核自动 SLAAC/RA 与 EUI-64 link-local（addr_gen_mode=1），交由 RadioData::setupDataCall 按运营商动态配置。
-    ccmni_src=""
+    cell_src=""
     for dev in /sys/class/net/*; do
         name="${dev##*/}"
-        case "${name}" in ccmni1|mgmt0|lo|dummy0) continue ;; esac
+        case "${name}" in "${cell_def}"|mgmt0|lo|dummy0) continue ;; esac
         case "$(cat "${dev}/address" 2>/dev/null)" in
             c2:36:b4:12:34:58|52:54:00:12:34:58)
-                ccmni_src="${name}"
+                cell_src="${name}"
                 break
                 ;;
         esac
     done
-    if [ -n "${ccmni_src}" ]; then
-        /system/bin/ip link set "${ccmni_src}" down
-        if [ -d /sys/class/net/ccmni1 ] && [ "${ccmni_src}" != "ccmni1" ]; then
-            /system/bin/ip link del ccmni1 2>/dev/null || true
+    if [ -n "${cell_src}" ]; then
+        /system/bin/ip link set "${cell_src}" down
+        if [ -d "/sys/class/net/${cell_def}" ] && [ "${cell_src}" != "${cell_def}" ]; then
+            /system/bin/ip link del "${cell_def}" 2>/dev/null || true
         fi
-        /system/bin/ip link set "${ccmni_src}" name ccmni1
+        /system/bin/ip link set "${cell_src}" name "${cell_def}"
     fi
-    if [ -d /proc/sys/net/ipv6/conf/ccmni1 ]; then
-        printf '0' > /proc/sys/net/ipv6/conf/ccmni1/accept_ra 2>/dev/null || true
-        printf '0' > /proc/sys/net/ipv6/conf/ccmni1/autoconf 2>/dev/null || true
-        printf '1' > /proc/sys/net/ipv6/conf/ccmni1/addr_gen_mode 2>/dev/null || true
+    if [ -d "/proc/sys/net/ipv6/conf/${cell_def}" ]; then
+        printf '0' > "/proc/sys/net/ipv6/conf/${cell_def}/accept_ra" 2>/dev/null || true
+        printf '0' > "/proc/sys/net/ipv6/conf/${cell_def}/autoconf" 2>/dev/null || true
+        printf '1' > "/proc/sys/net/ipv6/conf/${cell_def}/addr_gen_mode" 2>/dev/null || true
     fi
-    /system/bin/ip addr flush dev ccmni1 2>/dev/null || true
-    /system/bin/ip link set ccmni1 mtu 1400 down || true
-    # 2) dummy0：gold 常驻，up 后自带 fe80 link-local
+    /system/bin/ip addr flush dev "${cell_def}" 2>/dev/null || true
+    /system/bin/ip link set "${cell_def}" mtu 1400 down || true
+    # 2) dummy0：常驻虚拟口，up 后自带 fe80 link-local
     if [ ! -d /sys/class/net/dummy0 ]; then
         /system/bin/ip link add dummy0 type dummy
     fi
     /system/bin/ip link set dummy0 up
-    # 3) ccmni0：常驻 IMS 承载口（addr_gen_mode=1 禁用 ff:fe EUI-64，由 RadioData::setupDataCall(ims) 拉起并写入运营商 IPv6）
-    if [ ! -d /sys/class/net/ccmni0 ]; then
-        /system/bin/ip link add ccmni0 type dummy
+    # 3) ${cell_ims}：常驻 IMS 承载口（addr_gen_mode=1 禁用 ff:fe EUI-64，由 RadioData::setupDataCall(ims) 拉起并写入运营商 IPv6）
+    if [ ! -d "/sys/class/net/${cell_ims}" ]; then
+        /system/bin/ip link add "${cell_ims}" type dummy
     fi
-    if [ -d /proc/sys/net/ipv6/conf/ccmni0 ]; then
-        printf '0' > /proc/sys/net/ipv6/conf/ccmni0/accept_ra 2>/dev/null || true
-        printf '0' > /proc/sys/net/ipv6/conf/ccmni0/autoconf 2>/dev/null || true
-        printf '1' > /proc/sys/net/ipv6/conf/ccmni0/addr_gen_mode 2>/dev/null || true
+    if [ -d "/proc/sys/net/ipv6/conf/${cell_ims}" ]; then
+        printf '0' > "/proc/sys/net/ipv6/conf/${cell_ims}/accept_ra" 2>/dev/null || true
+        printf '0' > "/proc/sys/net/ipv6/conf/${cell_ims}/autoconf" 2>/dev/null || true
+        printf '1' > "/proc/sys/net/ipv6/conf/${cell_ims}/addr_gen_mode" 2>/dev/null || true
     fi
-    /system/bin/ip addr flush dev ccmni0 2>/dev/null || true
-    /system/bin/ip link set ccmni0 mtu 1400 down || true
-    # 4) ccmni2..ccmni20（及无 net2 时兜底 ccmni1）：对齐 MTK 真机 ccmni0..ccmni20 共 21 个接口。
+    /system/bin/ip addr flush dev "${cell_ims}" 2>/dev/null || true
+    /system/bin/ip link set "${cell_ims}" mtu 1400 down || true
+    # 4) ${cell_prefix}2..${cell_prefix}${cell_max}（及无 net2 时兜底 ${cell_def}）：对齐对应主板平台蜂窝网口数量。
     index=1
-    while [ "${index}" -le 20 ]; do
-        if [ ! -d "/sys/class/net/ccmni${index}" ]; then
-            /system/bin/ip link add "ccmni${index}" type dummy
+    while [ "${index}" -le "${cell_max}" ]; do
+        if [ ! -d "/sys/class/net/${cell_prefix}${index}" ]; then
+            /system/bin/ip link add "${cell_prefix}${index}" type dummy
         fi
         index=$((index + 1))
     done

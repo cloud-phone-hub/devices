@@ -31,8 +31,11 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -256,7 +259,7 @@ void FlushInterfaceAddresses(const std::string &ifname) {
 #endif
 
 // ConfigureCellularInterface 在 setupDataCall 成功后按宿主下发的网口名/IPv4/IPv6/MTU
-// 将承载网卡（ccmni0=IMS 或 ccmni1=DEFAULT）拉 UP 并配置双栈地址与非 EUI-64 link-local。
+// 将对应蜂窝承载网卡（不限 ccmni/rmnet_data/rmnet 等命名）拉 UP 并配置双栈地址与非 EUI-64 link-local。
 void ConfigureCellularInterface(const DataCall &call) {
   if (call.interface_name.empty() || call.addresses.empty()) {
     return;
@@ -434,9 +437,10 @@ public:
   RadioData(Channel &channel, StateStore &state_store, std::int32_t slot)
       : RadioServiceState(channel, state_store, slot),
         observer_(state_store, [this](const Snapshot &) {
+          const auto snapshot = SnapshotState();
+          ReconcileInactiveInterfaces(snapshot);
           const auto indication = callbacks_.IndicationCallback();
           if (indication != nullptr) {
-            const auto snapshot = SnapshotState();
             indication->dataCallListChanged(
                 aidl_radio::RadioIndicationType::UNSOLICITED,
                 snapshot.has_value() ? ToDataCalls(*snapshot)
@@ -461,12 +465,14 @@ public:
 
   ::ndk::ScopedAStatus deactivateDataCall(int32_t serial, int32_t cid,
                                           data::DataRequestReason) override {
-    std::string target_iface;
-    if (const auto before = SnapshotState(); before.has_value()) {
-      for (const DataCall &c : before->data_calls) {
-        if (c.id == cid) {
-          target_iface = c.interface_name;
-          break;
+    std::string target_iface = LookupTrackedInterface(cid);
+    if (target_iface.empty()) {
+      if (const auto before = SnapshotState(); before.has_value()) {
+        for (const DataCall &c : before->data_calls) {
+          if (c.id == cid) {
+            target_iface = c.interface_name;
+            break;
+          }
         }
       }
     }
@@ -479,6 +485,11 @@ public:
       bool still_used = false;
       if (snapshot.has_value()) {
         for (const DataCall &c : snapshot->data_calls) {
+          // 宿主异步 Delta 往往晚于 Execute() 返回，需排除刚刚拆掉的 cid 自身，
+          // 避免误判 still_used=true 而遗留未 DOWN 的僵尸蜂窝网卡与残留 IP。
+          if (result.status == Status::kOk && c.id == cid) {
+            continue;
+          }
           if (c.state == DataCallState::kActive &&
               c.interface_name == target_iface) {
             still_used = true;
@@ -486,12 +497,16 @@ public:
           }
         }
       }
+      if (result.status == Status::kOk) {
+        UntrackCall(cid);
+      }
       if (!still_used) {
         BringDownCellularInterface(target_iface);
+        UntrackInterface(target_iface);
       }
     } else if (!snapshot.has_value() || snapshot->data_calls.empty()) {
-      BringDownCellularInterface("ccmni1");
-      BringDownCellularInterface("ccmni2");
+      // 不硬编码具体平台网口名（ccmni/rmnet/rmnet_data 等），统一清理所有已跟踪的失活网口。
+      ReconcileInactiveInterfaces(std::nullopt);
     }
     return RespondSimple(callbacks_.ResponseCallback(), serial,
                          ToRadioError(result.status),
@@ -616,6 +631,7 @@ public:
     data::SetupDataCallResult data_call;
     if (result.data_call.has_value()) {
       ConfigureCellularInterface(*result.data_call);
+      TrackInterface(result.data_call->id, result.data_call->interface_name);
       data_call = ToDataCall(*result.data_call, pdu_session_id);
     }
     return response->setupDataCallResponse(
@@ -646,11 +662,92 @@ public:
   }
 
 private:
+  void TrackInterface(std::int32_t cid, const std::string &ifname) {
+    if (ifname.empty()) {
+      return;
+    }
+    std::lock_guard<std::mutex> lock(iface_mutex_);
+    configured_ifaces_.insert(ifname);
+    if (cid > 0) {
+      cid_ifaces_[cid] = ifname;
+    }
+  }
+
+  std::string LookupTrackedInterface(std::int32_t cid) {
+    if (cid <= 0) {
+      return {};
+    }
+    std::lock_guard<std::mutex> lock(iface_mutex_);
+    const auto it = cid_ifaces_.find(cid);
+    return it == cid_ifaces_.end() ? std::string{} : it->second;
+  }
+
+  void UntrackCall(std::int32_t cid) {
+    if (cid <= 0) {
+      return;
+    }
+    std::lock_guard<std::mutex> lock(iface_mutex_);
+    cid_ifaces_.erase(cid);
+  }
+
+  void UntrackInterface(const std::string &ifname) {
+    if (ifname.empty()) {
+      return;
+    }
+    std::lock_guard<std::mutex> lock(iface_mutex_);
+    configured_ifaces_.erase(ifname);
+    for (auto it = cid_ifaces_.begin(); it != cid_ifaces_.end();) {
+      if (it->second == ifname) {
+        it = cid_ifaces_.erase(it);
+      } else {
+        ++it;
+      }
+    }
+  }
+
+  void ReconcileInactiveInterfaces(const std::optional<Snapshot> &snapshot) {
+    std::vector<std::string> stale;
+    {
+      std::lock_guard<std::mutex> lock(iface_mutex_);
+      for (auto it = configured_ifaces_.begin();
+           it != configured_ifaces_.end();) {
+        bool active = false;
+        if (snapshot.has_value()) {
+          for (const DataCall &c : snapshot->data_calls) {
+            if (c.state == DataCallState::kActive && c.interface_name == *it) {
+              active = true;
+              break;
+            }
+          }
+        }
+        if (!active) {
+          stale.push_back(*it);
+          for (auto cit = cid_ifaces_.begin(); cit != cid_ifaces_.end();) {
+            if (cit->second == *it) {
+              cit = cid_ifaces_.erase(cit);
+            } else {
+              ++cit;
+            }
+          }
+          it = configured_ifaces_.erase(it);
+        } else {
+          ++it;
+        }
+      }
+    }
+    for (const std::string &ifname : stale) {
+      BringDownCellularInterface(ifname);
+    }
+  }
+
   ResponseFunctions<data::IRadioDataResponse, data::IRadioDataIndication>
       callbacks_;
   std::atomic_bool data_allowed_{true};
   StateObserver observer_;
   DataPolicy data_policy_;
+  std::mutex iface_mutex_;
+  std::set<std::string> configured_ifaces_;
+  std::map<std::int32_t, std::string> cid_ifaces_;
 };
 
 } // namespace
