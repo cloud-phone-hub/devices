@@ -112,12 +112,22 @@ pub(super) fn ensure_telephony_and_locale_defaults() {
     {
         set_prop_svc("gsm.version.ril-impl", "android reference-ril 1.0");
     }
+    let forced_locale = resetprop::get("ro.vendor.cdh.default_locale")
+        .unwrap_or_default();
+    let forced_trimmed = forced_locale.trim();
+    if !forced_trimmed.is_empty() {
+        set_prop("ro.product.locale", forced_trimmed);
+    }
     if resetprop::get("persist.sys.locale")
         .unwrap_or_default()
         .trim()
         .is_empty()
     {
-        let locale = resetprop::get("ro.product.locale").unwrap_or_default();
+        let locale = if !forced_trimmed.is_empty() {
+            forced_trimmed.to_string()
+        } else {
+            resetprop::get("ro.product.locale").unwrap_or_default()
+        };
         let trimmed = locale.trim();
         if !trimmed.is_empty() {
             set_prop_svc("persist.sys.locale", trimmed);

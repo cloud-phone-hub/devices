@@ -36,7 +36,7 @@
 * 存储 `storage`
     * `[128000, 256000]`
 * 扩展信息 `extra`
-    * `board`、`hostHvc`、`cmdline`、`skuCombinations`（随版本变化的 `verified-boot-hash` 与 `baseband-version` 归属 `configs/.../vda/config.json`，版本差异覆写见 `versions/.../vda/config.json`）
+    * `board`、`cmdline`、`skuCombinations`（`hostHvc` 由程序默认开启，不再在设备清单声明；随版本变化的 `verified-boot-hash` 与 `baseband-version` 归属 `configs/.../vda/config.json`，版本差异覆写见 `versions/.../vda/config.json`）
 
 ---
 
